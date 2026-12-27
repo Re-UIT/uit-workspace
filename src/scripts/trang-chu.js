@@ -136,16 +136,26 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     { value: 'letter', label: 'Thang điểm chữ' }
   ];
 
-  // Bảng xếp loại và thang điểm tương ứng (cận dưới bao gồm, cận trên không bao gồm)
+// Bảng xếp loại và thang điểm tương ứng (cận dưới bao gồm, cận trên không bao gồm)
   const GPA_CONVERSION_TABLE = [
-    { min: 9.0, gpa4: 4.0, letter: 'A+' }, // Xuất sắc (9,0 đến 10,0)
-    { min: 8.0, gpa4: 3.5, letter: 'A' },  // Giỏi (8,0 đến cận 9,0)
-    { min: 7.0, gpa4: 3.0, letter: 'B+' }, // Khá (7,0 đến cận 8,0)
-    { min: 6.0, gpa4: 2.5, letter: 'B' },  // Trung bình khá (6,0 đến cận 7,0)
-    { min: 5.0, gpa4: 2.0, letter: 'C' },  // Trung bình (5,0 đến cận 6,0)
-    { min: 4.0, gpa4: 1.5, letter: 'D+' }, // Yếu (4,0 đến cận 5,0)
-    { min: 3.0, gpa4: 1.0, letter: 'D' },  // Kém (3,0 đến cận 4,0)
-    { min: 0.0, gpa4: 0.0, letter: 'F' }   // Dưới 3,0
+    { min: 9.0, gpa4: 4.0, letter: 'A+', rank: 'Xuất sắc', tone: 'excellent' },
+    { min: 8.0, gpa4: 3.5, letter: 'A', rank: 'Giỏi', tone: 'good' },
+    { min: 7.0, gpa4: 3.0, letter: 'B+', rank: 'Khá', tone: 'fair' },
+    { min: 6.0, gpa4: 2.5, letter: 'B', rank: 'Trung bình khá', tone: 'above-average' },
+    { min: 5.0, gpa4: 2.0, letter: 'C', rank: 'Trung bình', tone: 'average' },
+    { min: 4.0, gpa4: 1.5, letter: 'D+', rank: 'Yếu', tone: 'weak' },
+    { min: 3.0, gpa4: 1.0, letter: 'D', rank: 'Kém', tone: 'poor' },
+    { min: 0.0, gpa4: 0.0, letter: 'F', rank: 'Kém', tone: 'poor' }
+  ];
+
+  // Bảng xếp loại điểm rèn luyện (cận dưới bao gồm, cận trên không bao gồm)
+  const DRL_RANK_TABLE = [
+    { min: 90, rank: 'Xuất sắc', tone: 'excellent' },
+    { min: 80, rank: 'Tốt', tone: 'good' },
+    { min: 65, rank: 'Khá', tone: 'fair' },
+    { min: 50, rank: 'Trung bình', tone: 'average' },
+    { min: 35, rank: 'Yếu', tone: 'weak' },
+    { min: 0, rank: 'Kém', tone: 'poor' }
   ];
 
   const getSavedGpaScale = (storageKey = GPA_SCALE_STORAGE_KEY) => {
@@ -187,19 +197,33 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     return num;
   };
 
+  const getGpaTier = (gpa10) => {
+    if (gpa10 === null) return null;
+    const score = Math.round(gpa10 * 100) / 100;
+    return (
+      GPA_CONVERSION_TABLE.find((row) => score >= row.min) ||
+      GPA_CONVERSION_TABLE[GPA_CONVERSION_TABLE.length - 1]
+    );
+  };
+
+  const getDrlTier = (drlScore) => {
+    if (drlScore === null) return null;
+    return (
+      DRL_RANK_TABLE.find((row) => drlScore >= row.min) ||
+      DRL_RANK_TABLE[DRL_RANK_TABLE.length - 1]
+    );
+  };
+
   const convertGpaFrom10 = (gpa10, scale) => {
     if (gpa10 === null) return null;
     const score = Math.round(gpa10 * 100) / 100;
     if (scale === '10') return score.toFixed(2);
     if (scale === '100') return (score * 10).toFixed(1);
-    const tier =
-      GPA_CONVERSION_TABLE.find((row) => score >= row.min) ||
-      GPA_CONVERSION_TABLE[GPA_CONVERSION_TABLE.length - 1];
+    const tier = getGpaTier(score);
     if (scale === '4') return tier.gpa4.toFixed(2);
     return tier.letter;
   };
-
-  const formatGpaDisplay = (rawValue, scale) => {
+const formatGpaDisplay = (rawValue, scale) => {
     const gpa10 = parseGpa10(rawValue);
     const converted = convertGpaFrom10(gpa10, scale);
     const scaleHint =
@@ -238,7 +262,35 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     return num;
   };
 
+  const parseCredits = (rawValue) => {
+    const match = String(rawValue ?? '')
+      .replace(/\u00A0/g, ' ')
+      .trim()
+      .match(/^([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)$/);
+    if (!match) return null;
+    const current = Number.parseFloat(match[1]);
+    const total = Number.parseFloat(match[2]);
+    if (!Number.isFinite(current) || !Number.isFinite(total) || total <= 0) {
+      return null;
+    }
+    return {
+      current,
+      total,
+      currentText: match[1],
+      totalText: match[2],
+      percent: Math.max(0, Math.min(100, (current / total) * 100))
+    };
+  };
+
   const resolveStatProgress = (item, normTitle) => {
+    if (
+      normTitle.includes('tc tich luy') ||
+      normTitle.includes('tin chi tich luy')
+    ) {
+      const credits = parseCredits(item.value);
+      if (credits) return credits.percent;
+    }
+
     if (typeof item.progress === 'number' && Number.isFinite(item.progress)) {
       return Math.max(0, Math.min(100, item.progress));
     }
@@ -253,26 +305,45 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
       return drl !== null ? Math.max(0, Math.min(100, drl)) : 0;
     }
 
-    if (
-      normTitle.includes('tc tich luy') ||
-      normTitle.includes('tin chi tich luy')
-    ) {
-      const match = String(item.value || '').match(
-        /^([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)$/
-      );
-      if (match) {
-        const current = Number.parseFloat(match[1]);
-        const total = Number.parseFloat(match[2]);
-        if (Number.isFinite(current) && Number.isFinite(total) && total > 0) {
-          return Math.max(0, Math.min(100, (current / total) * 100));
-        }
-      }
-      return 0;
-    }
-
     return 0;
   };
 
+  const appendValueScaleHint = (valueEl, hintText, hintTitle = '') => {
+    if (!valueEl || !valueEl.parentNode || !hintText) return null;
+    const valueRowEl = document.createElement('div');
+    valueRowEl.className = 'cd-gpa-value-row';
+
+    const scaleHintEl = document.createElement('span');
+    scaleHintEl.className = 'cd-gpa-scale-hint';
+    scaleHintEl.textContent = hintText;
+    if (hintTitle) scaleHintEl.title = hintTitle;
+
+    valueEl.parentNode.insertBefore(valueRowEl, valueEl);
+    valueRowEl.appendChild(valueEl);
+    valueRowEl.appendChild(scaleHintEl);
+    return scaleHintEl;
+  };
+
+  const renderSplitStatDesc = (card, descEl, labelText, valueText, tone) => {
+    if (!descEl) return;
+    descEl.replaceChildren();
+    descEl.classList.add('is-split');
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'cd-user-stat-desc-label';
+    labelSpan.textContent = labelText;
+
+    const valueSpan = document.createElement('span');
+    valueSpan.className = 'cd-user-stat-desc-value';
+    valueSpan.textContent = valueText;
+
+    descEl.appendChild(labelSpan);
+    descEl.appendChild(valueSpan);
+
+    if (card && tone) {
+      card.dataset.statTone = tone;
+    }
+  };
   const createGpaIconSvg = (type) => {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -456,7 +527,7 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     return wrap;
   };
 
-  const renderUserStats = (statsList) => {
+const renderUserStats = (statsList) => {
     const container = document.getElementById('cd-user-stats');
     const template = document.getElementById('cd-user-stat-card-template');
     if (!container || !template) return;
@@ -475,11 +546,79 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
       const progressBarEl = fragment.querySelector('.cd-user-stat-progress-bar');
 
       const normTitle = normalizeText(item.title);
+      const isGpaTichLuy = normTitle.includes('gpa tich luy');
+      const isGpaHocKyTruoc =
+        normTitle.includes('gpa hoc ky truoc') ||
+        normTitle.includes('gpa hk truoc');
+      const isGpaCard = isGpaTichLuy || isGpaHocKyTruoc;
+      const isCreditsCard =
+        normTitle.includes('tc tich luy') ||
+        normTitle.includes('tin chi tich luy');
+      const isDrlCard = normTitle.includes('diem ren luyen');
 
       if (labelTextEl) labelTextEl.textContent = item.title;
       if (valueEl) valueEl.textContent = item.value;
 
-      if (descEl) {
+      if (progressTrackEl && progressBarEl) {
+        const progress = resolveStatProgress(item, normTitle);
+        progressBarEl.style.width = `${progress}%`;
+      }
+
+      let hasCustomDesc = false;
+
+      if (isGpaCard) {
+        const tier = getGpaTier(parseGpa10(item.value));
+        if (tier) {
+          renderSplitStatDesc(card, descEl, 'Xếp loại:', tier.rank, tier.tone);
+          hasCustomDesc = true;
+        }
+      } else if (isCreditsCard) {
+        const credits = parseCredits(item.value);
+        if (credits) {
+          if (valueEl) valueEl.textContent = credits.currentText;
+          appendValueScaleHint(
+            valueEl,
+            `/${credits.totalText}`,
+            'Tổng số tín chỉ cần tích lũy'
+          );
+          renderSplitStatDesc(
+            card,
+            descEl,
+            'Đã đạt (tạm tính):',
+            `${credits.percent.toFixed(2)}%`,
+            'credits'
+          );
+          hasCustomDesc = true;
+        }
+      } else if (isDrlCard) {
+        const drl = parseDrlScore(item.value);
+        const drlMatch = String(item.value ?? '')
+          .replace(/\u00A0/g, ' ')
+          .trim()
+          .match(/^([0-9]+(?:[.,][0-9]+)?)(?:\s*\/\s*100(?:\.0+)?)?$/);
+        if (drlMatch && valueEl) {
+          valueEl.textContent = drlMatch[1];
+        }
+        appendValueScaleHint(
+          valueEl,
+          '/100',
+          'Điểm rèn luyện trên thang điểm 100'
+        );
+
+        const tier = getDrlTier(drl);
+        if (tier) {
+          renderSplitStatDesc(
+            card,
+            descEl,
+            'Xếp loại (tạm tính):',
+            tier.rank,
+            tier.tone
+          );
+          hasCustomDesc = true;
+        }
+      }
+
+      if (!hasCustomDesc && descEl) {
         if (item.desc) {
           descEl.textContent = item.desc;
         } else {
@@ -487,19 +626,7 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
         }
       }
 
-      if (progressTrackEl && progressBarEl) {
-        const progress = resolveStatProgress(item, normTitle);
-        progressBarEl.style.width = `${progress}%`;
-      }
-
-      const isGpaTichLuy = normTitle.includes('gpa tich luy');
-      const isGpaHocKyTruoc =
-        normTitle.includes('gpa hoc ky truoc') ||
-        normTitle.includes('gpa hk truoc');
-      const isGpaCard = isGpaTichLuy || isGpaHocKyTruoc;
-      const isDrlCard = normTitle.includes('diem ren luyen');
       const linkConfig = resolveUserStatLink(normTitle);
-
       if (card && linkConfig) {
         card.classList.add('is-link');
         card.href = linkConfig.href;
@@ -528,28 +655,6 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
           wrapGpaStatCard(card, item, valueEl, { menuId, storageKey })
         );
       } else {
-        if (isDrlCard && valueEl && valueEl.parentNode) {
-          const drlMatch = String(item.value ?? '')
-            .replace(/\u00A0/g, ' ')
-            .trim()
-            .match(/^([0-9]+(?:[.,][0-9]+)?)(?:\s*\/\s*100(?:\.0+)?)?$/);
-          if (drlMatch) {
-            valueEl.textContent = drlMatch[1];
-          }
-
-          const valueRowEl = document.createElement('div');
-          valueRowEl.className = 'cd-gpa-value-row';
-
-          const scaleHintEl = document.createElement('span');
-          scaleHintEl.className = 'cd-gpa-scale-hint';
-          scaleHintEl.textContent = '/100';
-          scaleHintEl.title = 'Điểm rèn luyện trên thang điểm 100';
-
-          valueEl.parentNode.insertBefore(valueRowEl, valueEl);
-          valueRowEl.appendChild(valueEl);
-          valueRowEl.appendChild(scaleHintEl);
-        }
-
         container.appendChild(fragment);
       }
     });
@@ -1564,7 +1669,7 @@ let gpaTichLuy = null;
           normTitle.includes('tc tich luy') ||
           normTitle.includes('tin chi tich luy')
         ) {
-          tcTichLuy = item;
+tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
         } else if (normTitle.includes('diem ren luyen')) {
           diemRenLuyen = item;
         } else {
