@@ -18,7 +18,11 @@
   flex-direction: column;
   gap: 22px;
   box-shadow: var(--shadow-widget, none);
-  overflow: hidden;
+  overflow: visible;
+}
+
+#cd-user-card:has(.cd-user-stat-card-wrap.is-menu-open) {
+  z-index: 20;
 }
 
 #cd-user-top {
@@ -1129,4 +1133,55 @@
 
 .cd-gpa-option.is-active .cd-gpa-option-check {
   opacity: 1;
+}
+
+/* Split description row & dynamic tone colors for overview stat cards */
+.cd-user-stat-desc.is-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.cd-user-stat-desc-value {
+  font-weight: 600;
+  color: var(--stat-tone-color, var(--col-pri-text));
+  white-space: nowrap;
+}
+
+.cd-user-stat-card[data-stat-tone] .cd-user-stat-progress-bar {
+  background: var(--stat-tone-color);
+}
+
+.cd-user-stat-card[data-stat-tone='excellent'] {
+  --stat-tone-color: #22d3ee;
+}
+
+.cd-user-stat-card[data-stat-tone='good'] {
+  --stat-tone-color: #4ade80;
+}
+
+.cd-user-stat-card[data-stat-tone='fair'] {
+  --stat-tone-color: #fbbf24;
+}
+
+.cd-user-stat-card[data-stat-tone='above-average'] {
+  --stat-tone-color: #fb923c;
+}
+
+.cd-user-stat-card[data-stat-tone='average'] {
+  --stat-tone-color: #f97316;
+}
+
+.cd-user-stat-card[data-stat-tone='weak'] {
+  --stat-tone-color: #f87171;
+}
+
+.cd-user-stat-card[data-stat-tone='poor'] {
+  --stat-tone-color: #ef4444;
+}
+
+.cd-user-stat-card[data-stat-tone='credits'] {
+  --stat-tone-color: #7ea6ff;
 }
