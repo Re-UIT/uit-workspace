@@ -971,6 +971,29 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   display: block;
 }
 
+#cd-sidebar .cd-ms-icon {
+  font-family: "Material Symbols Sharp";
+  font-weight: 400;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  overflow: hidden;
+  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
 .cd-nav a:hover .cd-nav-icon{
   color: var(--contrast-high);
 }

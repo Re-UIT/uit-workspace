@@ -112,38 +112,43 @@
 </template>
 
 <template id="cd-tkb-item-template">
-  <li class="cd-tkb-item">
-    <div class="cd-tkb-item-time">
-      <div class="cd-tkb-time-range">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="cd-tkb-time-text"></span>
-      </div>
-      <div class="cd-tkb-period-text"></div>
+  <li class="cd-tkb-item cd-tkb-tl-item">
+    <div class="cd-tkb-tl-time-row">
+      <span class="cd-tkb-tl-time cd-tkb-time-text"></span>
     </div>
-    <div class="cd-tkb-item-main">
-      <div class="cd-tkb-item-title-row">
-        <span class="cd-tkb-subject-name"></span>
-        <span class="cd-tkb-class-code"></span>
+    <div class="cd-tkb-tl-card">
+      <span class="cd-tkb-status-dot cd-tkb-tl-dot" aria-hidden="true"></span>
+      <div class="cd-tkb-tl-header">
+        <span class="cd-tkb-subject-name cd-tkb-tl-subject"></span>
+        <span class="cd-tkb-class-code cd-tkb-tl-code"></span>
       </div>
-      <div class="cd-tkb-item-meta-row">
-        <span class="cd-tkb-method-badge"></span>
-        <span class="cd-tkb-meta-item cd-tkb-meta-room">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          <span class="cd-tkb-meta-text"></span>
-        </span>
-        <span class="cd-tkb-meta-item cd-tkb-meta-lecturer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          <span class="cd-tkb-meta-text"></span>
-        </span>
+      <div class="cd-tkb-tl-body">
+        <div class="cd-tkb-tl-row cd-tkb-meta-room">
+          <span class="cd-tkb-tl-row-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Phòng học</span>
+          </span>
+          <span class="cd-tkb-tl-row-value cd-tkb-meta-text"></span>
+        </div>
+        <div class="cd-tkb-tl-row cd-tkb-meta-lecturer">
+          <span class="cd-tkb-tl-row-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Giảng viên</span>
+          </span>
+          <span class="cd-tkb-tl-row-value cd-tkb-meta-text"></span>
+        </div>
+        <div class="cd-tkb-tl-row cd-tkb-tl-meta-extra">
+          <span class="cd-tkb-period-text"></span>
+          <div class="cd-tkb-tl-badges">
+            <span class="cd-tkb-method-badge"></span>
+          </div>
+        </div>
       </div>
     </div>
   </li>

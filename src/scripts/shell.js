@@ -538,8 +538,14 @@
   };
   const isMaterialSharpReady = () => {
     try {
-      if (!document.fonts || typeof document.fonts.check !== "function") return false;
-      return document.fonts.check('400 20px "Material Symbols Sharp"');
+      if (!document.fonts) return false;
+      for (const face of document.fonts) {
+        const family = String(face.family || '').replace(/^["']|["']$/g, '').trim();
+        if (family === 'Material Symbols Sharp' && face.status === 'loaded') {
+          return true;
+        }
+      }
+      return false;
     } catch {
       return false;
     }
@@ -564,14 +570,18 @@ const renderSidebarIcons = () => {
         slot.dataset.iconRendered = 'svg';
       }
     });
-    if (!fontReady && document.fonts && document.fonts.ready && !window.__cdIconFontRetryBound) {
+    if (!fontReady && document.fonts && !window.__cdIconFontRetryBound) {
       window.__cdIconFontRetryBound = true;
-      document.fonts.ready.then(() => {
-        if (isMaterialSharpReady()) {
-          document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((s) => delete s.dataset.iconRendered);
-          renderSidebarIcons();
-        }
-      }).catch(() => {});
+      const retryUpgrade = () => {
+        if (!isMaterialSharpReady()) return;
+        document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((s) => delete s.dataset.iconRendered);
+        renderSidebarIcons();
+      };
+      document.fonts.ready?.then(retryUpgrade).catch(() => {});
+      document.fonts.addEventListener?.('loadingdone', retryUpgrade);
+      try {
+        document.fonts.load('400 20px "Material Symbols Sharp"').then(retryUpgrade).catch(() => {});
+      } catch {}
     }
   };
 

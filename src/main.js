@@ -996,7 +996,22 @@ function getGlobalTitlebarCss() {
   `;
 }
 
-const PORTAL_COMBINED_CSS = [
+function hoistCssImports(cssChunks) {
+  const imports = [];
+  const bodies = [];
+  const importRegex = /^\s*@import\s+(?:url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']*')[^;]*;\s*/gm;
+  for (const chunk of cssChunks) {
+    if (!chunk) continue;
+    const stripped = String(chunk).replace(importRegex, (match) => {
+      imports.push(match.trim());
+      return '';
+    });
+    bodies.push(stripped);
+  }
+  return [...imports, ...bodies].join('\n');
+}
+
+const PORTAL_COMBINED_CSS = hoistCssImports([
   `
     /* UIT modal viewport fix v2: the titlebar remains above this layer. */
     body.with-custom-shell [data-uit-modal-overlay="1"],
@@ -1064,7 +1079,7 @@ const PORTAL_COMBINED_CSS = [
   ASSETS.configModalCss,
   ASSETS.gradeLootboxCss,
   ASSETS.lootboxLensCss
-].join('\n');
+]);
 
 const EXTERNAL_COMBINED_CSS = [
   getGlobalTitlebarCss(),
@@ -1738,6 +1753,12 @@ function allowCustomThemeProtocolInCsp(policy) {
         let next = /\buit-theme:/i.test(match) ? match : `${match} uit-theme:`;
         if (dir === 'img-src' && !/drl\.uit\.edu\.vn/i.test(next)) {
           next = `${next} https://drl.uit.edu.vn`;
+        }
+        if (dir === 'style-src' && !/fonts\.googleapis\.com/i.test(next)) {
+          next = `${next} https://fonts.googleapis.com`;
+        }
+        if (dir === 'font-src' && !/fonts\.gstatic\.com/i.test(next)) {
+          next = `${next} https://fonts.gstatic.com`;
         }
         return next;
       });

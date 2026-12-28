@@ -1,16 +1,16 @@
 (() => {
   const normalizeText = (str) =>
-    (str || '')
+    (str || "")
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/\s+/g, ' ')
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/\s+/g, " ")
       .trim();
 
   const navigateToPortalTarget = (href, tabMatch = null) => {
     if (!href) return;
-    if (typeof window.__navigateAndSelectTab === 'function') {
+    if (typeof window.__navigateAndSelectTab === "function") {
       window.__navigateAndSelectTab(href, tabMatch);
     } else {
       window.location.href = href;
@@ -19,35 +19,37 @@
 
   const resolveUserStatLink = (normTitle) => {
     if (
-      normTitle.includes('gpa tich luy') ||
-      normTitle.includes('gpa hoc ky') ||
-      normTitle.includes('gpa hk truoc')
+      normTitle.includes("gpa tich luy") ||
+      normTitle.includes("gpa hoc ky") ||
+      normTitle.includes("gpa hk truoc")
     ) {
-      return { href: '/sinh-vien/bang-diem', tabMatch: null };
+      return { href: "/sinh-vien/bang-diem", tabMatch: null };
     }
     if (
-      normTitle.includes('tc tich luy') ||
-      normTitle.includes('tin chi tich luy')
+      normTitle.includes("tc tich luy") ||
+      normTitle.includes("tin chi tich luy")
     ) {
-      return { href: '/sinh-vien/bang-diem', tabMatch: 'Theo CTĐT' };
+      return { href: "/sinh-vien/bang-diem", tabMatch: "Theo CTĐT" };
     }
-    if (normTitle.includes('diem ren luyen')) {
-      return { href: '/sinh-vien/diem-ren-luyen', tabMatch: null };
+    if (normTitle.includes("diem ren luyen")) {
+      return { href: "/sinh-vien/diem-ren-luyen", tabMatch: null };
     }
     if (
-      normTitle.includes('dich vu dang xu ly') ||
-      normTitle.includes('dich vu')
+      normTitle.includes("dich vu dang xu ly") ||
+      normTitle.includes("dich vu")
     ) {
-      return { href: '/sinh-vien/ho-tro', tabMatch: null };
+      return { href: "/sinh-vien/ho-tro", tabMatch: null };
     }
     return null;
   };
 
   const extractProgressPercent = (statBlock, descText) => {
     if (statBlock) {
-      const bar = statBlock.querySelector('[role="progressbar"] > div, [style*="width:"]');
+      const bar = statBlock.querySelector(
+        '[role="progressbar"] > div, [style*="width:"]',
+      );
       if (bar) {
-        const inlineWidth = bar.style?.width || '';
+        const inlineWidth = bar.style?.width || "";
         const pctMatch = inlineWidth.match(/([0-9]+(?:\.[0-9]+)?)%/);
         if (pctMatch) {
           const val = Number(pctMatch[1]);
@@ -56,14 +58,16 @@
       }
       const progressEl = statBlock.querySelector('[role="progressbar"]');
       if (progressEl) {
-        const ariaNow = Number(progressEl.getAttribute('aria-valuenow'));
-        const ariaMax = Number(progressEl.getAttribute('aria-valuemax') || '100');
+        const ariaNow = Number(progressEl.getAttribute("aria-valuenow"));
+        const ariaMax = Number(
+          progressEl.getAttribute("aria-valuemax") || "100",
+        );
         if (!Number.isNaN(ariaNow) && ariaMax > 0) {
           return Math.max(0, Math.min(100, (ariaNow / ariaMax) * 100));
         }
       }
     }
-    const descMatch = (descText || '').match(/([0-9]+(?:\.[0-9]+)?)%/);
+    const descMatch = (descText || "").match(/([0-9]+(?:\.[0-9]+)?)%/);
     if (descMatch) {
       const val = Number(descMatch[1]);
       if (!Number.isNaN(val)) return Math.max(0, Math.min(100, val));
@@ -73,10 +77,19 @@
 
   const sanitizeStatItem = (item) => {
     if (!item) return null;
-    const title = String(item.title || 'Chỉ số').replace(/\s+/g, ' ').trim();
-    let value = String(item.value ?? '').replace(/\s+/g, ' ').trim();
-    let desc = String(item.desc ?? '').replace(/\s+/g, ' ').trim();
-    let progress = typeof item.progress === 'number' && !Number.isNaN(item.progress) ? item.progress : null;
+    const title = String(item.title || "Chỉ số")
+      .replace(/\s+/g, " ")
+      .trim();
+    let value = String(item.value ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    let desc = String(item.desc ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    let progress =
+      typeof item.progress === "number" && !Number.isNaN(item.progress)
+        ? item.progress
+        : null;
 
     const normTitle = normalizeText(title);
     const normVal = normalizeText(value);
@@ -84,79 +97,95 @@
 
     const isPlaceholderValue =
       !value ||
-      value === '-' ||
-      value === '--' ||
-      value === '——' ||
-      value === '\u2014' ||
-      normVal === 'n/a' ||
-      normVal === 'null' ||
-      normVal === 'undefined' ||
-      normVal.includes('chua co du lieu') ||
-      normVal === 'chua co';
+      value === "-" ||
+      value === "--" ||
+      value === "——" ||
+      value === "\u2014" ||
+      normVal === "n/a" ||
+      normVal === "null" ||
+      normVal === "undefined" ||
+      normVal.includes("chua co du lieu") ||
+      normVal === "chua co";
 
     let isUnavailable = isPlaceholderValue;
 
-    if (!isUnavailable && normTitle.includes('gpa')) {
-      const numericGpa = Number.parseFloat(value.replace(',', '.'));
+    if (!isUnavailable && normTitle.includes("gpa")) {
+      const numericGpa = Number.parseFloat(value.replace(",", "."));
       if (!Number.isNaN(numericGpa) && numericGpa <= 0) {
         isUnavailable = true;
       }
     }
 
-    if (!isUnavailable && normTitle.includes('diem ren luyen')) {
-      const numericDrl = Number.parseFloat(value.replace(',', '.'));
-      if (!Number.isNaN(numericDrl) && numericDrl <= 0 && (!desc || normDesc.includes('chua co'))) {
+    if (!isUnavailable && normTitle.includes("diem ren luyen")) {
+      const numericDrl = Number.parseFloat(value.replace(",", "."));
+      if (
+        !Number.isNaN(numericDrl) &&
+        numericDrl <= 0 &&
+        (!desc || normDesc.includes("chua co"))
+      ) {
         isUnavailable = true;
       }
     }
 
-    if (!isUnavailable && (normTitle.includes('tc tich luy') || normTitle.includes('tin chi tich luy'))) {
-      const fractionMatch = value.match(/^([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)$/);
+    if (
+      !isUnavailable &&
+      (normTitle.includes("tc tich luy") ||
+        normTitle.includes("tin chi tich luy"))
+    ) {
+      const fractionMatch = value.match(
+        /^([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)$/,
+      );
       if (fractionMatch && Number.parseFloat(fractionMatch[1]) <= 0) {
         isUnavailable = true;
       }
     }
 
     if (isUnavailable) {
-      value = '——';
-      desc = 'Chưa có dữ liệu';
+      value = "——";
+      desc = "Chưa có dữ liệu";
       progress = null;
-    } else if (!desc && normTitle.includes('dich vu')) {
-      desc = 'Chưa có yêu cầu đang xử lý';
+    } else if (!desc && normTitle.includes("dich vu")) {
+      desc = "Chưa có yêu cầu đang xử lý";
     }
 
     return { title, value, desc, progress };
   };
 
-  const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
-  const GPA_PREV_SCALE_STORAGE_KEY = 'uit_gpa_scale_prev';
+  const GPA_SCALE_STORAGE_KEY = "uit_gpa_scale";
+  const GPA_PREV_SCALE_STORAGE_KEY = "uit_gpa_scale_prev";
   const GPA_SCALE_OPTIONS = [
-    { value: '10', label: 'Thang điểm 10' },
-    { value: '100', label: 'Thang điểm 100' },
-    { value: '4', label: 'Thang điểm 4' },
-    { value: 'letter', label: 'Thang điểm chữ' }
+    { value: "10", label: "Thang điểm 10" },
+    { value: "100", label: "Thang điểm 100" },
+    { value: "4", label: "Thang điểm 4" },
+    { value: "letter", label: "Thang điểm chữ" },
   ];
 
   // Bảng xếp loại và thang điểm tương ứng (cận dưới bao gồm, cận trên không bao gồm)
   const GPA_CONVERSION_TABLE = [
-    { min: 9.0, gpa4: 4.0, letter: 'A+', rank: 'Xuất sắc', tone: 'excellent' },
-    { min: 8.0, gpa4: 3.5, letter: 'A', rank: 'Giỏi', tone: 'good' },
-    { min: 7.0, gpa4: 3.0, letter: 'B+', rank: 'Khá', tone: 'fair' },
-    { min: 6.0, gpa4: 2.5, letter: 'B', rank: 'Trung bình khá', tone: 'above-average' },
-    { min: 5.0, gpa4: 2.0, letter: 'C', rank: 'Trung bình', tone: 'average' },
-    { min: 4.0, gpa4: 1.5, letter: 'D+', rank: 'Yếu', tone: 'weak' },
-    { min: 3.0, gpa4: 1.0, letter: 'D', rank: 'Kém', tone: 'poor' },
-    { min: 0.0, gpa4: 0.0, letter: 'F', rank: 'Kém', tone: 'poor' }
+    { min: 9.0, gpa4: 4.0, letter: "A+", rank: "Xuất sắc", tone: "excellent" },
+    { min: 8.0, gpa4: 3.5, letter: "A", rank: "Giỏi", tone: "good" },
+    { min: 7.0, gpa4: 3.0, letter: "B+", rank: "Khá", tone: "fair" },
+    {
+      min: 6.0,
+      gpa4: 2.5,
+      letter: "B",
+      rank: "Trung bình khá",
+      tone: "above-average",
+    },
+    { min: 5.0, gpa4: 2.0, letter: "C", rank: "Trung bình", tone: "average" },
+    { min: 4.0, gpa4: 1.5, letter: "D+", rank: "Yếu", tone: "weak" },
+    { min: 3.0, gpa4: 1.0, letter: "D", rank: "Kém", tone: "poor" },
+    { min: 0.0, gpa4: 0.0, letter: "F", rank: "Kém", tone: "poor" },
   ];
 
   // Bảng xếp loại điểm rèn luyện (cận dưới bao gồm, cận trên không bao gồm)
   const DRL_RANK_TABLE = [
-    { min: 90, rank: 'Xuất sắc', tone: 'excellent' },
-    { min: 80, rank: 'Tốt', tone: 'good' },
-    { min: 65, rank: 'Khá', tone: 'fair' },
-    { min: 50, rank: 'Trung bình', tone: 'average' },
-    { min: 35, rank: 'Yếu', tone: 'weak' },
-    { min: 0, rank: 'Kém', tone: 'poor' }
+    { min: 90, rank: "Xuất sắc", tone: "excellent" },
+    { min: 80, rank: "Tốt", tone: "good" },
+    { min: 65, rank: "Khá", tone: "fair" },
+    { min: 50, rank: "Trung bình", tone: "average" },
+    { min: 35, rank: "Yếu", tone: "weak" },
+    { min: 0, rank: "Kém", tone: "poor" },
   ];
 
   const getSavedGpaScale = (storageKey = GPA_SCALE_STORAGE_KEY) => {
@@ -166,7 +195,7 @@
         return saved;
       }
     } catch {}
-    return '10';
+    return "10";
   };
 
   const saveGpaScale = (scale, storageKey = GPA_SCALE_STORAGE_KEY) => {
@@ -177,21 +206,21 @@
   };
 
   const parseGpa10 = (rawValue) => {
-    const cleaned = String(rawValue ?? '')
-      .replace(/\u00A0/g, ' ')
+    const cleaned = String(rawValue ?? "")
+      .replace(/\u00A0/g, " ")
       .trim()
-      .replace(',', '.');
+      .replace(",", ".");
     if (
       !cleaned ||
-      cleaned === '-' ||
-      cleaned === '--' ||
-      cleaned === '——' ||
-      cleaned === '\u2014'
+      cleaned === "-" ||
+      cleaned === "--" ||
+      cleaned === "——" ||
+      cleaned === "\u2014"
     ) {
       return null;
     }
     const match = cleaned.match(
-      /^([0-9]+(?:\.[0-9]+)?)(?:\s*\/\s*10(?:\.0+)?)?$/
+      /^([0-9]+(?:\.[0-9]+)?)(?:\s*\/\s*10(?:\.0+)?)?$/,
     );
     if (!match) return null;
     const num = Number.parseFloat(match[1]);
@@ -219,10 +248,10 @@
   const convertGpaFrom10 = (gpa10, scale) => {
     if (gpa10 === null) return null;
     const score = Math.round(gpa10 * 100) / 100;
-    if (scale === '10') return score.toFixed(2);
-    if (scale === '100') return (score * 10).toFixed(1);
+    if (scale === "10") return score.toFixed(2);
+    if (scale === "100") return (score * 10).toFixed(1);
     const tier = getGpaTier(score);
-    if (scale === '4') return tier.gpa4.toFixed(2);
+    if (scale === "4") return tier.gpa4.toFixed(2);
     return tier.letter;
   };
 
@@ -230,35 +259,35 @@
     const gpa10 = parseGpa10(rawValue);
     const converted = convertGpaFrom10(gpa10, scale);
     const scaleHint =
-      scale === '10'
-        ? '/10.00'
-        : scale === '100'
-          ? '/100'
-          : scale === '4'
-            ? '/4.00'
-            : '';
+      scale === "10"
+        ? "/10.00"
+        : scale === "100"
+          ? "/100"
+          : scale === "4"
+            ? "/4.00"
+            : "";
     return {
-      valueText: converted ?? '——',
-      scaleHint
+      valueText: converted ?? "——",
+      scaleHint,
     };
   };
 
   const parseDrlScore = (rawValue) => {
-    const cleaned = String(rawValue ?? '')
-      .replace(/\u00A0/g, ' ')
+    const cleaned = String(rawValue ?? "")
+      .replace(/\u00A0/g, " ")
       .trim()
-      .replace(',', '.');
+      .replace(",", ".");
     if (
       !cleaned ||
-      cleaned === '-' ||
-      cleaned === '--' ||
-      cleaned === '——' ||
-      cleaned === '\u2014'
+      cleaned === "-" ||
+      cleaned === "--" ||
+      cleaned === "——" ||
+      cleaned === "\u2014"
     ) {
       return null;
     }
     const match = cleaned.match(
-      /^([0-9]+(?:\.[0-9]+)?)(?:\s*\/\s*100(?:\.0+)?)?$/
+      /^([0-9]+(?:\.[0-9]+)?)(?:\s*\/\s*100(?:\.0+)?)?$/,
     );
     if (!match) return null;
     const num = Number.parseFloat(match[1]);
@@ -267,8 +296,8 @@
   };
 
   const parseCredits = (rawValue) => {
-    const match = String(rawValue ?? '')
-      .replace(/\u00A0/g, ' ')
+    const match = String(rawValue ?? "")
+      .replace(/\u00A0/g, " ")
       .trim()
       .match(/^([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)$/);
     if (!match) return null;
@@ -282,29 +311,31 @@
       total,
       currentText: match[1],
       totalText: match[2],
-      percent: Math.max(0, Math.min(100, (current / total) * 100))
+      percent: Math.max(0, Math.min(100, (current / total) * 100)),
     };
   };
 
   const resolveStatProgress = (item, normTitle) => {
     if (
-      normTitle.includes('tc tich luy') ||
-      normTitle.includes('tin chi tich luy')
+      normTitle.includes("tc tich luy") ||
+      normTitle.includes("tin chi tich luy")
     ) {
       const credits = parseCredits(item.value);
       if (credits) return credits.percent;
     }
 
-    if (typeof item.progress === 'number' && Number.isFinite(item.progress)) {
+    if (typeof item.progress === "number" && Number.isFinite(item.progress)) {
       return Math.max(0, Math.min(100, item.progress));
     }
 
-    if (normTitle.includes('gpa')) {
+    if (normTitle.includes("gpa")) {
       const gpa10 = parseGpa10(item.value);
-      return gpa10 !== null ? Math.max(0, Math.min(100, (gpa10 / 10) * 100)) : 0;
+      return gpa10 !== null
+        ? Math.max(0, Math.min(100, (gpa10 / 10) * 100))
+        : 0;
     }
 
-    if (normTitle.includes('diem ren luyen')) {
+    if (normTitle.includes("diem ren luyen")) {
       const drl = parseDrlScore(item.value);
       return drl !== null ? Math.max(0, Math.min(100, drl)) : 0;
     }
@@ -312,13 +343,13 @@
     return 0;
   };
 
-  const appendValueScaleHint = (valueEl, hintText, hintTitle = '') => {
+  const appendValueScaleHint = (valueEl, hintText, hintTitle = "") => {
     if (!valueEl || !valueEl.parentNode || !hintText) return null;
-    const valueRowEl = document.createElement('div');
-    valueRowEl.className = 'cd-gpa-value-row';
+    const valueRowEl = document.createElement("div");
+    valueRowEl.className = "cd-gpa-value-row";
 
-    const scaleHintEl = document.createElement('span');
-    scaleHintEl.className = 'cd-gpa-scale-hint';
+    const scaleHintEl = document.createElement("span");
+    scaleHintEl.className = "cd-gpa-scale-hint";
     scaleHintEl.textContent = hintText;
     if (hintTitle) scaleHintEl.title = hintTitle;
 
@@ -331,14 +362,14 @@
   const renderSplitStatDesc = (card, descEl, labelText, valueText, tone) => {
     if (!descEl) return;
     descEl.replaceChildren();
-    descEl.classList.add('is-split');
+    descEl.classList.add("is-split");
 
-    const labelSpan = document.createElement('span');
-    labelSpan.className = 'cd-user-stat-desc-label';
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "cd-user-stat-desc-label";
     labelSpan.textContent = labelText;
 
-    const valueSpan = document.createElement('span');
-    valueSpan.className = 'cd-user-stat-desc-value';
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "cd-user-stat-desc-value";
     valueSpan.textContent = valueText;
 
     descEl.appendChild(labelSpan);
@@ -350,26 +381,26 @@
   };
 
   const createGpaIconSvg = (type) => {
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
 
-    if (type === 'swap') {
-      ['M8 3 4 7l4 4', 'M4 7h16', 'm16 21 4-4-4-4', 'M20 17H4'].forEach((d) => {
-        const path = document.createElementNS(svgNS, 'path');
-        path.setAttribute('d', d);
+    if (type === "swap") {
+      ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"].forEach((d) => {
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", d);
         svg.appendChild(path);
       });
     } else {
-      svg.classList.add('cd-gpa-option-check');
-      const path = document.createElementNS(svgNS, 'path');
-      path.setAttribute('d', 'M5 13l4 4L19 7');
+      svg.classList.add("cd-gpa-option-check");
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M5 13l4 4L19 7");
       svg.appendChild(path);
     }
 
@@ -378,13 +409,13 @@
 
   const closeAllGpaDropdowns = () => {
     document
-      .querySelectorAll('.cd-user-stat-card-wrap.is-menu-open')
+      .querySelectorAll(".cd-user-stat-card-wrap.is-menu-open")
       .forEach((wrap) => {
-        wrap.classList.remove('is-menu-open');
-        wrap.querySelector('.cd-gpa-dropdown')?.classList.remove('is-open');
+        wrap.classList.remove("is-menu-open");
+        wrap.querySelector(".cd-gpa-dropdown")?.classList.remove("is-open");
         wrap
-          .querySelector('.cd-gpa-convert-btn')
-          ?.setAttribute('aria-expanded', 'false');
+          .querySelector(".cd-gpa-convert-btn")
+          ?.setAttribute("aria-expanded", "false");
       });
   };
 
@@ -392,41 +423,39 @@
     if (window.__uitGpaDropdownGlobalBound) return;
     window.__uitGpaDropdownGlobalBound = true;
 
-    document.addEventListener('click', (e) => {
-      if (e.target instanceof Element && e.target.closest('.cd-gpa-converter'))
+    document.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest(".cd-gpa-converter"))
         return;
       closeAllGpaDropdowns();
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
       const openWrap = document.querySelector(
-        '.cd-user-stat-card-wrap.is-menu-open'
+        ".cd-user-stat-card-wrap.is-menu-open",
       );
       if (!openWrap) return;
       closeAllGpaDropdowns();
-      openWrap.querySelector('.cd-gpa-convert-btn')?.focus();
+      openWrap.querySelector(".cd-gpa-convert-btn")?.focus();
     });
   };
 
   const wrapGpaStatCard = (card, item, valueEl, options = {}) => {
-    const {
-      menuId = 'cd-gpa-scale-menu',
-      storageKey = GPA_SCALE_STORAGE_KEY
-    } = options;
-    const shortTitle = String(item.title || 'GPA')
-      .replace(/^điểm\s+/i, '')
+    const { menuId = "cd-gpa-scale-menu", storageKey = GPA_SCALE_STORAGE_KEY } =
+      options;
+    const shortTitle = String(item.title || "GPA")
+      .replace(/^điểm\s+/i, "")
       .trim();
     ensureGpaDropdownGlobalListeners();
 
-    const wrap = document.createElement('div');
-    wrap.className = 'cd-user-stat-card-wrap';
+    const wrap = document.createElement("div");
+    wrap.className = "cd-user-stat-card-wrap";
 
-    const valueRowEl = document.createElement('div');
-    valueRowEl.className = 'cd-gpa-value-row';
+    const valueRowEl = document.createElement("div");
+    valueRowEl.className = "cd-gpa-value-row";
 
-    const scaleHintEl = document.createElement('span');
-    scaleHintEl.className = 'cd-gpa-scale-hint';
+    const scaleHintEl = document.createElement("span");
+    scaleHintEl.className = "cd-gpa-scale-hint";
 
     if (valueEl && valueEl.parentNode) {
       valueEl.parentNode.insertBefore(valueRowEl, valueEl);
@@ -434,31 +463,31 @@
       valueRowEl.appendChild(scaleHintEl);
     }
 
-    const converter = document.createElement('div');
-    converter.className = 'cd-gpa-converter';
+    const converter = document.createElement("div");
+    converter.className = "cd-gpa-converter";
 
-    const toggleBtn = document.createElement('button');
-    toggleBtn.type = 'button';
-    toggleBtn.className = 'cd-gpa-convert-btn';
-    toggleBtn.setAttribute('aria-haspopup', 'listbox');
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.setAttribute('aria-controls', menuId);
-    toggleBtn.setAttribute('aria-label', `Đổi thang điểm ${shortTitle}`);
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "cd-gpa-convert-btn";
+    toggleBtn.setAttribute("aria-haspopup", "listbox");
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.setAttribute("aria-controls", menuId);
+    toggleBtn.setAttribute("aria-label", `Đổi thang điểm ${shortTitle}`);
     toggleBtn.title = `Đổi thang điểm ${shortTitle}`;
-    toggleBtn.appendChild(createGpaIconSvg('swap'));
+    toggleBtn.appendChild(createGpaIconSvg("swap"));
 
-    const menu = document.createElement('div');
+    const menu = document.createElement("div");
     menu.id = menuId;
-    menu.className = 'cd-gpa-dropdown';
-    menu.setAttribute('role', 'listbox');
-    menu.setAttribute('aria-label', `Chọn thang điểm ${shortTitle}`);
+    menu.className = "cd-gpa-dropdown";
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-label", `Chọn thang điểm ${shortTitle}`);
 
     const optionButtons = [];
 
     const setOpen = (open) => {
-      wrap.classList.toggle('is-menu-open', open);
-      menu.classList.toggle('is-open', open);
-      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      wrap.classList.toggle("is-menu-open", open);
+      menu.classList.toggle("is-open", open);
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
     };
 
     const applyScale = (scale) => {
@@ -469,39 +498,39 @@
         scaleHintEl.textContent = scaleHint;
         scaleHintEl.hidden = false;
         scaleHintEl.title =
-          scale === '10'
-            ? 'GPA trên thang điểm 10'
-            : scale === '100'
-              ? 'Quy đổi từ GPA thang 10 sang thang 100'
-              : 'Quy đổi tham khảo từ GPA thang 10';
+          scale === "10"
+            ? "GPA trên thang điểm 10"
+            : scale === "100"
+              ? "Quy đổi từ GPA thang 10 sang thang 100"
+              : "Quy đổi tham khảo từ GPA thang 10";
       } else {
-        scaleHintEl.textContent = '';
+        scaleHintEl.textContent = "";
         scaleHintEl.hidden = true;
-        scaleHintEl.removeAttribute('title');
+        scaleHintEl.removeAttribute("title");
       }
 
       optionButtons.forEach((btn) => {
         const isActive = btn.dataset.scale === scale;
-        btn.classList.toggle('is-active', isActive);
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
       });
     };
 
     GPA_SCALE_OPTIONS.forEach((opt) => {
-      const optBtn = document.createElement('button');
-      optBtn.type = 'button';
-      optBtn.className = 'cd-gpa-option';
+      const optBtn = document.createElement("button");
+      optBtn.type = "button";
+      optBtn.className = "cd-gpa-option";
       optBtn.dataset.scale = opt.value;
-      optBtn.setAttribute('role', 'option');
-      optBtn.setAttribute('aria-selected', 'false');
+      optBtn.setAttribute("role", "option");
+      optBtn.setAttribute("aria-selected", "false");
 
-      const labelSpan = document.createElement('span');
+      const labelSpan = document.createElement("span");
       labelSpan.textContent = opt.label;
 
       optBtn.appendChild(labelSpan);
-      optBtn.appendChild(createGpaIconSvg('check'));
+      optBtn.appendChild(createGpaIconSvg("check"));
 
-      optBtn.addEventListener('click', (e) => {
+      optBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         saveGpaScale(opt.value, storageKey);
@@ -514,10 +543,10 @@
       menu.appendChild(optBtn);
     });
 
-    toggleBtn.addEventListener('click', (e) => {
+    toggleBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const willOpen = !menu.classList.contains('is-open');
+      const willOpen = !menu.classList.contains("is-open");
       closeAllGpaDropdowns();
       setOpen(willOpen);
     });
@@ -533,8 +562,8 @@
   };
 
   const renderUserStats = (statsList) => {
-    const container = document.getElementById('cd-user-stats');
-    const template = document.getElementById('cd-user-stat-card-template');
+    const container = document.getElementById("cd-user-stats");
+    const template = document.getElementById("cd-user-stat-card-template");
     if (!container || !template) return;
     container.replaceChildren();
 
@@ -543,23 +572,24 @@
       if (!item) return;
 
       const fragment = template.content.cloneNode(true);
-      const card = fragment.querySelector('.cd-user-stat-card');
-      const labelTextEl = fragment.querySelector('.cd-user-stat-label-text');
-      const valueEl = fragment.querySelector('.cd-user-stat-value');
-      const descEl = fragment.querySelector('.cd-user-stat-desc');
-      const progressTrackEl = fragment.querySelector('.cd-user-stat-progress');
-      const progressBarEl = fragment.querySelector('.cd-user-stat-progress-bar');
+      const card = fragment.querySelector(".cd-user-stat-card");
+      const labelTextEl = fragment.querySelector(".cd-user-stat-label-text");
+      const valueEl = fragment.querySelector(".cd-user-stat-value");
+      const descEl = fragment.querySelector(".cd-user-stat-desc");
+      const progressTrackEl = fragment.querySelector(".cd-user-stat-progress");
+      const progressBarEl = fragment.querySelector(
+        ".cd-user-stat-progress-bar",
+      );
 
       const normTitle = normalizeText(item.title);
-      const isGpaTichLuy = normTitle.includes('gpa tich luy');
+      const isGpaTichLuy = normTitle.includes("gpa tich luy");
       const isGpaHocKyTruoc =
-        normTitle.includes('gpa hoc ky') ||
-        normTitle.includes('gpa hk truoc');
+        normTitle.includes("gpa hoc ky") || normTitle.includes("gpa hk truoc");
       const isGpaCard = isGpaTichLuy || isGpaHocKyTruoc;
       const isCreditsCard =
-        normTitle.includes('tc tich luy') ||
-        normTitle.includes('tin chi tich luy');
-      const isDrlCard = normTitle.includes('diem ren luyen');
+        normTitle.includes("tc tich luy") ||
+        normTitle.includes("tin chi tich luy");
+      const isDrlCard = normTitle.includes("diem ren luyen");
 
       if (labelTextEl) labelTextEl.textContent = item.title;
       if (valueEl) valueEl.textContent = item.value;
@@ -574,7 +604,7 @@
       if (isGpaCard) {
         const tier = getGpaTier(parseGpa10(item.value));
         if (tier) {
-          renderSplitStatDesc(card, descEl, 'Xếp loại:', tier.rank, tier.tone);
+          renderSplitStatDesc(card, descEl, "Xếp loại:", tier.rank, tier.tone);
           hasCustomDesc = true;
         }
       } else if (isCreditsCard) {
@@ -584,21 +614,21 @@
           appendValueScaleHint(
             valueEl,
             `/${credits.totalText}`,
-            'Tổng số tín chỉ cần tích lũy'
+            "Tổng số tín chỉ cần tích lũy",
           );
           renderSplitStatDesc(
             card,
             descEl,
-            'Đã đạt (tạm tính):',
+            "Đã đạt (tạm tính):",
             `${credits.percent.toFixed(2)}%`,
-            'credits'
+            "credits",
           );
           hasCustomDesc = true;
         }
       } else if (isDrlCard) {
         const drl = parseDrlScore(item.value);
-        const drlMatch = String(item.value ?? '')
-          .replace(/\u00A0/g, ' ')
+        const drlMatch = String(item.value ?? "")
+          .replace(/\u00A0/g, " ")
           .trim()
           .match(/^([0-9]+(?:[.,][0-9]+)?)(?:\s*\/\s*100(?:\.0+)?)?$/);
         if (drlMatch && valueEl) {
@@ -606,8 +636,8 @@
         }
         appendValueScaleHint(
           valueEl,
-          '/100',
-          'Điểm rèn luyện trên thang điểm 100'
+          "/100",
+          "Điểm rèn luyện trên thang điểm 100",
         );
 
         const tier = getDrlTier(drl);
@@ -615,9 +645,9 @@
           renderSplitStatDesc(
             card,
             descEl,
-            'Xếp loại (tạm tính):',
+            "Xếp loại (tạm tính):",
             tier.rank,
-            tier.tone
+            tier.tone,
           );
           hasCustomDesc = true;
         }
@@ -633,31 +663,31 @@
 
       const linkConfig = resolveUserStatLink(normTitle);
       if (card && linkConfig) {
-        card.classList.add('is-link');
+        card.classList.add("is-link");
         card.href = linkConfig.href;
         card.dataset.href = linkConfig.href;
         if (linkConfig.tabMatch) {
           card.dataset.tabMatch = linkConfig.tabMatch;
         }
-        card.addEventListener('click', (e) => {
+        card.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
           navigateToPortalTarget(linkConfig.href, linkConfig.tabMatch);
         });
       } else if (card) {
-        card.removeAttribute('href');
-        card.querySelector('.cd-link-arrow')?.remove();
+        card.removeAttribute("href");
+        card.querySelector(".cd-link-arrow")?.remove();
       }
 
       if (card && isGpaCard) {
         const menuId = isGpaTichLuy
-          ? 'cd-gpa-scale-menu-cumulative'
-          : 'cd-gpa-scale-menu-prev';
+          ? "cd-gpa-scale-menu-cumulative"
+          : "cd-gpa-scale-menu-prev";
         const storageKey = isGpaTichLuy
           ? GPA_SCALE_STORAGE_KEY
           : GPA_PREV_SCALE_STORAGE_KEY;
         container.appendChild(
-          wrapGpaStatCard(card, item, valueEl, { menuId, storageKey })
+          wrapGpaStatCard(card, item, valueEl, { menuId, storageKey }),
         );
       } else {
         container.appendChild(fragment);
@@ -667,7 +697,7 @@
 
   window.__renderCachedUserStats = () => {
     try {
-      const cached = JSON.parse(sessionStorage.getItem('uit_user_stats'));
+      const cached = JSON.parse(sessionStorage.getItem("uit_user_stats"));
       if (Array.isArray(cached) && cached.length > 0) {
         renderUserStats(cached);
       }
@@ -675,44 +705,48 @@
   };
 
   const enhanceScheduleTitleHover = () => {
-    const widget = document.getElementById('cd-widget-schedule');
-    if (!widget || widget.dataset.titleEnhanced === '1') return;
+    const widget = document.getElementById("cd-widget-schedule");
+    if (!widget || widget.dataset.titleEnhanced === "1") return;
 
-    const heading = Array.from(widget.querySelectorAll('h2, h3, h4, .cd-widget-title, div, span')).find(
-      (el) => el.children.length === 0 && /thời khóa biểu hôm nay/i.test(el.textContent || '')
+    const heading = Array.from(
+      widget.querySelectorAll("h2, h3, h4, .cd-widget-title, div, span"),
+    ).find(
+      (el) =>
+        el.children.length === 0 &&
+        /thời khóa biểu hôm nay/i.test(el.textContent || ""),
     );
     if (!heading) return;
 
-    widget.dataset.titleEnhanced = '1';
-    heading.classList.add('cd-tkb-heading-lg');
+    widget.dataset.titleEnhanced = "1";
+    heading.classList.add("cd-tkb-heading-lg");
     heading.innerHTML =
-      'Thời khóa biểu ' +
+      "Thời khóa biểu " +
       '<span class="cd-tkb-day-swap" aria-label="hôm nay">' +
-        '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
-        '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
-      '</span>';
+      '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
+      '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
+      "</span>";
   };
 
   const bindScheduleWidgetLink = () => {
     enhanceScheduleTitleHover();
 
-    const scheduleWidget = document.getElementById('cd-widget-schedule');
-    if (!scheduleWidget || scheduleWidget.dataset.linkBound === '1') return;
-    scheduleWidget.dataset.linkBound = '1';
+    const scheduleWidget = document.getElementById("cd-widget-schedule");
+    if (!scheduleWidget || scheduleWidget.dataset.linkBound === "1") return;
+    scheduleWidget.dataset.linkBound = "1";
 
-    const href = scheduleWidget.dataset.href || '/sinh-vien/tkb';
-    const tabMatch = scheduleWidget.dataset.tabMatch || 'Lịch tuần';
+    const href = scheduleWidget.dataset.href || "/sinh-vien/tkb";
+    const tabMatch = scheduleWidget.dataset.tabMatch || "Lịch tuần";
 
-    scheduleWidget.addEventListener('click', (e) => {
+    scheduleWidget.addEventListener("click", (e) => {
       if (e.defaultPrevented) return;
-      if (e.target instanceof Element && e.target.closest('a, button')) return;
+      if (e.target instanceof Element && e.target.closest("a, button")) return;
       const selected = window.getSelection?.().toString().trim();
       if (selected) return;
       navigateToPortalTarget(href, tabMatch);
     });
 
-    scheduleWidget.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+    scheduleWidget.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         navigateToPortalTarget(href, tabMatch);
       }
@@ -729,15 +763,16 @@
       }
     }
 
-    const textarea = document.createElement('textarea');
+    const textarea = document.createElement("textarea");
     textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+    textarea.setAttribute("readonly", "");
+    textarea.style.cssText =
+      "position:fixed;top:-9999px;left:-9999px;opacity:0;";
     document.body.appendChild(textarea);
     textarea.select();
 
     try {
-      return document.execCommand('copy');
+      return document.execCommand("copy");
     } catch {
       return false;
     } finally {
@@ -746,45 +781,45 @@
   };
 
   const createMssvIconContainer = () => {
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const wrap = document.createElement('span');
-    wrap.className = 'cd-mssv-icon';
-    wrap.setAttribute('aria-hidden', 'true');
+    const svgNS = "http://www.w3.org/2000/svg";
+    const wrap = document.createElement("span");
+    wrap.className = "cd-mssv-icon";
+    wrap.setAttribute("aria-hidden", "true");
 
-    const copySvg = document.createElementNS(svgNS, 'svg');
-    copySvg.setAttribute('viewBox', '0 0 24 24');
-    copySvg.setAttribute('fill', 'none');
-    copySvg.setAttribute('stroke', 'currentColor');
-    copySvg.setAttribute('stroke-width', '2');
-    copySvg.setAttribute('stroke-linecap', 'square');
-    copySvg.setAttribute('stroke-linejoin', 'miter');
-    copySvg.setAttribute('aria-hidden', 'true');
-    copySvg.classList.add('cd-mssv-icon-copy');
+    const copySvg = document.createElementNS(svgNS, "svg");
+    copySvg.setAttribute("viewBox", "0 0 24 24");
+    copySvg.setAttribute("fill", "none");
+    copySvg.setAttribute("stroke", "currentColor");
+    copySvg.setAttribute("stroke-width", "2");
+    copySvg.setAttribute("stroke-linecap", "square");
+    copySvg.setAttribute("stroke-linejoin", "miter");
+    copySvg.setAttribute("aria-hidden", "true");
+    copySvg.classList.add("cd-mssv-icon-copy");
 
-    const frontRect = document.createElementNS(svgNS, 'rect');
-    frontRect.setAttribute('x', '8');
-    frontRect.setAttribute('y', '3');
-    frontRect.setAttribute('width', '12');
-    frontRect.setAttribute('height', '14');
+    const frontRect = document.createElementNS(svgNS, "rect");
+    frontRect.setAttribute("x", "8");
+    frontRect.setAttribute("y", "3");
+    frontRect.setAttribute("width", "12");
+    frontRect.setAttribute("height", "14");
 
-    const backSheet = document.createElementNS(svgNS, 'path');
-    backSheet.setAttribute('d', 'M4 8v13h12');
+    const backSheet = document.createElementNS(svgNS, "path");
+    backSheet.setAttribute("d", "M4 8v13h12");
 
     copySvg.appendChild(frontRect);
     copySvg.appendChild(backSheet);
 
-    const checkSvg = document.createElementNS(svgNS, 'svg');
-    checkSvg.setAttribute('viewBox', '0 0 24 24');
-    checkSvg.setAttribute('fill', 'none');
-    checkSvg.setAttribute('stroke', 'currentColor');
-    checkSvg.setAttribute('stroke-width', '2.2');
-    checkSvg.setAttribute('stroke-linecap', 'square');
-    checkSvg.setAttribute('stroke-linejoin', 'miter');
-    checkSvg.setAttribute('aria-hidden', 'true');
-    checkSvg.classList.add('cd-mssv-icon-check');
+    const checkSvg = document.createElementNS(svgNS, "svg");
+    checkSvg.setAttribute("viewBox", "0 0 24 24");
+    checkSvg.setAttribute("fill", "none");
+    checkSvg.setAttribute("stroke", "currentColor");
+    checkSvg.setAttribute("stroke-width", "2.2");
+    checkSvg.setAttribute("stroke-linecap", "square");
+    checkSvg.setAttribute("stroke-linejoin", "miter");
+    checkSvg.setAttribute("aria-hidden", "true");
+    checkSvg.classList.add("cd-mssv-icon-check");
 
-    const checkPath = document.createElementNS(svgNS, 'path');
-    checkPath.setAttribute('d', 'M5 13l4.5 4.5L19 7');
+    const checkPath = document.createElementNS(svgNS, "path");
+    checkPath.setAttribute("d", "M5 13l4.5 4.5L19 7");
 
     checkSvg.appendChild(checkPath);
 
@@ -794,91 +829,91 @@
   };
 
   const bindCopyMssv = () => {
-    const metaContainer = document.getElementById('cd-user-meta');
-    if (!metaContainer || metaContainer.dataset.copyMssvBound === '1') return;
-    metaContainer.dataset.copyMssvBound = '1';
+    const metaContainer = document.getElementById("cd-user-meta");
+    if (!metaContainer || metaContainer.dataset.copyMssvBound === "1") return;
+    metaContainer.dataset.copyMssvBound = "1";
 
     const MSSV_REGEX = /^\d{7,10}$/;
     const copiedTimers = new WeakMap();
 
     const getMssvPill = (target) => {
       if (!(target instanceof Element)) return null;
-      const pill = target.closest('.cd-user-meta-pill');
+      const pill = target.closest(".cd-user-meta-pill");
       if (!pill || !metaContainer.contains(pill)) return null;
-      const text = (pill.dataset.mssv || pill.textContent || '').trim();
+      const text = (pill.dataset.mssv || pill.textContent || "").trim();
       return MSSV_REGEX.test(text) ? pill : null;
     };
 
     const syncMssvPills = () => {
-      metaContainer.querySelectorAll('.cd-user-meta-pill').forEach((pill) => {
-        const text = (pill.textContent || '').trim();
+      metaContainer.querySelectorAll(".cd-user-meta-pill").forEach((pill) => {
+        const text = (pill.textContent || "").trim();
         const isMssv = MSSV_REGEX.test(text);
-        const isFaculty = normalizeText(text).startsWith('khoa ');
+        const isFaculty = normalizeText(text).startsWith("khoa ");
 
-        pill.classList.toggle('is-meta-hidden', isFaculty);
+        pill.classList.toggle("is-meta-hidden", isFaculty);
         if (isFaculty) {
-          pill.setAttribute('aria-hidden', 'true');
+          pill.setAttribute("aria-hidden", "true");
         } else {
-          pill.removeAttribute('aria-hidden');
+          pill.removeAttribute("aria-hidden");
         }
 
         if (isMssv) {
           const alreadyReady =
-            pill.classList.contains('is-copyable') &&
+            pill.classList.contains("is-copyable") &&
             pill.dataset.mssv === text &&
-            pill.querySelector('.cd-mssv-icon');
+            pill.querySelector(".cd-mssv-icon");
           if (alreadyReady) return;
 
-          pill.classList.add('is-copyable');
+          pill.classList.add("is-copyable");
           pill.dataset.mssv = text;
-          pill.setAttribute('role', 'button');
-          pill.setAttribute('tabindex', '0');
-          pill.setAttribute('title', 'Nhấp để sao chép MSSV');
-          pill.setAttribute('aria-label', `Sao chép mã số sinh viên ${text}`);
+          pill.setAttribute("role", "button");
+          pill.setAttribute("tabindex", "0");
+          pill.setAttribute("title", "Nhấp để sao chép MSSV");
+          pill.setAttribute("aria-label", `Sao chép mã số sinh viên ${text}`);
 
-          if (!pill.querySelector('.cd-mssv-icon')) {
+          if (!pill.querySelector(".cd-mssv-icon")) {
             pill.appendChild(createMssvIconContainer());
           }
-        } else if (pill.classList.contains('is-copyable')) {
-          pill.classList.remove('is-copyable', 'is-copied');
-          pill.querySelector('.cd-mssv-icon')?.remove();
+        } else if (pill.classList.contains("is-copyable")) {
+          pill.classList.remove("is-copyable", "is-copied");
+          pill.querySelector(".cd-mssv-icon")?.remove();
           delete pill.dataset.mssv;
-          pill.removeAttribute('role');
-          pill.removeAttribute('tabindex');
-          pill.removeAttribute('title');
-          pill.removeAttribute('aria-label');
+          pill.removeAttribute("role");
+          pill.removeAttribute("tabindex");
+          pill.removeAttribute("title");
+          pill.removeAttribute("aria-label");
         }
       });
     };
 
     const triggerCopy = async (pill) => {
-      const mssv = (pill.dataset.mssv || pill.textContent || '').trim();
+      const mssv = (pill.dataset.mssv || pill.textContent || "").trim();
       if (!MSSV_REGEX.test(mssv)) return;
 
       const ok = await copyTextToClipboard(mssv);
       if (!ok) return;
 
-      pill.classList.add('is-copied');
+      pill.classList.add("is-copied");
 
       const prevTimer = copiedTimers.get(pill);
       if (prevTimer) clearTimeout(prevTimer);
       copiedTimers.set(
         pill,
         setTimeout(() => {
-          pill.classList.remove('is-copied');
-        }, 1500)
+          pill.classList.remove("is-copied");
+        }, 1500),
       );
     };
 
-    metaContainer.addEventListener('click', (e) => {
+    metaContainer.addEventListener("click", (e) => {
       const pill = getMssvPill(e.target);
       if (!pill) return;
       e.preventDefault();
       triggerCopy(pill);
     });
 
-    metaContainer.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
+    metaContainer.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
       const pill = getMssvPill(e.target);
       if (!pill) return;
       e.preventDefault();
@@ -894,25 +929,25 @@
     observer.observe(metaContainer, {
       childList: true,
       subtree: true,
-      characterData: true
+      characterData: true,
     });
     window.__uitMssvMetaObserver = observer;
   };
 
   const WEEKDAYS_VI = [
-    'Chủ Nhật',
-    'Thứ Hai',
-    'Thứ Ba',
-    'Thứ Tư',
-    'Thứ Năm',
-    'Thứ Sáu',
-    'Thứ Bảy'
+    "Chủ Nhật",
+    "Thứ Hai",
+    "Thứ Ba",
+    "Thứ Tư",
+    "Thứ Năm",
+    "Thứ Sáu",
+    "Thứ Bảy",
   ];
 
   const formatVietnameseDate = (date = new Date()) => {
-    const weekday = WEEKDAYS_VI[date.getDay()] || '';
-    const dd = String(date.getDate()).padStart(2, '0');
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const weekday = WEEKDAYS_VI[date.getDay()] || "";
+    const dd = String(date.getDate()).padStart(2, "0");
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
     const yyyy = date.getFullYear();
     return `${weekday} \u00B7 ${dd}/${mm}/${yyyy}`;
   };
@@ -920,7 +955,7 @@
   const parseTimeRangeSeconds = (text) => {
     if (!text) return null;
     const match = String(text).match(
-      /(\d{1,2})\s*[:hH]\s*(\d{2})\s*(?:-|–|\u2014|to|đến)\s*(\d{1,2})\s*[:hH]\s*(\d{2})/i
+      /(\d{1,2})\s*[:hH]\s*(\d{2})\s*(?:-|–|\u2014|to|đến)\s*(\d{1,2})\s*[:hH]\s*(\d{2})/i,
     );
     if (!match) return null;
 
@@ -930,10 +965,18 @@
     const endM = Number.parseInt(match[4], 10);
 
     if (
-      Number.isNaN(startH) || Number.isNaN(startM) ||
-      Number.isNaN(endH) || Number.isNaN(endM) ||
-      startH < 0 || startH > 23 || startM < 0 || startM > 59 ||
-      endH < 0 || endH > 23 || endM < 0 || endM > 59
+      Number.isNaN(startH) ||
+      Number.isNaN(startM) ||
+      Number.isNaN(endH) ||
+      Number.isNaN(endM) ||
+      startH < 0 ||
+      startH > 23 ||
+      startM < 0 ||
+      startM > 59 ||
+      endH < 0 ||
+      endH > 23 ||
+      endM < 0 ||
+      endM > 59
     ) {
       return null;
     }
@@ -946,28 +989,34 @@
   };
 
   const evaluateScheduleStatus = (range, now = new Date()) => {
-    const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const nowSeconds =
+      now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
     if (nowSeconds < range.startSeconds) {
-      return { status: 'upcoming', label: 'Chưa học' };
+      return { status: "upcoming", label: "Chưa học" };
     }
     if (nowSeconds < range.endSeconds) {
-      return { status: 'ongoing', label: 'Đang học' };
+      return { status: "ongoing", label: "Đang học" };
     }
-    return { status: 'completed', label: 'Đã học' };
+    return { status: "completed", label: "Đã học" };
   };
 
   const findScheduleDotAnchor = (li) => {
-    const leafCandidates = Array.from(li.querySelectorAll('p, span, div, code, strong')).filter(
-      (el) => el.children.length === 0 && (el.textContent || '').trim().length > 0
+    const leafCandidates = Array.from(
+      li.querySelectorAll("p, span, div, code, strong"),
+    ).filter(
+      (el) =>
+        el.children.length === 0 && (el.textContent || "").trim().length > 0,
     );
 
     const fullClassCodeEl = leafCandidates.find((el) =>
-      /^[A-Z]{2,6}\d{2,4}(?:\.[A-Z0-9]+)+$/i.test((el.textContent || '').trim())
+      /^[A-Z]{2,6}\d{2,4}(?:\.[A-Z0-9]+)+$/i.test(
+        (el.textContent || "").trim(),
+      ),
     );
     if (fullClassCodeEl) return fullClassCodeEl;
 
     const shortClassCodeEl = leafCandidates.find((el) =>
-      /^[A-Z]{2,6}\d{2,4}$/i.test((el.textContent || '').trim())
+      /^[A-Z]{2,6}\d{2,4}$/i.test((el.textContent || "").trim()),
     );
     if (shortClassCodeEl) return shortClassCodeEl;
 
@@ -975,48 +1024,101 @@
   };
 
   const applyScheduleStatusToItem = (li, now) => {
-    li.querySelectorAll('.cd-tkb-status-dot').forEach((dot) => dot.remove());
-    li.querySelectorAll('.cd-tkb-code-with-dot').forEach((el) => el.classList.remove('cd-tkb-code-with-dot'));
+    if (li.classList.contains("cd-tkb-tl-item")) {
+      const timeEl = li.querySelector(".cd-tkb-tl-time");
+      const range = parseTimeRangeSeconds(
+        timeEl?.textContent || li.textContent || "",
+      );
+      const dot = li.querySelector(".cd-tkb-tl-dot");
+      if (!range) {
+        li.removeAttribute("data-tkb-status");
+        li.removeAttribute("title");
+        dot?.removeAttribute("data-status");
+        dot?.removeAttribute("aria-label");
+        return null;
+      }
 
-    const range = parseTimeRangeSeconds(li.textContent || '');
+      const { status, label } = evaluateScheduleStatus(range, now);
+      li.dataset.tkbStatus = status;
+      li.title = label;
+      if (dot) {
+        dot.dataset.status = status;
+        dot.setAttribute("aria-label", label);
+      }
+      return status;
+    }
+
+    li.querySelectorAll(".cd-tkb-status-dot").forEach((dot) => dot.remove());
+    li.querySelectorAll(".cd-tkb-code-with-dot").forEach((el) =>
+      el.classList.remove("cd-tkb-code-with-dot"),
+    );
+
+    const range = parseTimeRangeSeconds(li.textContent || "");
     if (!range) {
-      li.removeAttribute('data-tkb-status');
-      return;
+      li.removeAttribute("data-tkb-status");
+      return null;
     }
 
     const { status, label } = evaluateScheduleStatus(range, now);
     li.dataset.tkbStatus = status;
     li.title = label;
 
-    li.querySelectorAll('span[class*="rounded-full"], div[class*="rounded-full"]').forEach((el) => {
-      if ((el.textContent || '').trim() === '' && el.children.length === 0) {
-        el.style.display = 'none';
+    li.querySelectorAll(
+      'span[class*="rounded-full"], div[class*="rounded-full"]',
+    ).forEach((el) => {
+      if ((el.textContent || "").trim() === "" && el.children.length === 0) {
+        el.style.display = "none";
       }
     });
 
     const anchor = findScheduleDotAnchor(li);
     if (anchor) {
-      anchor.classList.add('cd-tkb-code-with-dot');
-      const dot = document.createElement('span');
-      dot.className = 'cd-tkb-status-dot';
+      anchor.classList.add("cd-tkb-code-with-dot");
+      const dot = document.createElement("span");
+      dot.className = "cd-tkb-status-dot";
       dot.dataset.status = status;
       dot.title = label;
-      dot.setAttribute('aria-label', label);
+      dot.setAttribute("aria-label", label);
       anchor.appendChild(dot);
     }
+    return status;
   };
 
   const updateScheduleStatuses = () => {
     const now = new Date();
-    const dateEl = document.getElementById('cd-schedule-date');
+    const dateEl = document.getElementById("cd-schedule-date");
     if (dateEl) {
       dateEl.textContent = formatVietnameseDate(now);
     }
 
-    const scheduleContainer = document.getElementById('cd-schedule-content');
+    const scheduleContainer = document.getElementById("cd-schedule-content");
     if (!scheduleContainer) return;
 
-    scheduleContainer.querySelectorAll('li').forEach((li) => {
+    const tlItems = Array.from(
+      scheduleContainer.querySelectorAll("li.cd-tkb-tl-item"),
+    );
+    if (tlItems.length > 0) {
+      let hasOngoing = false;
+      let firstUpcoming = null;
+
+      tlItems.forEach((li) => {
+        li.removeAttribute("data-tkb-focus");
+        const status = applyScheduleStatusToItem(li, now);
+        if (status === "ongoing") {
+          hasOngoing = true;
+          li.dataset.tkbFocus = "ongoing";
+        } else if (status === "upcoming" && !firstUpcoming) {
+          firstUpcoming = li;
+        }
+      });
+
+      if (!hasOngoing && firstUpcoming) {
+        firstUpcoming.dataset.tkbFocus = "next";
+      }
+      return;
+    }
+
+    scheduleContainer.querySelectorAll("li").forEach((li) => {
       applyScheduleStatusToItem(li, now);
     });
   };
@@ -1028,7 +1130,7 @@
     }
     updateScheduleStatuses();
     window.__uitScheduleStatusTimer = setInterval(() => {
-      if (!document.getElementById('cd-schedule-content')) {
+      if (!document.getElementById("cd-schedule-content")) {
         clearInterval(window.__uitScheduleStatusTimer);
         window.__uitScheduleStatusTimer = null;
         return;
@@ -1038,9 +1140,9 @@
   };
 
   const ensureMakeupBadgeStyles = () => {
-    if (document.getElementById('cd-tkb-makeup-style')) return;
-    const style = document.createElement('style');
-    style.id = 'cd-tkb-makeup-style';
+    if (document.getElementById("cd-tkb-makeup-style")) return;
+    const style = document.createElement("style");
+    style.id = "cd-tkb-makeup-style";
     style.textContent = `
       .cd-tkb-makeup-badge {
         background: rgba(245, 158, 11, 0.14);
@@ -1058,79 +1160,100 @@
   };
 
   const isMakeupTiet = (tiet) => {
-    if (!tiet || typeof tiet !== 'object') return false;
-    if (tiet.hocBu === true || tiet.isHocBu === true || tiet.hocBu === 1 || tiet.isHocBu === 1) {
+    if (!tiet || typeof tiet !== "object") return false;
+    if (
+      tiet.hocBu === true ||
+      tiet.isHocBu === true ||
+      tiet.hocBu === 1 ||
+      tiet.isHocBu === 1
+    ) {
       return true;
     }
     const candidates = [tiet.loai, tiet.loaiLich, tiet.trangThai, tiet.ghiChu];
     return candidates.some((val) => {
       const norm = normalizeText(val);
-      return norm === 'hoc_bu' || norm === 'hoc bu' || norm.includes('hoc bu') || norm.includes('hoc_bu');
+      return (
+        norm === "hoc_bu" ||
+        norm === "hoc bu" ||
+        norm.includes("hoc bu") ||
+        norm.includes("hoc_bu")
+      );
     });
   };
 
   const TKB_PERIOD_TIMES = {
-    1: { start: '07:30', end: '08:15' },
-    2: { start: '08:15', end: '09:00' },
-    3: { start: '09:00', end: '09:45' },
-    4: { start: '09:55', end: '10:40' },
-    5: { start: '10:40', end: '11:25' },
-    6: { start: '13:00', end: '13:45' },
-    7: { start: '13:45', end: '14:30' },
-    8: { start: '14:30', end: '15:15' },
-    9: { start: '15:25', end: '16:10' },
-    10: { start: '16:10', end: '17:00' },
-    11: { start: '16:55', end: '17:40' },
-    12: { start: '17:45', end: '18:30' },
-    13: { start: '18:30', end: '19:15' }
+    1: { start: "07:30", end: "08:15" },
+    2: { start: "08:15", end: "09:00" },
+    3: { start: "09:00", end: "09:45" },
+    4: { start: "09:55", end: "10:40" },
+    5: { start: "10:40", end: "11:25" },
+    6: { start: "13:00", end: "13:45" },
+    7: { start: "13:45", end: "14:30" },
+    8: { start: "14:30", end: "15:15" },
+    9: { start: "15:25", end: "16:10" },
+    10: { start: "16:10", end: "17:00" },
+    11: { start: "16:55", end: "17:40" },
+    12: { start: "17:45", end: "18:30" },
+    13: { start: "18:30", end: "19:15" },
   };
 
   const TKB_METHOD_LABELS = {
-    LT: 'LÝ THUYẾT',
-    HT1: 'THỰC HÀNH 1',
-    HT2: 'THỰC HÀNH 2',
-    TH: 'THỰC HÀNH',
-    TT: 'TRỰC TUYẾN',
-    ONLINE: 'TRỰC TUYẾN',
-    DA: 'ĐỒ ÁN',
-    KLTN: 'KHÓA LUẬN TỐT NGHIỆP',
-    TTTN: 'THỰC TẬP TỐT NGHIỆP'
+    LT: "LÝ THUYẾT",
+    HT1: "THỰC HÀNH 1",
+    HT2: "THỰC HÀNH 2",
+    TH: "THỰC HÀNH",
+    TT: "TRỰC TUYẾN",
+    ONLINE: "TRỰC TUYẾN",
+    DA: "ĐỒ ÁN",
+    KLTN: "KHÓA LUẬN TỐT NGHIỆP",
+    TTTN: "THỰC TẬP TỐT NGHIỆP",
   };
 
   const CANCELLED_TKB_STATUSES = new Set([
-    'nghi',
-    'cancelled',
-    'canceled',
-    'off',
-    'holiday'
+    "nghi",
+    "cancelled",
+    "canceled",
+    "off",
+    "holiday",
   ]);
 
   const formatMethodCodeLabel = (methodCode) => {
-    const code = String(methodCode || '').replace(/[\s\u00A0]+/g, '').toUpperCase();
-    if (!code) return '';
+    const code = String(methodCode || "")
+      .replace(/[\s\u00A0]+/g, "")
+      .toUpperCase();
+    if (!code) return "";
     return TKB_METHOD_LABELS[code] || code;
   };
 
   const formatLecturerName = (raw) => {
-    const cleaned = String(raw || '').replace(/[\s\u00A0]+/g, ' ').trim();
-    if (!cleaned) return '';
-    return cleaned.replace(/^(?:(?:PGS|GS)\.?\s*)?(?:TS|ThS|CN|KS|GV)\.?\s+/i, '').trim() || cleaned;
+    const cleaned = String(raw || "")
+      .replace(/[\s\u00A0]+/g, " ")
+      .trim();
+    if (!cleaned) return "";
+    return (
+      cleaned
+        .replace(/^(?:(?:PGS|GS)\.?\s*)?(?:TS|ThS|CN|KS|GV)\.?\s+/i, "")
+        .trim() || cleaned
+    );
   };
 
   const parseLocalYmd = (ymd) => {
-    const match = String(ymd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const match = String(ymd || "")
+      .trim()
+      .match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!match) return null;
     const year = Number.parseInt(match[1], 10);
     const month = Number.parseInt(match[2], 10);
     const day = Number.parseInt(match[3], 10);
-    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
+    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day))
+      return null;
     return new Date(year, month - 1, day);
   };
 
   const toLocalYmdString = (date) => {
     const yyyy = date.getFullYear();
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
     return `${yyyy}-${mm}-${dd}`;
   };
 
@@ -1145,9 +1268,9 @@
   const isHolidayDate = (payload, todayStr) => {
     const holidays = Array.isArray(payload?.ngayLe) ? payload.ngayLe : [];
     return holidays.some((entry) => {
-      if (typeof entry === 'string') return entry.slice(0, 10) === todayStr;
-      if (entry && typeof entry === 'object') {
-        const rawDate = entry.ngay || entry.date || entry.ngayLe || '';
+      if (typeof entry === "string") return entry.slice(0, 10) === todayStr;
+      if (entry && typeof entry === "object") {
+        const rawDate = entry.ngay || entry.date || entry.ngayLe || "";
         return String(rawDate).slice(0, 10) === todayStr;
       }
       return false;
@@ -1156,12 +1279,20 @@
 
   const isCachedTkbFreshForDate = (payload, now = new Date()) => {
     if (!payload || !Array.isArray(payload.tiets)) return false;
-    const startOfWeekStr = String(payload.startOfWeek || payload._requestedStartDate || '').trim();
+    const startOfWeekStr = String(
+      payload.startOfWeek || payload._requestedStartDate || "",
+    ).trim();
     if (!startOfWeekStr) return true;
     const weekStart = parseLocalYmd(startOfWeekStr);
     if (!weekStart) return true;
-    const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = Math.floor((todayLocal.getTime() - weekStart.getTime()) / 86400000);
+    const todayLocal = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+    );
+    const diffDays = Math.floor(
+      (todayLocal.getTime() - weekStart.getTime()) / 86400000,
+    );
     return diffDays >= 0 && diffDays < 7;
   };
 
@@ -1178,12 +1309,14 @@
     const items = [];
 
     tiets.forEach((tiet) => {
-      if (!tiet || typeof tiet !== 'object') return;
+      if (!tiet || typeof tiet !== "object") return;
 
-      const status = String(tiet.trangThai || '').trim().toLowerCase();
+      const status = String(tiet.trangThai || "")
+        .trim()
+        .toLowerCase();
       if (status && CANCELLED_TKB_STATUSES.has(status)) return;
 
-      const rawNgay = String(tiet.ngay || '').trim();
+      const rawNgay = String(tiet.ngay || "").trim();
       if (rawNgay) {
         if (rawNgay.slice(0, 10) !== todayStr) return;
       } else {
@@ -1191,7 +1324,7 @@
         if (!todayThuList.includes(thu)) return;
       }
 
-      const id = String(tiet.id || '').trim();
+      const id = String(tiet.id || "").trim();
       if (id) {
         if (seenIds.has(id)) return;
         seenIds.add(id);
@@ -1203,19 +1336,25 @@
 
       const startInfo = TKB_PERIOD_TIMES[startPeriod];
       const endInfo = TKB_PERIOD_TIMES[endPeriod] || startInfo;
-      const timeRange = startInfo && endInfo ? `${startInfo.start} – ${endInfo.end}` : '';
-      const periodLabel = endPeriod > startPeriod
-        ? `Tiết ${startPeriod}–${endPeriod}`
-        : `Tiết ${startPeriod}`;
+      const timeRange =
+        startInfo && endInfo ? `${startInfo.start} – ${endInfo.end}` : "";
+      const periodLabel =
+        endPeriod > startPeriod
+          ? `Tiết ${startPeriod}–${endPeriod}`
+          : `Tiết ${startPeriod}`;
 
-      const subjectName = String(tiet.tenMonHoc || tiet.maLop || tiet.maMonHoc || 'Môn học')
-        .replace(/[\s\u00A0]+/g, ' ')
+      const subjectName = String(
+        tiet.tenMonHoc || tiet.maLop || tiet.maMonHoc || "Môn học",
+      )
+        .replace(/[\s\u00A0]+/g, " ")
         .trim();
-      const classCode = String(tiet.maLop || '')
-        .replace(/[\s\u00A0]+/g, '')
+      const classCode = String(tiet.maLop || "")
+        .replace(/[\s\u00A0]+/g, "")
         .trim();
       const methodLabel = formatMethodCodeLabel(tiet.hinhThuc);
-      const room = String(tiet.phong || '').replace(/[\s\u00A0]+/g, ' ').trim();
+      const room = String(tiet.phong || "")
+        .replace(/[\s\u00A0]+/g, " ")
+        .trim();
       const lecturer = formatLecturerName(tiet.tenGiangVien);
       const isMakeup = isMakeupTiet(tiet);
 
@@ -1229,7 +1368,7 @@
         methodLabel,
         isMakeup,
         room,
-        lecturer
+        lecturer,
       });
     });
 
@@ -1243,59 +1382,57 @@
   };
 
   const renderScheduleEmptyMessage = (container, text) => {
-    const emptyTemplate = document.getElementById('cd-tkb-empty-template');
+    const emptyTemplate = document.getElementById("cd-tkb-empty-template");
     container.replaceChildren();
     if (emptyTemplate) {
       const fragment = emptyTemplate.content.cloneNode(true);
-      const p = fragment.querySelector('.cd-tkb-empty');
+      const p = fragment.querySelector(".cd-tkb-empty");
       if (p) p.textContent = text;
       container.appendChild(fragment);
     } else {
-      const p = document.createElement('p');
-      p.className = 'cd-tkb-empty';
+      const p = document.createElement("p");
+      p.className = "cd-tkb-empty";
       p.textContent = text;
       container.appendChild(p);
     }
   };
 
   const renderTodayScheduleFromApi = (payload) => {
-    const container = document.getElementById('cd-schedule-content');
-    const itemTemplate = document.getElementById('cd-tkb-item-template');
+    const container = document.getElementById("cd-schedule-content");
+    const itemTemplate = document.getElementById("cd-tkb-item-template");
     if (!container) return;
 
     const now = new Date();
     const items = buildTodayScheduleItems(payload, now);
 
     if (items.length === 0 || !itemTemplate) {
-      renderScheduleEmptyMessage(container, 'Hôm nay bạn không có lịch học.');
+      renderScheduleEmptyMessage(container, "Hôm nay bạn không có lịch học.");
       startScheduleStatusTicker();
       return;
     }
 
     container.replaceChildren();
-    const listEl = document.createElement('ul');
-    listEl.className = 'cd-tkb-list';
+    const listEl = document.createElement("ul");
+    listEl.className = "cd-tkb-list cd-tkb-timeline";
 
     items.forEach((item) => {
       const fragment = itemTemplate.content.cloneNode(true);
-      const liEl = fragment.querySelector('.cd-tkb-item');
-      const timeRangeEl = fragment.querySelector('.cd-tkb-time-range');
-      const timeTextEl = fragment.querySelector('.cd-tkb-time-text');
-      const periodEl = fragment.querySelector('.cd-tkb-period-text');
-      const subjectEl = fragment.querySelector('.cd-tkb-subject-name');
-      const codeEl = fragment.querySelector('.cd-tkb-class-code');
-      const metaRow = fragment.querySelector('.cd-tkb-item-meta-row');
-      const badgeEl = fragment.querySelector('.cd-tkb-method-badge');
-      const roomEl = fragment.querySelector('.cd-tkb-meta-room');
-      const lecturerEl = fragment.querySelector('.cd-tkb-meta-lecturer');
+      const liEl = fragment.querySelector(".cd-tkb-item");
+      const timeTextEl = fragment.querySelector(".cd-tkb-time-text");
+      const periodEl = fragment.querySelector(".cd-tkb-period-text");
+      const subjectEl = fragment.querySelector(".cd-tkb-subject-name");
+      const codeEl = fragment.querySelector(".cd-tkb-class-code");
+      const bodyEl = fragment.querySelector(".cd-tkb-tl-body");
+      const extraRow = fragment.querySelector(".cd-tkb-tl-meta-extra");
+      const badgesEl = fragment.querySelector(".cd-tkb-tl-badges");
+      const badgeEl = fragment.querySelector(".cd-tkb-method-badge");
+      const roomEl = fragment.querySelector(".cd-tkb-meta-room");
+      const lecturerEl = fragment.querySelector(".cd-tkb-meta-lecturer");
 
-      if (item.timeRange && timeTextEl) {
-        timeTextEl.textContent = item.timeRange;
-      } else {
-        timeRangeEl?.remove();
+      if (timeTextEl) {
+        timeTextEl.textContent = item.timeRange || item.periodLabel || "";
       }
 
-      if (periodEl) periodEl.textContent = item.periodLabel;
       if (subjectEl) subjectEl.textContent = item.subjectName;
 
       if (item.classCode && codeEl) {
@@ -1304,42 +1441,52 @@
         codeEl?.remove();
       }
 
-      if (item.methodLabel && badgeEl) {
-        badgeEl.textContent = item.methodLabel;
-      } else {
-        badgeEl?.remove();
-      }
-
-      if (item.isMakeup && metaRow) {
-        ensureMakeupBadgeStyles();
-        if (liEl) liEl.dataset.tkbMakeup = '1';
-        const makeupBadge = document.createElement('span');
-        makeupBadge.className = 'cd-tkb-method-badge cd-tkb-makeup-badge';
-        makeupBadge.textContent = 'HỌC BÙ';
-        const activeMethodBadge = metaRow.querySelector('.cd-tkb-method-badge');
-        if (activeMethodBadge) {
-          activeMethodBadge.insertAdjacentElement('afterend', makeupBadge);
-        } else {
-          metaRow.prepend(makeupBadge);
-        }
-      }
-
       if (item.room && roomEl) {
-        const roomText = roomEl.querySelector('.cd-tkb-meta-text');
+        const roomText = roomEl.querySelector(".cd-tkb-meta-text");
         if (roomText) roomText.textContent = item.room;
       } else {
         roomEl?.remove();
       }
 
       if (item.lecturer && lecturerEl) {
-        const lecturerText = lecturerEl.querySelector('.cd-tkb-meta-text');
+        const lecturerText = lecturerEl.querySelector(".cd-tkb-meta-text");
         if (lecturerText) lecturerText.textContent = item.lecturer;
       } else {
         lecturerEl?.remove();
       }
 
-      if (metaRow && !item.methodLabel && !item.isMakeup && !item.room && !item.lecturer) {
-        metaRow.hidden = true;
+      const hasPeriod = Boolean(item.periodLabel && item.timeRange);
+      if (hasPeriod && periodEl) {
+        periodEl.textContent = item.periodLabel;
+      } else {
+        periodEl?.remove();
+      }
+
+      if (item.methodLabel && badgeEl) {
+        badgeEl.textContent = item.methodLabel;
+      } else {
+        badgeEl?.remove();
+      }
+
+      if (item.isMakeup && badgesEl) {
+        ensureMakeupBadgeStyles();
+        if (liEl) liEl.dataset.tkbMakeup = "1";
+        const makeupBadge = document.createElement("span");
+        makeupBadge.className = "cd-tkb-method-badge cd-tkb-makeup-badge";
+        makeupBadge.textContent = "HỌC BÙ";
+        badgesEl.appendChild(makeupBadge);
+      }
+
+      if (badgesEl && badgesEl.children.length === 0) {
+        badgesEl.remove();
+      }
+
+      if (extraRow && extraRow.children.length === 0) {
+        extraRow.remove();
+      }
+
+      if (bodyEl && bodyEl.children.length === 0) {
+        bodyEl.remove();
       }
 
       listEl.appendChild(fragment);
@@ -1353,8 +1500,8 @@
     window.__uitTkbCache = null;
     window.__uitTkbInFlight = null;
     try {
-      sessionStorage.removeItem('uit_tkb_cache');
-      sessionStorage.removeItem('uit_tkb_dang_ky_cache');
+      sessionStorage.removeItem("uit_tkb_cache");
+      sessionStorage.removeItem("uit_tkb_dang_ky_cache");
     } catch {}
   };
 
@@ -1363,8 +1510,10 @@
   const extractSemesterParamsFromNextFlight = () => {
     if (!Array.isArray(window.__next_f)) return null;
     const flightText = window.__next_f
-      .map((entry) => (Array.isArray(entry) && typeof entry[1] === 'string' ? entry[1] : ''))
-      .join('\n');
+      .map((entry) =>
+        Array.isArray(entry) && typeof entry[1] === "string" ? entry[1] : "",
+      )
+      .join("\n");
     if (!flightText) return null;
 
     const yearIdMatch = flightText.match(/"yearId"\s*:\s*(\d+)/);
@@ -1375,7 +1524,7 @@
     return {
       hocKy: hocKyMatch[1],
       namHoc: namHocMatch[1],
-      yearId: yearIdMatch[1]
+      yearId: yearIdMatch[1],
     };
   };
 
@@ -1383,12 +1532,12 @@
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
     const namHoc = month === 1 ? year - 1 : year;
-    const hocKy = (month >= 9 || month === 1) ? 1 : (month <= 6 ? 2 : 3);
+    const hocKy = month >= 9 || month === 1 ? 1 : month <= 6 ? 2 : 3;
     const yearId = namHoc - 1979;
     return {
       hocKy: String(hocKy),
       namHoc: String(namHoc),
-      yearId: String(yearId)
+      yearId: String(yearId),
     };
   };
 
@@ -1396,7 +1545,7 @@
     const maxAgeMs = 21 * 86400000;
     const candidates = [window.__uitTkbSemesterParams];
     try {
-      const raw = localStorage.getItem('uit_tkb_semester_params');
+      const raw = localStorage.getItem("uit_tkb_semester_params");
       if (raw) candidates.push(JSON.parse(raw));
     } catch {}
 
@@ -1411,7 +1560,7 @@
         return {
           hocKy: String(item.hocKy),
           namHoc: String(item.namHoc),
-          yearId: String(item.yearId)
+          yearId: String(item.yearId),
         };
       }
     }
@@ -1423,18 +1572,18 @@
   };
 
   const requestTkbPayload = async ({ hocKy, namHoc, yearId, startDate }) => {
-    const url = new URL('https://portal.uit.edu.vn/api/sinh-vien/tkb');
-    url.searchParams.set('hocKy', String(hocKy));
-    url.searchParams.set('namHoc', String(namHoc));
-    url.searchParams.set('yearId', String(yearId));
-    url.searchParams.set('startDate', String(startDate));
+    const url = new URL("https://portal.uit.edu.vn/api/sinh-vien/tkb");
+    url.searchParams.set("hocKy", String(hocKy));
+    url.searchParams.set("namHoc", String(namHoc));
+    url.searchParams.set("yearId", String(yearId));
+    url.searchParams.set("startDate", String(startDate));
 
     const res = await fetch(url.toString(), {
-      method: 'GET',
-      credentials: 'include',
+      method: "GET",
+      credentials: "include",
       headers: {
-        'Accept': 'application/json'
-      }
+        Accept: "application/json",
+      },
     });
 
     let data = null;
@@ -1444,12 +1593,12 @@
 
     if (!res.ok) {
       const err = new Error(data?.error || `HTTP ${res.status}`);
-      err.code = data?.error || '';
+      err.code = data?.error || "";
       throw err;
     }
 
     if (!data || !Array.isArray(data.tiets)) {
-      throw new Error('Invalid TKB payload');
+      throw new Error("Invalid TKB payload");
     }
 
     if (!data._requestedStartDate) {
@@ -1460,13 +1609,16 @@
       hocKy: String(hocKy),
       namHoc: String(namHoc),
       yearId: String(yearId),
-      savedAt: Date.now()
+      savedAt: Date.now(),
     };
     window.__uitTkbSemesterParams = semParams;
     window.__uitTkbCache = data;
     try {
-      localStorage.setItem('uit_tkb_semester_params', JSON.stringify(semParams));
-      sessionStorage.setItem('uit_tkb_cache', JSON.stringify(data));
+      localStorage.setItem(
+        "uit_tkb_semester_params",
+        JSON.stringify(semParams),
+      );
+      sessionStorage.setItem("uit_tkb_cache", JSON.stringify(data));
     } catch {}
 
     return data;
@@ -1486,13 +1638,15 @@
       try {
         return await requestTkbPayload({ ...primary, startDate });
       } catch (err) {
-        if (err?.code === 'invalid_hocKy') {
+        if (err?.code === "invalid_hocKy") {
           window.__uitTkbSemesterParams = null;
-          try { localStorage.removeItem('uit_tkb_semester_params'); } catch {}
+          try {
+            localStorage.removeItem("uit_tkb_semester_params");
+          } catch {}
 
           const fallback = deriveDefaultSemesterParams(now);
-          const candidateHocKys = [fallback.hocKy, '1', '2', '3'].filter(
-            (hk, idx, arr) => hk !== primary.hocKy && arr.indexOf(hk) === idx
+          const candidateHocKys = [fallback.hocKy, "1", "2", "3"].filter(
+            (hk, idx, arr) => hk !== primary.hocKy && arr.indexOf(hk) === idx,
           );
 
           for (const altHocKy of candidateHocKys) {
@@ -1501,7 +1655,7 @@
                 hocKy: altHocKy,
                 namHoc: fallback.namHoc,
                 yearId: fallback.yearId,
-                startDate
+                startDate,
               });
             } catch {}
           }
@@ -1520,46 +1674,85 @@
     if (window.__uitTkbInFlight) return;
     if (!data || !Array.isArray(data.tiets)) return;
     if (!isCachedTkbFreshForDate(data, new Date())) return;
-    if (!document.getElementById('cd-schedule-content')) return;
+    if (!document.getElementById("cd-schedule-content")) return;
     renderTodayScheduleFromApi(data);
     window.__trangChuPopulated = true;
     window.__scheduleBootCurtainCheck?.();
   };
 
   const FALLBACK_SHORTCUTS = [
-    { id: 'uit-portal', name: 'Cổng thông tin', url: 'https://portal.uit.edu.vn', icon: 'shortcut-portal.png', iconSrc: '' },
-    { id: 'uit-drl', name: 'Điểm rèn luyện', url: 'https://drl.uit.edu.vn', icon: 'shortcut-drl.png', iconSrc: '' },
-    { id: 'uit-dkhp', name: 'Đăng ký học phần', url: 'https://dkhp.uit.edu.vn', icon: 'shortcut-dkhp.png', iconSrc: '' },
-    { id: 'uit-wecode', name: 'Website chính thức', url: 'https://uit.edu.vn', icon: 'shortcut-uit.png', iconSrc: '' },
-    { id: 'uit-moodle', name: 'Moodle', url: 'https://courses.uit.edu.vn', icon: 'shortcut-moodle.png', iconSrc: '' },
-    { id: 'uit-forum', name: 'Forum', url: 'https://forum.uit.edu.vn', icon: 'shortcut-forum.png', iconSrc: '' }
+    {
+      id: "uit-portal",
+      name: "Cổng thông tin",
+      url: "https://portal.uit.edu.vn",
+      icon: "shortcut-portal.png",
+      iconSrc: "",
+    },
+    {
+      id: "uit-drl",
+      name: "Điểm rèn luyện",
+      url: "https://drl.uit.edu.vn",
+      icon: "shortcut-drl.png",
+      iconSrc: "",
+    },
+    {
+      id: "uit-dkhp",
+      name: "Đăng ký học phần",
+      url: "https://dkhp.uit.edu.vn",
+      icon: "shortcut-dkhp.png",
+      iconSrc: "",
+    },
+    {
+      id: "uit-wecode",
+      name: "Website chính thức",
+      url: "https://uit.edu.vn",
+      icon: "shortcut-uit.png",
+      iconSrc: "",
+    },
+    {
+      id: "uit-moodle",
+      name: "Moodle",
+      url: "https://courses.uit.edu.vn",
+      icon: "shortcut-moodle.png",
+      iconSrc: "",
+    },
+    {
+      id: "uit-forum",
+      name: "Forum",
+      url: "https://forum.uit.edu.vn",
+      icon: "shortcut-forum.png",
+      iconSrc: "",
+    },
   ];
 
   const createFallbackShortcutIcon = () => {
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('cd-shortcut-fallback-svg');
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("cd-shortcut-fallback-svg");
 
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('cx', '12');
-    circle.setAttribute('cy', '12');
-    circle.setAttribute('r', '10');
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "12");
+    circle.setAttribute("r", "10");
 
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', '2');
-    line.setAttribute('y1', '12');
-    line.setAttribute('x2', '22');
-    line.setAttribute('y2', '12');
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", "2");
+    line.setAttribute("y1", "12");
+    line.setAttribute("x2", "22");
+    line.setAttribute("y2", "12");
 
-    const path = document.createElementNS(svgNS, 'path');
-    path.setAttribute('d', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z');
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute(
+      "d",
+      "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+    );
 
     svg.appendChild(circle);
     svg.appendChild(line);
@@ -1568,13 +1761,15 @@
   };
 
   const renderWebShortcuts = () => {
-    const container = document.getElementById('cd-shortcuts-content');
-    const template = document.getElementById('cd-shortcut-item-template');
+    const container = document.getElementById("cd-shortcuts-content");
+    const template = document.getElementById("cd-shortcut-item-template");
     if (!container || !template) return;
 
-    const shortcuts = Array.isArray(window.__UIT_WEB_SHORTCUTS__) && window.__UIT_WEB_SHORTCUTS__.length > 0
-      ? window.__UIT_WEB_SHORTCUTS__
-      : FALLBACK_SHORTCUTS;
+    const shortcuts =
+      Array.isArray(window.__UIT_WEB_SHORTCUTS__) &&
+      window.__UIT_WEB_SHORTCUTS__.length > 0
+        ? window.__UIT_WEB_SHORTCUTS__
+        : FALLBACK_SHORTCUTS;
 
     container.replaceChildren();
 
@@ -1582,11 +1777,11 @@
       if (!item || !item.url) return;
 
       const fragment = template.content.cloneNode(true);
-      const link = fragment.querySelector('.cd-shortcut-item');
-      const iconBox = fragment.querySelector('.cd-shortcut-icon-box');
-      const img = fragment.querySelector('.cd-shortcut-icon');
-      const fallbackSvg = fragment.querySelector('.cd-shortcut-fallback-svg');
-      const nameEl = fragment.querySelector('.cd-shortcut-name');
+      const link = fragment.querySelector(".cd-shortcut-item");
+      const iconBox = fragment.querySelector(".cd-shortcut-icon-box");
+      const img = fragment.querySelector(".cd-shortcut-icon");
+      const fallbackSvg = fragment.querySelector(".cd-shortcut-fallback-svg");
+      const nameEl = fragment.querySelector(".cd-shortcut-name");
 
       if (!link) return;
       fallbackSvg?.remove();
@@ -1597,26 +1792,30 @@
 
       if (item.iconSrc && img) {
         img.src = item.iconSrc;
-        img.addEventListener('error', () => {
-          img.remove();
-          iconBox?.appendChild(createFallbackShortcutIcon());
-        }, { once: true });
+        img.addEventListener(
+          "error",
+          () => {
+            img.remove();
+            iconBox?.appendChild(createFallbackShortcutIcon());
+          },
+          { once: true },
+        );
       } else {
         img?.remove();
         iconBox?.appendChild(createFallbackShortcutIcon());
       }
 
-      link.addEventListener('click', (e) => {
+      link.addEventListener("click", (e) => {
         if (window.__openInWebview) {
           try {
             const parsed = new URL(item.url);
             const isNative =
-              parsed.hostname === 'sso.uit.edu.vn' ||
-              (parsed.hostname === 'portal.uit.edu.vn' &&
-                (parsed.pathname.startsWith('/trang-chu') ||
-                  parsed.pathname.startsWith('/sinh-vien') ||
-                  parsed.pathname.startsWith('/login') ||
-                  parsed.pathname.startsWith('/api/auth')));
+              parsed.hostname === "sso.uit.edu.vn" ||
+              (parsed.hostname === "portal.uit.edu.vn" &&
+                (parsed.pathname.startsWith("/trang-chu") ||
+                  parsed.pathname.startsWith("/sinh-vien") ||
+                  parsed.pathname.startsWith("/login") ||
+                  parsed.pathname.startsWith("/api/auth")));
             if (!isNative) {
               e.preventDefault();
               window.__openInWebview(item.url, item.name || item.url);
@@ -1632,18 +1831,22 @@
   window.__renderTrangChuView = () => {
     window.__trangChuPopulated = false;
 
-    const reactRightColumn = document.querySelector('body > div.flex.min-h-screen > div.flex.min-w-0.flex-1');
+    const reactRightColumn = document.querySelector(
+      "body > div.flex.min-h-screen > div.flex.min-w-0.flex-1",
+    );
     if (!reactRightColumn || !window.__UIT_TRANG_CHU_HTML__) return;
 
-    let customView = document.getElementById('cd-trang-chu-view');
+    let customView = document.getElementById("cd-trang-chu-view");
     if (!customView) {
-      customView = document.createElement('div');
-      customView.id = 'cd-trang-chu-view';
+      customView = document.createElement("div");
+      customView.id = "cd-trang-chu-view";
       reactRightColumn.appendChild(customView);
     }
 
     const populateFromDom = () => {
-      const originalStats = document.querySelectorAll('main#main-content section[aria-label="Chỉ số tổng quan"] > div');
+      const originalStats = document.querySelectorAll(
+        'main#main-content section[aria-label="Chỉ số tổng quan"] > div',
+      );
       if (originalStats.length === 0) return false;
 
       customView.innerHTML = window.__UIT_TRANG_CHU_HTML__;
@@ -1663,53 +1866,53 @@
 
       originalStats.forEach((statBlock) => {
         const title = (
-          statBlock.querySelector('p.uppercase')?.textContent || 'Chỉ số'
+          statBlock.querySelector("p.uppercase")?.textContent || "Chỉ số"
         ).trim();
-const value = (
-          statBlock.querySelector('.text-2xl, .text-lg')?.textContent || '——'
+        const value = (
+          statBlock.querySelector(".text-2xl, .text-lg")?.textContent || "——"
         ).trim();
         const desc = (
           statBlock.querySelector(
-            'p.text-xs.text-muted-foreground:not(.uppercase)'
-          )?.textContent || ''
+            "p.text-xs.text-muted-foreground:not(.uppercase)",
+          )?.textContent || ""
         ).trim();
         const progress = extractProgressPercent(statBlock, desc);
         const normTitle = normalizeText(title);
 
         if (
-          normTitle.includes('dich vu dang xu ly') ||
-          normTitle.includes('dich vu')
+          normTitle.includes("dich vu dang xu ly") ||
+          normTitle.includes("dich vu")
         ) {
           return;
         }
 
         const item = sanitizeStatItem({ title, value, desc, progress });
 
-        if (normTitle.includes('gpa tich luy')) {
-          gpaTichLuy = { ...item, title: 'Điểm GPA tích lũy' };
+        if (normTitle.includes("gpa tich luy")) {
+          gpaTichLuy = { ...item, title: "Điểm GPA tích lũy" };
         } else if (
-          normTitle.includes('gpa hoc ky') ||
-          normTitle.includes('gpa hk truoc')
+          normTitle.includes("gpa hoc ky") ||
+          normTitle.includes("gpa hk truoc")
         ) {
-          gpaHocKyTruoc = { ...item, title: 'Điểm GPA học kỳ' };
+          gpaHocKyTruoc = { ...item, title: "Điểm GPA học kỳ" };
         } else if (
-          normTitle.includes('tc tich luy') ||
-          normTitle.includes('tin chi tich luy')
+          normTitle.includes("tc tich luy") ||
+          normTitle.includes("tin chi tich luy")
         ) {
-          tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
-        } else if (normTitle.includes('diem ren luyen')) {
+          tcTichLuy = { ...item, title: "Số tín chỉ tích lũy" };
+        } else if (normTitle.includes("diem ren luyen")) {
           diemRenLuyen = item;
         } else {
           fallbackStats.push(item);
         }
       });
 
-if (!gpaHocKyTruoc) {
+      if (!gpaHocKyTruoc) {
         gpaHocKyTruoc = sanitizeStatItem({
-          title: 'Điểm GPA học kỳ',
-          value: '——',
-          desc: 'Chưa có dữ liệu',
-          progress: null
+          title: "Điểm GPA học kỳ",
+          value: "——",
+          desc: "Chưa có dữ liệu",
+          progress: null,
         });
       }
 
@@ -1717,40 +1920,45 @@ if (!gpaHocKyTruoc) {
         gpaTichLuy,
         gpaHocKyTruoc,
         tcTichLuy,
-        diemRenLuyen
+        diemRenLuyen,
       ].filter(Boolean);
 
       try {
-        sessionStorage.setItem('uit_user_stats', JSON.stringify(userStats));
+        sessionStorage.setItem("uit_user_stats", JSON.stringify(userStats));
       } catch {}
       renderUserStats(userStats);
 
-      const statGrid = document.getElementById('cd-stats-grid');
-      const cardTemplate = document.getElementById('cd-stat-card-template');
+      const statGrid = document.getElementById("cd-stats-grid");
+      const cardTemplate = document.getElementById("cd-stat-card-template");
       if (statGrid && cardTemplate && fallbackStats.length > 0) {
         fallbackStats.forEach((rawFallback) => {
           const { title, value, desc } = sanitizeStatItem(rawFallback);
           const fragment = cardTemplate.content.cloneNode(true);
-          fragment.querySelector('h4').textContent = title;
-          fragment.querySelector('h2').textContent = value;
-          fragment.querySelector('p').textContent = desc;
+          fragment.querySelector("h4").textContent = title;
+          fragment.querySelector("h2").textContent = value;
+          fragment.querySelector("p").textContent = desc;
           statGrid.appendChild(fragment);
         });
       }
 
       const extractWidgetContent = (titleSubstring, targetId) => {
-        const heading = Array.from(document.querySelectorAll('main#main-content .font-heading'))
-          .find(h => h.textContent.includes(titleSubstring));
-        const section = heading ? heading.closest('.rounded-xl') : null;
+        const heading = Array.from(
+          document.querySelectorAll("main#main-content .font-heading"),
+        ).find((h) => h.textContent.includes(titleSubstring));
+        const section = heading ? heading.closest(".rounded-xl") : null;
         const target = document.getElementById(targetId);
 
         if (section && target) {
-          section.querySelectorAll(':scope > div:not(:first-child)')
-            .forEach(part => target.appendChild(part.cloneNode(true)));
+          section
+            .querySelectorAll(":scope > div:not(:first-child)")
+            .forEach((part) => target.appendChild(part.cloneNode(true)));
         }
       };
 
-      extractWidgetContent('Thông báo từ nhà trường', 'cd-announcements-content');
+      extractWidgetContent(
+        "Thông báo từ nhà trường",
+        "cd-announcements-content",
+      );
       renderWebShortcuts();
 
       const renderToken = (window.__uitTrangChuRenderToken || 0) + 1;
@@ -1762,7 +1970,7 @@ if (!gpaHocKyTruoc) {
         : null;
       if (!cachedTkb) {
         try {
-          const rawCachedTkb = sessionStorage.getItem('uit_tkb_cache');
+          const rawCachedTkb = sessionStorage.getItem("uit_tkb_cache");
           if (rawCachedTkb) {
             const parsedCachedTkb = JSON.parse(rawCachedTkb);
             if (isCachedTkbFreshForDate(parsedCachedTkb, now)) {
@@ -1785,9 +1993,9 @@ if (!gpaHocKyTruoc) {
         renderTodayScheduleFromApi(cachedTkb);
         markTrangChuReady();
       } else {
-        const scheduleEl = document.getElementById('cd-schedule-content');
+        const scheduleEl = document.getElementById("cd-schedule-content");
         if (scheduleEl) {
-          renderScheduleEmptyMessage(scheduleEl, 'Đang tải thời khóa biểu...');
+          renderScheduleEmptyMessage(scheduleEl, "Đang tải thời khóa biểu...");
         }
         startScheduleStatusTicker();
       }
@@ -1801,9 +2009,9 @@ if (!gpaHocKyTruoc) {
         .catch(() => {
           if (window.__uitTrangChuRenderToken !== renderToken) return;
           if (!cachedTkb) {
-            const scheduleEl = document.getElementById('cd-schedule-content');
+            const scheduleEl = document.getElementById("cd-schedule-content");
             if (scheduleEl) scheduleEl.replaceChildren();
-            extractWidgetContent('Thời khóa biểu', 'cd-schedule-content');
+            extractWidgetContent("Thời khóa biểu", "cd-schedule-content");
             startScheduleStatusTicker();
           }
           markTrangChuReady();
