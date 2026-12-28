@@ -1,5 +1,5 @@
 {
-  "_help": "Them mau mon hoc tai day. subjects: \"IT001\": 0 (vi tri trong palette), \"IT002\": \"teal\" (id mau), hoac \"IT003\": \"#ff8800\" (ma mau tuy chinh). Moi mau gom light/dark de hien thi dung theo theme.",
+  "_help": "Them mau mon hoc tai day. subjects: \"IT001\": 0 (vi tri trong palette), \"IT002\": \"teal\" (id mau), hoac \"IT003\": \"#ff8800\" (ma mau tuy chinh). exam: mau dung chung cho tat ca lich thi (vd: \"red\"). Moi mau gom light/dark de hien thi dung theo theme.",
   "palette": [
     {
       "id": "blue",
@@ -60,7 +60,13 @@
       "id": "fuchsia",
       "light": { "bg": "#c247a3", "border": "#ad3990", "accent": "#c026d3", "text": "#ffffff" },
       "dark": { "bg": "#d469ba", "border": "#be56a5", "accent": "#e879f9", "text": "#200716" }
+    },
+    {
+      "id": "red",
+      "light": { "bg": "#dc2626", "border": "#b91c1c", "accent": "#ef4444", "text": "#ffffff" },
+      "dark": { "bg": "#e05252", "border": "#c53030", "accent": "#f87171", "text": "#1f0909" }
     }
   ],
+  "exam": "red",
   "subjects": {}
 }

@@ -42,6 +42,37 @@
     BT: 'Bài tập'
   };
 
+  const TKB_EXAM_FORMAT_LABELS = {
+    tl: 'Tự luận',
+    essay: 'Tự luận',
+    th: 'Thực hành'
+  };
+
+  const formatExamFormatLabel = (raw) => {
+    const norm = normalizeText(raw);
+    if (!norm) return '';
+    return TKB_EXAM_FORMAT_LABELS[norm] || cleanText(raw);
+  };
+
+  const formatExaminationLabel = (raw) => {
+    const norm = normalizeText(raw);
+    if (norm === 'midterm' || norm === 'mid_term' || norm === 'gk') return 'Thi giữa kỳ';
+    if (norm === 'final_term' || norm === 'finalterm' || norm === 'final' || norm === 'ck') return 'Thi cuối kỳ';
+    return cleanText(raw) || 'Lịch thi';
+  };
+
+  const parseExamDateToYmd = (rawDate) => {
+    const str = cleanText(rawDate);
+    if (!str) return '';
+    const dmy = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    const ymd = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
+    return '';
+  };
+
   const CANCELLED_STATUSES = new Set(['nghi', 'cancelled', 'canceled', 'off', 'holiday']);
   const DAY_SHORT_VI = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const DAY_FULL_VI = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
@@ -341,6 +372,21 @@
   };
   loadSubjectColorOverrides();
 
+  const resolveExamPaletteIndex = () => {
+    const configured = paletteIndexFromValue(SUBJECT_COLOR_SOURCE.exam);
+    if (configured !== null) return configured;
+    const redIdx = subjectPaletteIdIndex.get('red');
+    if (redIdx !== undefined) return redIdx;
+    const fallbackEntry = normalizePaletteEntry({
+      id: 'exam-red',
+      light: { bg: '#dc2626', border: '#b91c1c', accent: '#ef4444', text: '#ffffff' },
+      dark: { bg: '#e05252', border: '#c53030', accent: '#f87171', text: '#1f0909' }
+    }, subjectPalette.length);
+    return fallbackEntry ? registerCustomPaletteEntry(fallbackEntry) : 0;
+  };
+  const examPaletteIndex = resolveExamPaletteIndex();
+  const getExamPaletteIndex = () => examPaletteIndex;
+
   const applySubjectPaletteStyles = () => {
     if (typeof document === 'undefined' || !document.documentElement) return;
     const styleId = 'cd-tkb-subject-color-css';
@@ -382,6 +428,8 @@
   // Module state
   const weekCache = new Map();
   const weekInFlight = new Map();
+  const examCache = new Map();
+  const examInFlight = new Map();
   const dangKyCache = new Map();
   const dangKyInFlight = new Map();
   const syllabusUrlByClass = new Map();
@@ -568,6 +616,7 @@
     }
 
     const used = new Set(subjectColorOverrides.values());
+    used.add(examPaletteIndex);
     subjectPaletteMap.forEach((idx) => used.add(idx));
     const palIdx = findAvailablePaletteIndex(used);
     subjectPaletteMap.set(normKey, palIdx);
@@ -597,7 +646,7 @@
 
     const sortedKeys = Array.from(keys).sort();
     const nextMap = new Map();
-    const used = new Set();
+    const used = new Set([examPaletteIndex]);
 
     // Reserve explicitly configured subject colors first
     sortedKeys.forEach((key) => {
@@ -987,6 +1036,114 @@
     return task;
   };
 
+  const normalizeExamItem = (raw, fallbackExamType = '') => {
+    if (!raw || typeof raw !== 'object') return null;
+    const dateYmd = parseExamDateToYmd(raw.date || raw.ngay || raw.ngayThi || '');
+    if (!dateYmd) return null;
+
+    const startTimeStr = cleanText(raw.start_time || raw.startTime || raw.gioBatDau || '');
+    const endTimeStr = cleanText(raw.end_time || raw.endTime || raw.gioKetThuc || '');
+    const startMin = timeToMinutes(startTimeStr);
+    let endMin = timeToMinutes(endTimeStr);
+    if (startMin === null) return null;
+    if (endMin === null || endMin <= startMin) endMin = startMin + 90;
+
+    const examination = cleanCode(raw.examination || fallbackExamType || '').toLowerCase();
+    const sectionClassCode = cleanCode(raw.section_class_code || raw.section_class_id || raw.maLop || '');
+    const subjectCode = cleanCode(raw.subject_code || raw.maMonHoc || (sectionClassCode ? sectionClassCode.split('.')[0] : ''));
+    const subjectName = cleanText(raw.subject_name || raw.tenMonHoc || sectionClassCode || subjectCode || 'Môn thi');
+    const formatRaw = cleanCode(raw.format || raw.hinhThuc || '');
+    const sttRaw = raw.stt;
+    const stt = sttRaw !== null && sttRaw !== undefined && String(sttRaw).trim() !== '' ? String(sttRaw).trim() : '';
+
+    return {
+      id: raw.id !== undefined && raw.id !== null ? String(raw.id) : '',
+      stt,
+      subjectCode,
+      subjectName,
+      sectionClassCode,
+      formatRaw,
+      formatLabel: formatExamFormatLabel(formatRaw),
+      examination,
+      examLabel: formatExaminationLabel(examination),
+      shift: cleanText(raw.shift || raw.caThi || ''),
+      startTimeStr: startTimeStr || minutesToTime(startMin),
+      endTimeStr: endTimeStr || minutesToTime(endMin),
+      startMin,
+      endMin,
+      weekday: cleanText(raw.weekday || ''),
+      dateYmd,
+      room: cleanText(raw.room || raw.phong || raw.phongThi || ''),
+      absent: cleanText(raw.absent || ''),
+      note: cleanText(raw.note || raw.ghiChu || '')
+    };
+  };
+
+  const fetchExamScheduleForSemester = async (sem, force = false) => {
+    if (!sem || !sem.namHoc || !sem.hocKy) return [];
+    const key = getSemesterKey(sem);
+    if (!force && examCache.has(key)) return examCache.get(key);
+    if (!force && examInFlight.has(key)) return examInFlight.get(key);
+
+    const task = (async () => {
+      const semesterParam = `semester_${sem.hocKy}`;
+      const yearName = String(sem.namHoc);
+      const examTypes = ['midterm', 'final_term'];
+
+      const results = await Promise.allSettled(
+        examTypes.map(async (examination) => {
+          const res = await fetch('https://portal.uit.edu.vn/api/sv/exam-schedule', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({
+              academic: [],
+              year_name: yearName,
+              examination,
+              semester: semesterParam
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          let json = null;
+          try {
+            json = await res.json();
+          } catch {}
+          const rawItems = Array.isArray(json?.items)
+            ? json.items
+            : (Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []));
+          return rawItems.map((item) => normalizeExamItem(item, examination)).filter(Boolean);
+        })
+      );
+
+      const seen = new Set();
+      const merged = [];
+      let succeededCount = 0;
+      results.forEach((result) => {
+        if (result.status !== 'fulfilled') return;
+        succeededCount += 1;
+        result.value.forEach((item) => {
+          const dedupKey = `${item.examination}|${item.id || item.sectionClassCode || item.subjectCode}|${item.dateYmd}|${item.startTimeStr}`;
+          if (seen.has(dedupKey)) return;
+          seen.add(dedupKey);
+          merged.push(item);
+        });
+      });
+
+      if (succeededCount > 0) {
+        examCache.set(key, merged);
+      }
+      return merged;
+    })().finally(() => {
+      examInFlight.delete(key);
+    });
+
+    examInFlight.set(key, task);
+    return task;
+  };
+
   // Convert week payload tiets into structured day events
   const getWeekHolidayMap = (payload, weekDays) => {
     const map = new Map();
@@ -1097,6 +1254,54 @@
       });
     });
 
+    // Append exam schedule items falling in this week
+    const examItems = activeSemester ? (examCache.get(getSemesterKey(activeSemester)) || []) : [];
+    const examPalIdx = getExamPaletteIndex();
+    examItems.forEach((exam) => {
+      if (!dayIndexByYmd.has(exam.dateYmd)) return;
+      const dayIdx = dayIndexByYmd.get(exam.dateYmd);
+      const classCode = exam.sectionClassCode || exam.subjectCode;
+      const dkhpRow = classCode ? dkhpMap.get(classCode) : null;
+      events.push({
+        isExam: true,
+        id: `exam-${exam.examination}-${exam.id || classCode}-${exam.dateYmd}-${exam.startTimeStr}`,
+        dayIdx,
+        dateYmd: exam.dateYmd,
+        startPeriod: 0,
+        endPeriod: 0,
+        periodLabel: exam.shift ? `Ca ${exam.shift}` : '',
+        startTimeStr: exam.startTimeStr,
+        endTimeStr: exam.endTimeStr,
+        timeRange: `${exam.startTimeStr} – ${exam.endTimeStr}`,
+        startMin: exam.startMin,
+        endMin: exam.endMin,
+        subjectName: exam.subjectName,
+        subjectCode: exam.subjectCode,
+        classCode,
+        methodCode: exam.formatRaw ? exam.formatRaw.toUpperCase() : '',
+        methodLabel: exam.formatLabel,
+        room: exam.room,
+        rawLecturer: '',
+        lecturerShort: '',
+        cancelled: false,
+        makeup: false,
+        note: exam.note,
+        credits: dkhpRow?.credits ?? null,
+        siSo: '',
+        dateSpan: '',
+        weekly2: 1,
+        syllabusUrl: '',
+        hasSyllabus: null,
+        palIdx: examPalIdx,
+        examType: exam.examination,
+        examLabel: exam.examLabel,
+        examFormat: exam.formatLabel,
+        examShift: exam.shift,
+        examStt: exam.stt,
+        examAbsent: exam.absent
+      });
+    });
+
     events.sort((a, b) => {
       if (a.dayIdx !== b.dayIdx) return a.dayIdx - b.dayIdx;
       if (a.startMin !== b.startMin) return a.startMin - b.startMin;
@@ -1188,9 +1393,28 @@
       });
     };
 
+    const appendExamDots = (baseDots) => {
+      const examItems = activeSemester ? (examCache.get(getSemesterKey(activeSemester)) || []) : [];
+      const matchingExams = examItems.filter((exam) => exam.dateYmd === dateYmd);
+      if (matchingExams.length === 0) return baseDots;
+      const examPalIdx = getExamPaletteIndex();
+      const examDots = matchingExams
+        .sort((a, b) => a.startMin - b.startMin)
+        .map((exam) => ({
+          key: `exam-${exam.examination}-${exam.id || exam.sectionClassCode || exam.subjectCode}-${exam.startTimeStr}`,
+          colorKey: 'EXAM',
+          classCode: exam.sectionClassCode || exam.subjectCode,
+          name: `${exam.examLabel}: ${exam.subjectName}`,
+          startMin: exam.startMin,
+          isExam: true,
+          palIdx: examPalIdx
+        }));
+      return [...examDots, ...baseDots];
+    };
+
     if (cachedWeek && Array.isArray(cachedWeek.tiets)) {
       const holidayMap = getWeekHolidayMap(cachedWeek, [dateYmd]);
-      if (holidayMap.has(dateYmd)) return [];
+      if (holidayMap.has(dateYmd)) return appendExamDots([]);
       const targetDt = parseLocalYmd(dateYmd);
       const jsDay = targetDt ? targetDt.getDay() : 1;
       const thuSet = jsDay === 0 ? new Set([8, 1]) : new Set([jsDay + 1]);
@@ -1218,16 +1442,18 @@
         });
       });
 
-      return Array.from(lessons.values())
-        .sort((a, b) => (a.startMin - b.startMin) || a.key.localeCompare(b.key))
-        .map((entry) => ({ ...entry, palIdx: getPaletteIndexForKey(entry.colorKey) }));
+      return appendExamDots(
+        Array.from(lessons.values())
+          .sort((a, b) => (a.startMin - b.startMin) || a.key.localeCompare(b.key))
+          .map((entry) => ({ ...entry, palIdx: getPaletteIndexForKey(entry.colorKey) }))
+      );
     }
 
     // Fallback projection from activeDangKyRows for unfetched weeks
     const rowsAreCurrent = Boolean(dangKyRowsSemesterKey) && dangKyRowsSemesterKey === getSemesterKey(activeSemester);
     if (rowsAreCurrent && activeDangKyRows.length > 0) {
       const targetDt = parseLocalYmd(dateYmd);
-      if (!targetDt) return [];
+      if (!targetDt) return appendExamDots([]);
       const jsDay = targetDt.getDay();
       const thuSet = jsDay === 0 ? new Set([8, 1]) : new Set([jsDay + 1]);
       const targetMonday = parseLocalYmd(weekStart);
@@ -1268,9 +1494,11 @@
       });
     }
 
-    return Array.from(lessons.values())
-      .sort((a, b) => (a.startMin - b.startMin) || a.key.localeCompare(b.key))
-      .map((entry) => ({ ...entry, palIdx: getPaletteIndexForKey(entry.colorKey) }));
+    return appendExamDots(
+      Array.from(lessons.values())
+        .sort((a, b) => (a.startMin - b.startMin) || a.key.localeCompare(b.key))
+        .map((entry) => ({ ...entry, palIdx: getPaletteIndexForKey(entry.colorKey) }))
+    );
   };
 
   // DOM Renderers
@@ -1594,6 +1822,7 @@
           }
         }
         if (ev.cancelled) card.classList.add('is-cancelled');
+        if (ev.isExam) card.classList.add('is-exam');
 
         if (activeSubjectFilter) {
           const baseCode = extractSubjectBase(ev.classCode, ev.subjectCode);
@@ -1606,29 +1835,38 @@
         if (timeEl) timeEl.textContent = `${ev.startTimeStr}–${ev.endTimeStr}`;
 
         if (tagsEl) {
-          if (ev.cancelled) {
-            const b = document.createElement('span');
-            b.className = 'cd-tkb-event-badge is-danger';
-            b.textContent = 'Nghỉ';
-            tagsEl.appendChild(b);
-          }
-          if (ev.makeup) {
-            const b = document.createElement('span');
-            b.className = 'cd-tkb-event-badge is-makeup';
-            b.textContent = 'Học bù';
-            tagsEl.appendChild(b);
-          }
-          if (ev.methodCode) {
-            const b = document.createElement('span');
-            b.className = 'cd-tkb-event-badge';
-            b.textContent = ev.methodCode;
-            tagsEl.appendChild(b);
-          }
-          if (ev.classCode) {
-            const b = document.createElement('span');
-            b.className = 'cd-tkb-event-badge';
-            b.textContent = ev.classCode;
-            tagsEl.appendChild(b);
+          if (ev.isExam) {
+            if (ev.examFormat) {
+              const bf = document.createElement('span');
+              bf.className = 'cd-tkb-event-badge is-exam';
+              bf.textContent = ev.examFormat;
+              tagsEl.appendChild(bf);
+            }
+          } else {
+            if (ev.cancelled) {
+              const b = document.createElement('span');
+              b.className = 'cd-tkb-event-badge is-danger';
+              b.textContent = 'Nghỉ';
+              tagsEl.appendChild(b);
+            }
+            if (ev.makeup) {
+              const b = document.createElement('span');
+              b.className = 'cd-tkb-event-badge is-makeup';
+              b.textContent = 'Học bù';
+              tagsEl.appendChild(b);
+            }
+            if (ev.methodCode) {
+              const b = document.createElement('span');
+              b.className = 'cd-tkb-event-badge';
+              b.textContent = ev.methodCode;
+              tagsEl.appendChild(b);
+            }
+            if (ev.classCode) {
+              const b = document.createElement('span');
+              b.className = 'cd-tkb-event-badge';
+              b.textContent = ev.classCode;
+              tagsEl.appendChild(b);
+            }
           }
         }
 
@@ -1642,7 +1880,9 @@
           }
         }
 
-        card.title = `${ev.subjectName} (${ev.classCode || ev.subjectCode}) · ${ev.timeRange}${ev.room ? ` · ${ev.room}` : ''}`;
+        card.title = ev.isExam
+          ? `${ev.examLabel}: ${ev.subjectName} (${ev.classCode || ev.subjectCode}) · ${ev.timeRange}${ev.room ? ` · ${ev.room}` : ''}${ev.examStt ? ` · STT ${ev.examStt}` : ''}`
+          : `${ev.subjectName} (${ev.classCode || ev.subjectCode}) · ${ev.timeRange}${ev.room ? ` · ${ev.room}` : ''}`;
         card.addEventListener('click', () => openDetailModal(ev));
         col.appendChild(frag);
       });
@@ -2017,24 +2257,40 @@
       s.textContent = text;
       badgesEl.appendChild(s);
     };
-    if (ev.methodCode) addBadge(ev.methodLabel || ev.methodCode);
-    if (ev.cancelled) addBadge('Nghỉ học', 'is-danger');
-    else if (ev.makeup) addBadge('Học bù', 'is-makeup');
-    else addBadge(live.label);
+    if (ev.isExam) {
+      addBadge(ev.examLabel || 'Lịch thi', 'is-exam');
+      if (ev.examFormat) addBadge(ev.examFormat);
+      addBadge(live.label);
+    } else {
+      if (ev.methodCode) addBadge(ev.methodLabel || ev.methodCode);
+      if (ev.cancelled) addBadge('Nghỉ học', 'is-danger');
+      else if (ev.makeup) addBadge('Học bù', 'is-makeup');
+      else addBadge(live.label);
+    }
 
     if (titleEl) titleEl.textContent = ev.subjectName;
     if (codeEl) codeEl.textContent = [ev.classCode, ev.subjectCode].filter(Boolean).join(' · ');
 
     rowsEl.replaceChildren();
-    appendModalRow(rowsEl, 'Thời gian', `${DAY_FULL_VI[ev.dayIdx]}, ${formatDdMmYyyy(ev.dateYmd)}`);
-    appendModalRow(rowsEl, 'Giờ / Tiết', `${ev.timeRange} (${ev.periodLabel})`);
-    appendModalRow(rowsEl, 'Phòng học', ev.room || 'Chưa cập nhật');
-    appendModalRow(rowsEl, 'Giảng viên', ev.rawLecturer || 'Chưa cập nhật');
-    if (ev.credits !== null) appendModalRow(rowsEl, 'Số tín chỉ', `${ev.credits} TC`);
-    if (ev.siSo) appendModalRow(rowsEl, 'Sĩ số lớp', ev.siSo);
-    if (ev.dateSpan) appendModalRow(rowsEl, 'Thời gian khóa', ev.dateSpan);
-    if (ev.weekly2 === 2) appendModalRow(rowsEl, 'Chu kỳ', 'Cách tuần (2 tuần/buổi)');
-    if (ev.note) appendModalRow(rowsEl, 'Ghi chú', ev.note);
+    if (ev.isExam) {
+      appendModalRow(rowsEl, 'Thời gian', `${DAY_FULL_VI[ev.dayIdx]}, ${formatDdMmYyyy(ev.dateYmd)}`);
+      appendModalRow(rowsEl, 'Giờ thi', ev.examShift ? `${ev.timeRange} (Ca ${ev.examShift})` : ev.timeRange);
+      if (ev.examFormat) appendModalRow(rowsEl, 'Hình thức thi', ev.examFormat);
+      appendModalRow(rowsEl, 'Phòng thi', ev.room || 'Chưa cập nhật');
+      if (ev.examStt) appendModalRow(rowsEl, 'Số thứ tự trong danh sách thi', ev.examStt);
+      if (ev.examAbsent) appendModalRow(rowsEl, 'Vắng thi', ev.examAbsent);
+      if (ev.note) appendModalRow(rowsEl, 'Ghi chú', ev.note);
+    } else {
+      appendModalRow(rowsEl, 'Thời gian', `${DAY_FULL_VI[ev.dayIdx]}, ${formatDdMmYyyy(ev.dateYmd)}`);
+      appendModalRow(rowsEl, 'Giờ / Tiết', `${ev.timeRange} (${ev.periodLabel})`);
+      appendModalRow(rowsEl, 'Phòng học', ev.room || 'Chưa cập nhật');
+      appendModalRow(rowsEl, 'Giảng viên', ev.rawLecturer || 'Chưa cập nhật');
+      if (ev.credits !== null) appendModalRow(rowsEl, 'Số tín chỉ', `${ev.credits} TC`);
+      if (ev.siSo) appendModalRow(rowsEl, 'Sĩ số lớp', ev.siSo);
+      if (ev.dateSpan) appendModalRow(rowsEl, 'Thời gian khóa', ev.dateSpan);
+      if (ev.weekly2 === 2) appendModalRow(rowsEl, 'Chu kỳ', 'Cách tuần (2 tuần/buổi)');
+      if (ev.note) appendModalRow(rowsEl, 'Ghi chú', ev.note);
+    }
 
     footerEl.replaceChildren();
     if (ev.syllabusUrl || ev.hasSyllabus === false) {
@@ -2344,9 +2600,17 @@
         return null;
       });
 
+    const examTask = fetchExamScheduleForSemester(sem, forceDangKy)
+      .then((items) => {
+        if (seq !== renderSeq) return items;
+        if (items.length > 0) renderAll();
+        return items;
+      })
+      .catch(() => []);
+
     prefetchMiniCalendarWeeks(sem, miniCalMonth);
 
-    await Promise.allSettled([dkTask, weekTask]);
+    await Promise.allSettled([dkTask, weekTask, examTask]);
     markPopulated();
   };
 
@@ -2428,6 +2692,7 @@
     document.getElementById('cd-tkb-semester-select')?.addEventListener('change', (e) => {
       activeSemester = { ...activeSemester, hocKy: String(e.target.value) };
       activeSubjectFilter = '';
+      window.__clearTkbDangKyCache?.();
       syncNativeSemesterFilter(activeSemester);
       loadSemesterAndWeek({ jumpSmartOnEmpty: true, forceDangKy: true });
     });
@@ -2436,6 +2701,7 @@
       const namHoc = String(e.target.value);
       activeSemester = { ...activeSemester, namHoc, yearId: resolveYearId(namHoc) };
       activeSubjectFilter = '';
+      window.__clearTkbDangKyCache?.();
       syncNativeSemesterFilter(activeSemester);
       loadSemesterAndWeek({ jumpSmartOnEmpty: true, forceDangKy: true });
     });
@@ -2558,6 +2824,8 @@
   window.__clearTkbDangKyCache = () => {
     weekCache.clear();
     weekInFlight.clear();
+    examCache.clear();
+    examInFlight.clear();
     dangKyCache.clear();
     dangKyInFlight.clear();
     activeWeekPayload = null;
