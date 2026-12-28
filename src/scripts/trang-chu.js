@@ -574,6 +574,8 @@
       const fragment = template.content.cloneNode(true);
       const card = fragment.querySelector(".cd-user-stat-card");
       const labelTextEl = fragment.querySelector(".cd-user-stat-label-text");
+      const kickerEl = fragment.querySelector(".cd-folder-sheet-kicker");
+      const noteEl = fragment.querySelector(".cd-folder-note");
       const valueEl = fragment.querySelector(".cd-user-stat-value");
       const descEl = fragment.querySelector(".cd-user-stat-desc");
       const progressTrackEl = fragment.querySelector(".cd-user-stat-progress");
@@ -591,7 +593,27 @@
         normTitle.includes("tin chi tich luy");
       const isDrlCard = normTitle.includes("diem ren luyen");
 
-      if (labelTextEl) labelTextEl.textContent = item.title;
+      const displayTabTitle = isGpaTichLuy
+        ? "GPA tích lũy"
+        : isGpaHocKyTruoc
+          ? "GPA học kỳ"
+          : isCreditsCard
+            ? "Số tín chỉ tích lũy"
+            : item.title;
+
+      const folderNote = isGpaTichLuy
+        ? "Điểm sẽ được cập nhật khi đã có kết quả tổng kết học phần từ phòng Đào tạo."
+        : isGpaHocKyTruoc
+          ? "Dữ liệu đang xem có thể là kết quả từ học kỳ trước đó."
+          : isCreditsCard
+            ? "Chỉ tính các học phần đã có điểm tổng kết đạt trong chương trình đào tạo."
+            : isDrlCard
+              ? "Điểm rèn luyện được cập nhật sau khi kết thúc học kỳ và xét duyệt."
+              : "Dữ liệu có thể được cập nhật sau khi kết thúc học phần.";
+
+      if (labelTextEl) labelTextEl.textContent = displayTabTitle;
+      if (kickerEl) kickerEl.textContent = item.title;
+      if (noteEl) noteEl.textContent = folderNote;
       if (valueEl) valueEl.textContent = item.value;
 
       if (progressTrackEl && progressBarEl) {
@@ -704,6 +726,108 @@
     } catch {}
   };
 
+  const getScheduleTargetDate = (offset = window.__uitScheduleDayOffset || 0) => {
+    const now = new Date();
+    return new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + offset,
+      now.getHours(),
+      now.getMinutes(),
+      now.getSeconds(),
+    );
+  };
+
+  const syncDaySwapButton = (btn, offset) => {
+    if (!btn) return;
+    const isTomorrow = offset === 1;
+    btn.dataset.day = isTomorrow ? "tomorrow" : "today";
+    btn.setAttribute(
+      "aria-label",
+      isTomorrow
+        ? "Chuyển về thời khóa biểu hôm nay"
+        : "Chuyển sang thời khóa biểu ngày mai",
+    );
+    btn.title = isTomorrow
+      ? "Nhấp để quay lại lịch hôm nay"
+      : "Nhấp để xem lịch ngày mai";
+  };
+
+  const fetchWeekPayloadOnly = async (targetDate) => {
+    const startDate = getWeekStartYmd(targetDate);
+    const params = resolveTkbSemesterParams(targetDate);
+    const url = new URL("https://portal.uit.edu.vn/api/sinh-vien/tkb");
+    url.searchParams.set("hocKy", String(params.hocKy));
+    url.searchParams.set("namHoc", String(params.namHoc));
+    url.searchParams.set("yearId", String(params.yearId));
+    url.searchParams.set("startDate", String(startDate));
+
+    const res = await fetch(url.toString(), {
+      method: "GET",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.tiets)) {
+      throw new Error("Invalid TKB payload");
+    }
+    if (!data._requestedStartDate) data._requestedStartDate = startDate;
+    return data;
+  };
+
+  const showScheduleForDayOffset = (nextOffset) => {
+    window.__uitScheduleDayOffset = nextOffset === 1 ? 1 : 0;
+    const swapBtn = document.querySelector("#cd-widget-schedule .cd-tkb-day-swap");
+    syncDaySwapButton(swapBtn, window.__uitScheduleDayOffset);
+
+    const targetDate = getScheduleTargetDate(window.__uitScheduleDayOffset);
+    const basePayload =
+      window.__uitTkbCurrentPayload || window.__uitTkbCache || null;
+
+    if (basePayload && isCachedTkbFreshForDate(basePayload, targetDate)) {
+      renderTodayScheduleFromApi(basePayload, window.__uitScheduleDayOffset);
+      return;
+    }
+
+    if (
+      window.__uitScheduleDayOffset === 1 &&
+      window.__uitTkbNextWeekCache &&
+      isCachedTkbFreshForDate(window.__uitTkbNextWeekCache, targetDate)
+    ) {
+      renderTodayScheduleFromApi(window.__uitTkbNextWeekCache, 1);
+      return;
+    }
+
+    if (window.__uitScheduleDayOffset === 1) {
+      const container = document.getElementById("cd-schedule-content");
+      if (container) {
+        renderScheduleEmptyMessage(container, "Đang tải thời khóa biểu ngày mai...");
+      }
+      startScheduleStatusTicker();
+      const requestedOffset = window.__uitScheduleDayOffset;
+      fetchWeekPayloadOnly(targetDate)
+        .then((nextWeekData) => {
+          window.__uitTkbNextWeekCache = nextWeekData;
+          if (window.__uitScheduleDayOffset !== requestedOffset) return;
+          renderTodayScheduleFromApi(nextWeekData, 1);
+        })
+        .catch(() => {
+          if (window.__uitScheduleDayOffset !== requestedOffset) return;
+          if (container) {
+            renderScheduleEmptyMessage(
+              container,
+              "Không thể tải thời khóa biểu ngày mai.",
+            );
+          }
+          startScheduleStatusTicker();
+        });
+      return;
+    }
+
+    renderTodayScheduleFromApi(basePayload || { tiets: [] }, 0);
+  };
+
   const enhanceScheduleTitleHover = () => {
     const widget = document.getElementById("cd-widget-schedule");
     if (!widget || widget.dataset.titleEnhanced === "1") return;
@@ -721,35 +845,39 @@
     heading.classList.add("cd-tkb-heading-lg");
     heading.innerHTML =
       "Thời khóa biểu " +
-      '<span class="cd-tkb-day-swap" aria-label="hôm nay">' +
+      '<button type="button" class="cd-tkb-day-swap" data-day="today">' +
       '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
       '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
-      "</span>";
+      "</button>";
+
+    const swapBtn = heading.querySelector(".cd-tkb-day-swap");
+    syncDaySwapButton(swapBtn, window.__uitScheduleDayOffset || 0);
+    swapBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextOffset = (window.__uitScheduleDayOffset || 0) === 0 ? 1 : 0;
+      swapBtn.classList.add("is-hover-locked");
+      showScheduleForDayOffset(nextOffset);
+    });
+    const unlockHover = () => swapBtn?.classList.remove("is-hover-locked");
+    swapBtn?.addEventListener("mouseleave", unlockHover);
+    swapBtn?.addEventListener("blur", unlockHover);
   };
 
   const bindScheduleWidgetLink = () => {
     enhanceScheduleTitleHover();
 
-    const scheduleWidget = document.getElementById("cd-widget-schedule");
-    if (!scheduleWidget || scheduleWidget.dataset.linkBound === "1") return;
-    scheduleWidget.dataset.linkBound = "1";
+    const weekBtn = document.getElementById("cd-schedule-week-btn");
+    if (!weekBtn || weekBtn.dataset.linkBound === "1") return;
+    weekBtn.dataset.linkBound = "1";
 
-    const href = scheduleWidget.dataset.href || "/sinh-vien/tkb";
-    const tabMatch = scheduleWidget.dataset.tabMatch || "Lịch tuần";
+    const href = weekBtn.dataset.href || "/sinh-vien/tkb";
+    const tabMatch = weekBtn.dataset.tabMatch || "Lịch tuần";
 
-    scheduleWidget.addEventListener("click", (e) => {
-      if (e.defaultPrevented) return;
-      if (e.target instanceof Element && e.target.closest("a, button")) return;
-      const selected = window.getSelection?.().toString().trim();
-      if (selected) return;
+    weekBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       navigateToPortalTarget(href, tabMatch);
-    });
-
-    scheduleWidget.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        navigateToPortalTarget(href, tabMatch);
-      }
     });
   };
 
@@ -1085,10 +1213,12 @@
   };
 
   const updateScheduleStatuses = () => {
-    const now = new Date();
+    const dayOffset = window.__uitScheduleDayOffset || 0;
+    const isTomorrow = dayOffset === 1;
+    const targetDate = getScheduleTargetDate(dayOffset);
     const dateEl = document.getElementById("cd-schedule-date");
     if (dateEl) {
-      dateEl.textContent = formatVietnameseDate(now);
+      dateEl.textContent = formatVietnameseDate(targetDate);
     }
 
     const scheduleContainer = document.getElementById("cd-schedule-content");
@@ -1098,28 +1228,29 @@
       scheduleContainer.querySelectorAll("li.cd-tkb-tl-item"),
     );
     if (tlItems.length > 0) {
-      let hasOngoing = false;
-      let firstUpcoming = null;
-
       tlItems.forEach((li) => {
         li.removeAttribute("data-tkb-focus");
-        const status = applyScheduleStatusToItem(li, now);
+        if (isTomorrow) {
+          li.dataset.tkbStatus = "upcoming";
+          li.removeAttribute("title");
+          const dot = li.querySelector(".cd-tkb-tl-dot");
+          if (dot) {
+            dot.dataset.status = "upcoming";
+            dot.removeAttribute("aria-label");
+          }
+          return;
+        }
+
+        const status = applyScheduleStatusToItem(li, targetDate);
         if (status === "ongoing") {
-          hasOngoing = true;
           li.dataset.tkbFocus = "ongoing";
-        } else if (status === "upcoming" && !firstUpcoming) {
-          firstUpcoming = li;
         }
       });
-
-      if (!hasOngoing && firstUpcoming) {
-        firstUpcoming.dataset.tkbFocus = "next";
-      }
       return;
     }
 
     scheduleContainer.querySelectorAll("li").forEach((li) => {
-      applyScheduleStatusToItem(li, now);
+      if (!isTomorrow) applyScheduleStatusToItem(li, targetDate);
     });
   };
 
@@ -1356,6 +1487,9 @@
         .replace(/[\s\u00A0]+/g, " ")
         .trim();
       const lecturer = formatLecturerName(tiet.tenGiangVien);
+      const lecturerEmail = String(
+        tiet.emailGiangVien || tiet.lecturerEmail || "",
+      ).trim();
       const isMakeup = isMakeupTiet(tiet);
 
       items.push({
@@ -1369,6 +1503,7 @@
         isMakeup,
         room,
         lecturer,
+        lecturerEmail,
       });
     });
 
@@ -1397,16 +1532,62 @@
     }
   };
 
-  const renderTodayScheduleFromApi = (payload) => {
+  const renderNoScheduleState = (container, isTomorrow) => {
+    const dayPrefix = isTomorrow ? "Ngày mai" : "Hôm nay";
+    const emptyDayTemplate = document.getElementById(
+      "cd-tkb-empty-day-template",
+    );
+    container.replaceChildren();
+    if (emptyDayTemplate) {
+      const fragment = emptyDayTemplate.content.cloneNode(true);
+      const prefixEl = fragment.querySelector(".cd-tkb-empty-day-prefix");
+      if (prefixEl) prefixEl.textContent = dayPrefix;
+      container.appendChild(fragment);
+      return;
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "cd-tkb-empty-day";
+
+    const headline = document.createElement("p");
+    headline.className = "cd-tkb-empty-headline";
+
+    const prefix = document.createElement("span");
+    prefix.className = "cd-tkb-empty-day-prefix";
+    prefix.textContent = dayPrefix;
+
+    const mid = document.createTextNode(" bạn ");
+
+    const highlight = document.createElement("span");
+    highlight.className = "cd-tkb-empty-highlight";
+    highlight.textContent = "không có";
+
+    const tail = document.createTextNode(" lịch học");
+
+    headline.append(prefix, mid, highlight, tail);
+
+    const sub = document.createElement("p");
+    sub.className = "cd-tkb-empty-sub";
+    sub.textContent = "Chúc bạn tự ôn tập hoặc nghỉ ngơi thật tốt";
+
+    wrap.append(headline, sub);
+    container.appendChild(wrap);
+  };
+
+  const renderTodayScheduleFromApi = (
+    payload,
+    dayOffset = window.__uitScheduleDayOffset || 0,
+  ) => {
     const container = document.getElementById("cd-schedule-content");
     const itemTemplate = document.getElementById("cd-tkb-item-template");
     if (!container) return;
 
-    const now = new Date();
-    const items = buildTodayScheduleItems(payload, now);
+    const isTomorrow = dayOffset === 1;
+    const targetDate = getScheduleTargetDate(dayOffset);
+    const items = buildTodayScheduleItems(payload, targetDate);
 
     if (items.length === 0 || !itemTemplate) {
-      renderScheduleEmptyMessage(container, "Hôm nay bạn không có lịch học.");
+      renderNoScheduleState(container, isTomorrow);
       startScheduleStatusTicker();
       return;
     }
@@ -1414,23 +1595,34 @@
     container.replaceChildren();
     const listEl = document.createElement("ul");
     listEl.className = "cd-tkb-list cd-tkb-timeline";
+    listEl.dataset.day = isTomorrow ? "tomorrow" : "today";
 
     items.forEach((item) => {
       const fragment = itemTemplate.content.cloneNode(true);
       const liEl = fragment.querySelector(".cd-tkb-item");
-      const timeTextEl = fragment.querySelector(".cd-tkb-time-text");
       const periodEl = fragment.querySelector(".cd-tkb-period-text");
+      const timeTextEl = fragment.querySelector(".cd-tkb-time-text");
       const subjectEl = fragment.querySelector(".cd-tkb-subject-name");
+      const codeRowEl = fragment.querySelector(".cd-tkb-tl-code-row");
       const codeEl = fragment.querySelector(".cd-tkb-class-code");
       const bodyEl = fragment.querySelector(".cd-tkb-tl-body");
-      const extraRow = fragment.querySelector(".cd-tkb-tl-meta-extra");
+      const dividerEl = fragment.querySelector(".cd-tkb-tl-divider");
       const badgesEl = fragment.querySelector(".cd-tkb-tl-badges");
       const badgeEl = fragment.querySelector(".cd-tkb-method-badge");
       const roomEl = fragment.querySelector(".cd-tkb-meta-room");
+      const lecturerColEl = fragment.querySelector(".cd-tkb-tl-col-lecturer");
       const lecturerEl = fragment.querySelector(".cd-tkb-meta-lecturer");
+      const contactBtn = fragment.querySelector(".cd-tkb-contact-btn");
 
       if (timeTextEl) {
         timeTextEl.textContent = item.timeRange || item.periodLabel || "";
+      }
+
+      const hasPeriod = Boolean(item.periodLabel && item.timeRange);
+      if (hasPeriod && periodEl) {
+        periodEl.textContent = item.periodLabel;
+      } else {
+        periodEl?.remove();
       }
 
       if (subjectEl) subjectEl.textContent = item.subjectName;
@@ -1439,27 +1631,6 @@
         codeEl.textContent = item.classCode;
       } else {
         codeEl?.remove();
-      }
-
-      if (item.room && roomEl) {
-        const roomText = roomEl.querySelector(".cd-tkb-meta-text");
-        if (roomText) roomText.textContent = item.room;
-      } else {
-        roomEl?.remove();
-      }
-
-      if (item.lecturer && lecturerEl) {
-        const lecturerText = lecturerEl.querySelector(".cd-tkb-meta-text");
-        if (lecturerText) lecturerText.textContent = item.lecturer;
-      } else {
-        lecturerEl?.remove();
-      }
-
-      const hasPeriod = Boolean(item.periodLabel && item.timeRange);
-      if (hasPeriod && periodEl) {
-        periodEl.textContent = item.periodLabel;
-      } else {
-        periodEl?.remove();
       }
 
       if (item.methodLabel && badgeEl) {
@@ -1481,11 +1652,63 @@
         badgesEl.remove();
       }
 
-      if (extraRow && extraRow.children.length === 0) {
-        extraRow.remove();
+      if (codeRowEl && codeRowEl.children.length === 0) {
+        codeRowEl.remove();
       }
 
-      if (bodyEl && bodyEl.children.length === 0) {
+      if (item.room && roomEl) {
+        const roomText = roomEl.querySelector(".cd-tkb-meta-text");
+        if (roomText) roomText.textContent = item.room;
+      } else {
+        roomEl?.remove();
+      }
+
+      if (item.lecturer && lecturerEl) {
+        const lecturerText = lecturerEl.querySelector(".cd-tkb-meta-text");
+        if (lecturerText) lecturerText.textContent = item.lecturer;
+      } else {
+        lecturerEl?.remove();
+      }
+
+      if (contactBtn) {
+        const lecturerEmail = String(item.lecturerEmail || "").trim();
+        let feedbackTimer = null;
+
+        contactBtn.title = lecturerEmail
+          ? `Gửi email đến ${lecturerEmail}`
+          : "Chưa có thông tin email giảng viên";
+
+        contactBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (lecturerEmail) {
+            const subject = encodeURIComponent(
+              `[${item.classCode || item.subjectName}] `,
+            );
+            const mailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(lecturerEmail)}&su=${subject}`;
+            if (typeof window.__openInWebview === "function") {
+              window.__openInWebview(mailUrl, "Gmail");
+            } else {
+              window.open(mailUrl, "_blank", "noopener");
+            }
+            return;
+          }
+
+          contactBtn.classList.remove("is-feedback");
+          void contactBtn.offsetWidth;
+          contactBtn.classList.add("is-feedback");
+          if (feedbackTimer) clearTimeout(feedbackTimer);
+          feedbackTimer = setTimeout(() => {
+            contactBtn.classList.remove("is-feedback");
+          }, 900);
+        });
+      }
+
+      if (!item.room || (!item.lecturer && !lecturerColEl)) {
+        dividerEl?.remove();
+      }
+
+      if (bodyEl && !item.room && !item.lecturer) {
         bodyEl.remove();
       }
 
@@ -1675,7 +1898,8 @@
     if (!data || !Array.isArray(data.tiets)) return;
     if (!isCachedTkbFreshForDate(data, new Date())) return;
     if (!document.getElementById("cd-schedule-content")) return;
-    renderTodayScheduleFromApi(data);
+    window.__uitTkbCurrentPayload = data;
+    renderTodayScheduleFromApi(data, window.__uitScheduleDayOffset || 0);
     window.__trangChuPopulated = true;
     window.__scheduleBootCurtainCheck?.();
   };
@@ -1955,12 +2179,6 @@
         }
       };
 
-      extractWidgetContent(
-        "Thông báo từ nhà trường",
-        "cd-announcements-content",
-      );
-      renderWebShortcuts();
-
       const renderToken = (window.__uitTrangChuRenderToken || 0) + 1;
       window.__uitTrangChuRenderToken = renderToken;
 
@@ -1990,7 +2208,8 @@
       };
 
       if (cachedTkb) {
-        renderTodayScheduleFromApi(cachedTkb);
+        window.__uitTkbCurrentPayload = cachedTkb;
+        renderTodayScheduleFromApi(cachedTkb, window.__uitScheduleDayOffset || 0);
         markTrangChuReady();
       } else {
         const scheduleEl = document.getElementById("cd-schedule-content");
@@ -2003,7 +2222,11 @@
       fetchTkb()
         .then((freshTkb) => {
           if (window.__uitTrangChuRenderToken !== renderToken) return;
-          renderTodayScheduleFromApi(freshTkb);
+          window.__uitTkbCurrentPayload = freshTkb;
+          renderTodayScheduleFromApi(
+            freshTkb,
+            window.__uitScheduleDayOffset || 0,
+          );
           markTrangChuReady();
         })
         .catch(() => {
