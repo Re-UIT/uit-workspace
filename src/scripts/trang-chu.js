@@ -17,10 +17,10 @@
     }
   };
 
-const resolveUserStatLink = (normTitle) => {
+  const resolveUserStatLink = (normTitle) => {
     if (
       normTitle.includes('gpa tich luy') ||
-      normTitle.includes('gpa hoc ky truoc') ||
+      normTitle.includes('gpa hoc ky') ||
       normTitle.includes('gpa hk truoc')
     ) {
       return { href: '/sinh-vien/bang-diem', tabMatch: null };
@@ -86,6 +86,7 @@ const resolveUserStatLink = (normTitle) => {
       !value ||
       value === '-' ||
       value === '--' ||
+      value === '——' ||
       value === '\u2014' ||
       normVal === 'n/a' ||
       normVal === 'null' ||
@@ -117,7 +118,7 @@ const resolveUserStatLink = (normTitle) => {
     }
 
     if (isUnavailable) {
-      value = '--';
+      value = '——';
       desc = 'Chưa có dữ liệu';
       progress = null;
     } else if (!desc && normTitle.includes('dich vu')) {
@@ -127,7 +128,7 @@ const resolveUserStatLink = (normTitle) => {
     return { title, value, desc, progress };
   };
 
-const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
+  const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
   const GPA_PREV_SCALE_STORAGE_KEY = 'uit_gpa_scale_prev';
   const GPA_SCALE_OPTIONS = [
     { value: '10', label: 'Thang điểm 10' },
@@ -136,7 +137,7 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     { value: 'letter', label: 'Thang điểm chữ' }
   ];
 
-// Bảng xếp loại và thang điểm tương ứng (cận dưới bao gồm, cận trên không bao gồm)
+  // Bảng xếp loại và thang điểm tương ứng (cận dưới bao gồm, cận trên không bao gồm)
   const GPA_CONVERSION_TABLE = [
     { min: 9.0, gpa4: 4.0, letter: 'A+', rank: 'Xuất sắc', tone: 'excellent' },
     { min: 8.0, gpa4: 3.5, letter: 'A', rank: 'Giỏi', tone: 'good' },
@@ -184,6 +185,7 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
       !cleaned ||
       cleaned === '-' ||
       cleaned === '--' ||
+      cleaned === '——' ||
       cleaned === '\u2014'
     ) {
       return null;
@@ -223,7 +225,8 @@ const GPA_SCALE_STORAGE_KEY = 'uit_gpa_scale';
     if (scale === '4') return tier.gpa4.toFixed(2);
     return tier.letter;
   };
-const formatGpaDisplay = (rawValue, scale) => {
+
+  const formatGpaDisplay = (rawValue, scale) => {
     const gpa10 = parseGpa10(rawValue);
     const converted = convertGpaFrom10(gpa10, scale);
     const scaleHint =
@@ -235,7 +238,7 @@ const formatGpaDisplay = (rawValue, scale) => {
             ? '/4.00'
             : '';
     return {
-      valueText: converted ?? '--',
+      valueText: converted ?? '——',
       scaleHint
     };
   };
@@ -249,6 +252,7 @@ const formatGpaDisplay = (rawValue, scale) => {
       !cleaned ||
       cleaned === '-' ||
       cleaned === '--' ||
+      cleaned === '——' ||
       cleaned === '\u2014'
     ) {
       return null;
@@ -258,7 +262,7 @@ const formatGpaDisplay = (rawValue, scale) => {
     );
     if (!match) return null;
     const num = Number.parseFloat(match[1]);
-    if (!Number.isFinite(num) || num < 0 || num > 100) return null;
+    if (!Number.isFinite(num) || num < 0) return null;
     return num;
   };
 
@@ -344,6 +348,7 @@ const formatGpaDisplay = (rawValue, scale) => {
       card.dataset.statTone = tone;
     }
   };
+
   const createGpaIconSvg = (type) => {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -527,7 +532,7 @@ const formatGpaDisplay = (rawValue, scale) => {
     return wrap;
   };
 
-const renderUserStats = (statsList) => {
+  const renderUserStats = (statsList) => {
     const container = document.getElementById('cd-user-stats');
     const template = document.getElementById('cd-user-stat-card-template');
     if (!container || !template) return;
@@ -548,7 +553,7 @@ const renderUserStats = (statsList) => {
       const normTitle = normalizeText(item.title);
       const isGpaTichLuy = normTitle.includes('gpa tich luy');
       const isGpaHocKyTruoc =
-        normTitle.includes('gpa hoc ky truoc') ||
+        normTitle.includes('gpa hoc ky') ||
         normTitle.includes('gpa hk truoc');
       const isGpaCard = isGpaTichLuy || isGpaHocKyTruoc;
       const isCreditsCard =
@@ -669,7 +674,28 @@ const renderUserStats = (statsList) => {
     } catch {}
   };
 
+  const enhanceScheduleTitleHover = () => {
+    const widget = document.getElementById('cd-widget-schedule');
+    if (!widget || widget.dataset.titleEnhanced === '1') return;
+
+    const heading = Array.from(widget.querySelectorAll('h2, h3, h4, .cd-widget-title, div, span')).find(
+      (el) => el.children.length === 0 && /thời khóa biểu hôm nay/i.test(el.textContent || '')
+    );
+    if (!heading) return;
+
+    widget.dataset.titleEnhanced = '1';
+    heading.classList.add('cd-tkb-heading-lg');
+    heading.innerHTML =
+      'Thời khóa biểu ' +
+      '<span class="cd-tkb-day-swap" aria-label="hôm nay">' +
+        '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
+        '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
+      '</span>';
+  };
+
   const bindScheduleWidgetLink = () => {
+    enhanceScheduleTitleHover();
+
     const scheduleWidget = document.getElementById('cd-widget-schedule');
     if (!scheduleWidget || scheduleWidget.dataset.linkBound === '1') return;
     scheduleWidget.dataset.linkBound = '1';
@@ -692,6 +718,7 @@ const renderUserStats = (statsList) => {
       }
     });
   };
+
   const copyTextToClipboard = async (text) => {
     if (navigator.clipboard && window.isSecureContext) {
       try {
@@ -1628,7 +1655,7 @@ const renderUserStats = (statsList) => {
       bindScheduleWidgetLink();
       bindCopyMssv();
 
-let gpaTichLuy = null;
+      let gpaTichLuy = null;
       let gpaHocKyTruoc = null;
       let tcTichLuy = null;
       let diemRenLuyen = null;
@@ -1638,8 +1665,8 @@ let gpaTichLuy = null;
         const title = (
           statBlock.querySelector('p.uppercase')?.textContent || 'Chỉ số'
         ).trim();
-        const value = (
-          statBlock.querySelector('.text-2xl, .text-lg')?.textContent || '--'
+const value = (
+          statBlock.querySelector('.text-2xl, .text-lg')?.textContent || '——'
         ).trim();
         const desc = (
           statBlock.querySelector(
@@ -1661,15 +1688,15 @@ let gpaTichLuy = null;
         if (normTitle.includes('gpa tich luy')) {
           gpaTichLuy = { ...item, title: 'Điểm GPA tích lũy' };
         } else if (
-          normTitle.includes('gpa hoc ky truoc') ||
+          normTitle.includes('gpa hoc ky') ||
           normTitle.includes('gpa hk truoc')
         ) {
-          gpaHocKyTruoc = { ...item, title: 'Điểm GPA học kỳ trước' };
+          gpaHocKyTruoc = { ...item, title: 'Điểm GPA học kỳ' };
         } else if (
           normTitle.includes('tc tich luy') ||
           normTitle.includes('tin chi tich luy')
         ) {
-tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
+          tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
         } else if (normTitle.includes('diem ren luyen')) {
           diemRenLuyen = item;
         } else {
@@ -1677,10 +1704,10 @@ tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
         }
       });
 
-      if (!gpaHocKyTruoc) {
+if (!gpaHocKyTruoc) {
         gpaHocKyTruoc = sanitizeStatItem({
-          title: 'Điểm GPA học kỳ trước',
-          value: '--',
+          title: 'Điểm GPA học kỳ',
+          value: '——',
           desc: 'Chưa có dữ liệu',
           progress: null
         });
@@ -1692,7 +1719,7 @@ tcTichLuy = { ...item, title: 'Số tín chỉ tích lũy' };
         tcTichLuy,
         diemRenLuyen
       ].filter(Boolean);
-      
+
       try {
         sessionStorage.setItem('uit_user_stats', JSON.stringify(userStats));
       } catch {}

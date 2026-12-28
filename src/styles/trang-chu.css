@@ -1403,3 +1403,97 @@
   object-fit: cover !important;
   border-radius: 9999px !important;
 }
+
+/* Bo hover + click + mui ten cua ca the Thoi khoa bieu */
+#cd-widget-schedule,
+#cd-widget-schedule:hover,
+#cd-widget-schedule:focus,
+#cd-widget-schedule:focus-visible {
+  cursor: default !important;
+  transform: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* An han mui ten link ben trong widget (ke ca anh em ngoai heading) */
+#cd-widget-schedule .cd-link-arrow,
+#cd-widget-schedule [class*="link-arrow"],
+#cd-widget-schedule .cd-tkb-heading-lg::after,
+#cd-widget-schedule:hover .cd-link-arrow,
+#cd-widget-schedule:hover [class*="link-arrow"] {
+  display: none !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  content: none !important;
+}
+
+/* Bo cat chu "..." (ellipsis) va tang kich thuoc tieu de */
+#cd-widget-schedule .cd-tkb-heading-lg,
+#cd-widget-schedule .cd-tkb-title-text {
+  font-size: 22px !important;
+  line-height: 1.35 !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  font-weight: 600 !important;
+  color: #DCE4F2 !important;
+  cursor: default !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+}
+
+/* Chua padding phai + duoi de net in nghieng cua "hom nay" khong bi cat */
+#cd-widget-schedule .cd-tkb-day-swap {
+  position: relative;
+  display: inline-grid;
+  align-items: baseline;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0 0.16em 0.08em 0.02em;
+  margin-right: -0.16em;
+  font-family: var(--font-display) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  color: #8FB4FF !important;
+  cursor: default !important;
+}
+
+#cd-widget-schedule .cd-tkb-day-item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+#cd-widget-schedule .cd-tkb-day-item.is-today {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+#cd-widget-schedule .cd-tkb-day-item.is-tomorrow {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+/* Chi doi sang "ngay mai" khi di chuot dung vao chu "hom nay" */
+#cd-widget-schedule .cd-tkb-day-swap:hover .cd-tkb-day-item.is-today {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+#cd-widget-schedule .cd-tkb-day-swap:hover .cd-tkb-day-item.is-tomorrow {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+/* Muc diem dung Space Grotesk, so diem mau trang */
+#cd-user-stats .cd-user-stat-value,
+#cd-user-stats .cd-gpa-scale-hint {
+  font-family: "Space Grotesk", sans-serif !important;
+}
+
+.cd-user-stat-value {
+  color: var(--text-primary) !important;
+}
