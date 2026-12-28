@@ -1,183 +1,301 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..24,400,0,0&display=swap');
+
+/* ============================================================
+   1. DARK THEME TOKENS (mặc định trên :root)
+   ============================================================ */
 :root,
 [data-theme="dark"] {
-  /* Base colors */
-  --col-pri-bg: #0d1117;
-  --col-pri-box: #161b22;
-  --col-sec-box: #21262d;
-  --col-out-box: #30363d;
+  color-scheme: dark;
 
-  /* Navigation & Header */
-  --col-pri-nav: var(--col-pri-box);
-  --col-sec-nav: var(--col-sec-box);
-  --col-out-nav: var(--col-out-box);
-  
-  /* Titlebar */
-  --col-titlebar-bg: var(--col-pri-nav);
-  --col-titlebar-border: var(--col-out-nav);
-  --shadow-titlebar: var(--shadow-nav);
-  --col-titlebar-text: var(--col-head-text);
-  --filter-titlebar-icon: none;
+  /* ---------- FILL ---------- */
+  --fill-0: #04070F;
+  --fill-1: #070C18;
+  --fill-2: #0C1424;
+  --fill-3: #111B30;
+  --fill-4: #17233E;
+  --fill-glass: rgba(12, 20, 36, 0.65);
+  --fill-track: rgba(140, 155, 184, 0.20);
+  --fill-inverse: #DCE4F2;
+  --fill-inverse-hover: #F0F4FA;
 
-  /* Titlebar Buttons & Window Controls */
-  --col-titlebar-btn-bg: transparent;
-  --col-titlebar-btn-text: var(--col-sec-text);
-  --col-titlebar-btn-hover-bg: color-mix(in srgb, var(--col-head-text) 10%, transparent);
-  --col-titlebar-btn-hover-text: var(--col-head-text);
-  --col-titlebar-btn-active-bg: color-mix(in srgb, var(--col-head-text) 16%, transparent);
-  --col-titlebar-btn-active-text: var(--col-hi-text);
-  --col-titlebar-btn-toggled: var(--col-accent);
-  --col-titlebar-overlay-symbol: var(--col-titlebar-btn-text);
+  /* ---------- LINE ---------- */
+  --line-1: rgba(140, 155, 184, 0.14);
+  --line-2: #1C2A47;
+  --line-3: #2F4168;
+  --line-inverse: rgba(7, 12, 24, 0.16);
 
-  /* Titlebar Search Bar */
-  --col-titlebar-search-bg: color-mix(in srgb, var(--col-head-text) 8%, transparent);
-  --col-titlebar-search-hover-bg: color-mix(in srgb, var(--col-head-text) 11%, transparent);
-  --col-titlebar-search-focus-bg: color-mix(in srgb, var(--col-head-text) 13%, transparent);
-  --col-titlebar-search-text: var(--col-sec-text);
-  --col-titlebar-search-hover-text: var(--col-head-text);
-  --col-titlebar-search-focus-text: var(--col-hi-text);
-  --col-titlebar-search-placeholder: var(--col-sec-text);
-  --col-titlebar-search-icon: var(--col-sec-text);
-  --col-titlebar-search-focus-accent: var(--col-accent);
+  /* ---------- CONTRAST ---------- */
+  --contrast-high: #DCE4F2;
+  --contrast-mid: #8C9BB8;
+  --contrast-low: #5F6F8C;
+  --contrast-disabled: #1C2A47;
 
-  /* Titlebar Dropdowns & Menus */
-  --col-titlebar-menu-bg: var(--col-pri-nav);
-  --col-titlebar-menu-sec-bg: var(--col-sec-nav);
-  --col-titlebar-menu-border: var(--col-out-nav);
-  --shadow-titlebar-menu: var(--shadow-dropdown);
-  --col-titlebar-menu-text: var(--col-sec-text);
-  --col-titlebar-menu-hi-text: var(--col-hi-text);
-  --col-titlebar-menu-hover-bg: color-mix(in srgb, var(--col-head-text) 10%, transparent);
-  --col-titlebar-menu-hover-text: var(--col-head-text);
-  --col-titlebar-menu-active-bg: color-mix(in srgb, var(--col-head-text) 16%, transparent);
-  --col-titlebar-menu-active-text: var(--col-hi-text);
-  --col-titlebar-menu-accent: var(--col-accent);
-  --col-titlebar-menu-danger: var(--col-danger);
-  --col-titlebar-menu-danger-hover-bg: color-mix(in srgb, var(--col-danger) 12%, transparent);
-  --col-titlebar-menu-danger-active-bg: color-mix(in srgb, var(--col-danger) 18%, transparent);
+  --contrast-inverse-high: #070C18;
+  --contrast-inverse-mid: #3B4A68;
+  --contrast-inverse-low: #4F5F7D;
 
-  /* Shortcut Widgets */
-  --col-pri-widget: var(--col-sec-box);
-  --col-sec-widget: var(--col-out-box);
+  --on-hue: #070C18;
+  --on-indigo: #FFFFFF;
 
-  /* Typography */
-  --col-pri-text: #c9d1d9;
-  --col-sec-text: #8b949e;
-  --col-head-text: #f0f6fc;
-  --col-hi-text: #ffffff;
+  /* ---------- ACCENT ---------- */
+  --accent: #4D8DFF;
+  --accent-hover: #6AA6FF;
+  --accent-pressed: #3D7BFF;
+  --accent-contrast: #8CB4FF;
+  --accent-bright: #A8C6FF;
+  --on-accent: #070C18;
+  --accent-bg: rgba(77, 141, 255, 0.16);
+  --accent-border: rgba(77, 141, 255, 0.45);
+  --accent-glow: rgba(77, 141, 255, 0.40);
 
-  /* Accents */
-  --col-accent: #58a6ff;
-  --col--accent: var(--col-accent);
-  --col-accent-soft: rgba(88, 166, 255, 0.15);
-  --col-danger: #f85149;
+  /* ---------- HUE ---------- */
+  --hue-bg-pct: 16%;
+  --hue-border-pct: 40%;
 
-  /* Notification / Announcement Card */
-  --col-pri-notification: rgba(245, 158, 11, 0.12);
-  --col-out-notification: rgba(245, 159, 11, 0.27);
-  --col-accent-notification: #fbbf24;
-  --col-text-notification: var(--col-accent-notification);
+  --red: #EF6B6B;     --red-contrast: #FF9494;
+  --orange: #F58A4B;  --orange-contrast: #FFAB7A;
+  --yellow: #FFC93C;  --yellow-contrast: #FFE08A;
+  --green: #2DC38E;   --green-contrast: #5EDDB0;
+  --cyan: #26C6DA;    --cyan-contrast: #6FE3F0;
+  --blue: #4D8DFF;    --blue-contrast: #8CB4FF;
+  --indigo: #6A5CF5;  --indigo-contrast: #9488FF;
+  --violet: #B06BFF;  --violet-contrast: #CB96FF;
+  --pink: #EC6AA8;    --pink-contrast: #FF9DCB;
 
-  /* Drop Shadows */
-  --shadow-dropdown: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --shadow-theme-dropdown: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --shadow-widget: 0 2px 8px rgba(0, 0, 0, 0.18);
+  /* ---------- SHADOWS & ICON FILTER ---------- */
+  --shadow-dropdown: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-theme-dropdown: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-widget: 0 2px 8px rgba(0, 0, 0, 0.20);
   --shadow-card: none;
   --shadow-nav: none;
-
-  /* Scrollbar */
-  --col-accent-scroll: var(--col-out-nav);
+  --filter-titlebar-icon: none;
 }
 
+/* ============================================================
+   2. LIGHT THEME TOKENS
+   ============================================================ */
 [data-theme="light"] {
+  color-scheme: light;
+
+  /* ---------- FILL ---------- */
+  --fill-0: #E9EFF8;
+  --fill-1: #F4F7FC;
+  --fill-2: #FFFFFF;
+  --fill-3: #F8FAFD;
+  --fill-4: #EBF1FB;
+  --fill-glass: rgba(255, 255, 255, 0.70);
+  --fill-track: rgba(15, 26, 46, 0.10);
+  --fill-inverse: #0F1A2E;
+  --fill-inverse-hover: #1E2D4A;
+
+  /* ---------- LINE ---------- */
+  --line-1: rgba(15, 26, 46, 0.10);
+  --line-2: #DCE4F2;
+  --line-3: #C5D2E8;
+  --line-inverse: rgba(255, 255, 255, 0.20);
+
+  /* ---------- CONTRAST ---------- */
+  --contrast-high: #0F1A2E;
+  --contrast-mid: #475775;
+  --contrast-low: #6B7A96;
+  --contrast-disabled: #C5D2E8;
+
+  --contrast-inverse-high: #FFFFFF;
+  --contrast-inverse-mid: #B4C0D6;
+  --contrast-inverse-low: #9AA8C2;
+
+  --on-hue: #0F1A2E;
+  --on-indigo: #FFFFFF;
+
+  /* ---------- ACCENT ---------- */
+  --accent: #2F6BFF;
+  --accent-hover: #2563EB;
+  --accent-pressed: #1A44BD;
+  --accent-contrast: #1F4FD6;
+  --accent-bright: #5A8AFF;
+  --on-accent: #FFFFFF;
+  --accent-bg: rgba(47, 107, 255, 0.12);
+  --accent-border: rgba(47, 107, 255, 0.40);
+  --accent-glow: rgba(47, 107, 255, 0.30);
+
+  /* ---------- HUE ---------- */
+  --hue-bg-pct: 12%;
+  --hue-border-pct: 35%;
+
+  --red: #EE5D5D;     --red-contrast: #D81717;
+  --orange: #F0610D;  --orange-contrast: #B64A0A;
+  --yellow: #B78316;  --yellow-contrast: #8E6611;
+  --green: #25A276;   --green-contrast: #1C7858;
+  --cyan: #1D9BAB;    --cyan-contrast: #167784;
+  --blue: #2F6BFF;    --blue-contrast: #1F4FD6;
+  --indigo: #6A5CF5;  --indigo-contrast: #6152F4;
+  --violet: #B06BFF;  --violet-contrast: #8F2EFF;
+  --pink: #EA589D;    --pink-contrast: #CC1A6F;
+
+  /* ---------- SHADOWS & ICON FILTER ---------- */
+  --shadow-dropdown: 0 10px 28px rgba(15, 26, 46, 0.14);
+  --shadow-theme-dropdown: 0 10px 28px rgba(15, 26, 46, 0.12);
+  --shadow-widget: 0 2px 8px rgba(15, 26, 46, 0.08);
+  --shadow-card: none;
+  --shadow-nav: none;
+  --filter-titlebar-icon: invert(100%);
+}
+
+/* ============================================================
+   3. ALIAS TẠM CHO BIẾN CŨ (xoá dần khi refactor từng file CSS)
+   ============================================================ */
+:root {
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* Base colors */
-  --col-pri-bg: #e9f0f6;
-  --col-pri-box: #ffffff;
-  --col-sec-box: #f2f7ff;
-  --col-out-box: #cbd5e2;
+  --col-bg: var(--fill-1);
+  --col-pri-bg: var(--fill-1);
+  --col-pri-box: var(--fill-2);
+  --col-sec-box: var(--fill-3);
+  --col-out-box: var(--line-1);
 
   /* Navigation & Header */
-  --col-pri-nav: var(--col-pri-box);
-  --col-sec-nav: var(--col-sec-box);
-  --col-out-nav: var(--col-out-box);
+  --col-pri-nav: var(--fill-1);
+  --col-sec-nav: var(--fill-3);
+  --col-out-nav: var(--line-1);
 
   /* Titlebar */
-  --col-titlebar-bg: var(--col-pri-nav);
-  --col-titlebar-border: var(--col-out-nav);
+  --col-titlebar-bg: var(--fill-0);
+  --col-titlebar-border: var(--line-1);
   --shadow-titlebar: var(--shadow-nav);
-  --col-titlebar-text: var(--col-head-text);
-  --filter-titlebar-icon: invert(100%);
+  --col-titlebar-text: var(--contrast-high);
 
   /* Titlebar Buttons & Window Controls */
   --col-titlebar-btn-bg: transparent;
-  --col-titlebar-btn-text: var(--col-sec-text);
-  --col-titlebar-btn-hover-bg: color-mix(in srgb, var(--col-head-text) 10%, transparent);
-  --col-titlebar-btn-hover-text: var(--col-head-text);
-  --col-titlebar-btn-active-bg: color-mix(in srgb, var(--col-head-text) 16%, transparent);
-  --col-titlebar-btn-active-text: var(--col-hi-text);
-  --col-titlebar-btn-toggled: var(--col-accent);
-  --col-titlebar-overlay-symbol: var(--col-titlebar-btn-text);
+  --col-titlebar-btn-text: var(--contrast-mid);
+  --col-titlebar-btn-hover-bg: color-mix(in srgb, var(--contrast-high) 10%, transparent);
+  --col-titlebar-btn-hover-text: var(--contrast-high);
+  --col-titlebar-btn-active-bg: color-mix(in srgb, var(--contrast-high) 16%, transparent);
+  --col-titlebar-btn-active-text: var(--contrast-high);
+  --col-titlebar-btn-toggled: var(--accent);
+  --col-titlebar-overlay-symbol: var(--contrast-mid);
 
   /* Titlebar Search Bar */
-  --col-titlebar-search-bg: color-mix(in srgb, var(--col-head-text) 8%, transparent);
-  --col-titlebar-search-hover-bg: color-mix(in srgb, var(--col-head-text) 11%, transparent);
-  --col-titlebar-search-focus-bg: color-mix(in srgb, var(--col-head-text) 13%, transparent);
-  --col-titlebar-search-text: var(--col-sec-text);
-  --col-titlebar-search-hover-text: var(--col-head-text);
-  --col-titlebar-search-focus-text: var(--col-hi-text);
-  --col-titlebar-search-placeholder: var(--col-sec-text);
-  --col-titlebar-search-icon: var(--col-sec-text);
-  --col-titlebar-search-focus-accent: var(--col-accent);
+  --col-titlebar-search-bg: color-mix(in srgb, var(--contrast-high) 7%, transparent);
+  --col-titlebar-search-hover-bg: color-mix(in srgb, var(--contrast-high) 10%, transparent);
+  --col-titlebar-search-focus-bg: var(--fill-2);
+  --col-titlebar-search-text: var(--contrast-mid);
+  --col-titlebar-search-hover-text: var(--contrast-high);
+  --col-titlebar-search-focus-text: var(--contrast-high);
+  --col-titlebar-search-placeholder: var(--contrast-mid);
+  --col-titlebar-search-icon: var(--contrast-low);
+  --col-titlebar-search-focus-accent: var(--accent-border);
 
   /* Titlebar Dropdowns & Menus */
-  --col-titlebar-menu-bg: var(--col-pri-nav);
-  --col-titlebar-menu-sec-bg: var(--col-sec-nav);
-  --col-titlebar-menu-border: var(--col-out-nav);
+  --col-titlebar-menu-bg: var(--fill-2);
+  --col-titlebar-menu-sec-bg: var(--fill-3);
+  --col-titlebar-menu-border: var(--line-2);
   --shadow-titlebar-menu: var(--shadow-dropdown);
-  --col-titlebar-menu-text: var(--col-sec-text);
-  --col-titlebar-menu-hi-text: var(--col-hi-text);
-  --col-titlebar-menu-hover-bg: color-mix(in srgb, var(--col-head-text) 10%, transparent);
-  --col-titlebar-menu-hover-text: var(--col-head-text);
-  --col-titlebar-menu-active-bg: color-mix(in srgb, var(--col-head-text) 16%, transparent);
-  --col-titlebar-menu-active-text: var(--col-hi-text);
-  --col-titlebar-menu-accent: var(--col-accent);
-  --col-titlebar-menu-danger: var(--col-danger);
-  --col-titlebar-menu-danger-hover-bg: color-mix(in srgb, var(--col-danger) 12%, transparent);
-  --col-titlebar-menu-danger-active-bg: color-mix(in srgb, var(--col-danger) 18%, transparent);
+  --col-titlebar-menu-text: var(--contrast-mid);
+  --col-titlebar-menu-hi-text: var(--contrast-high);
+  --col-titlebar-menu-hover-bg: color-mix(in srgb, var(--contrast-high) 8%, transparent);
+  --col-titlebar-menu-hover-text: var(--contrast-high);
+  --col-titlebar-menu-active-bg: color-mix(in srgb, var(--contrast-high) 14%, transparent);
+  --col-titlebar-menu-active-text: var(--contrast-high);
+  --col-titlebar-menu-accent: var(--accent);
+  --col-titlebar-menu-danger: var(--red-contrast);
+  --col-titlebar-menu-danger-hover-bg: color-mix(in srgb, var(--red) var(--hue-bg-pct), transparent);
+  --col-titlebar-menu-danger-active-bg: color-mix(in srgb, var(--red) calc(var(--hue-bg-pct) + 6%), transparent);
 
   /* Shortcut Widgets */
-  --col-pri-widget: var(--col-sec-box);
-  --col-sec-widget: var(--col-out-box);
+  --col-pri-widget: var(--fill-3);
+  --col-sec-widget: var(--fill-4);
 
   /* Typography */
-  --col-pri-text: #0f1729;
-  --col-sec-text: #65758b;
-  --col-head-text: #0f1729;
-  --col-hi-text: #2E6BFF;
+  --col-pri-text: var(--contrast-high);
+  --col-sec-text: var(--contrast-mid);
+  --col-head-text: var(--contrast-high);
+  --col-hi-text: var(--contrast-high);
 
   /* Accents */
-  --col-accent: #2f6bff;
-  --col--accent: var(--col-accent);
-  --col-accent-soft: #f0f0f0; /* used for highlights */
-  --col-danger: #ff4848;
+  --col-accent: var(--accent);
+  --col--accent: var(--accent);
+  --col-accent-soft: var(--accent-bg);
+  --col-danger: var(--red);
 
   /* Notification / Announcement Card */
-  --col-pri-notification: rgba(217, 194, 43, 0.245);
-  --col-out-notification: rgba(228, 149, 40, 0.627);
-  --col-accent-notification: #bb8013;
-  --col-text-notification: var(--col-pri-text);
+  --col-pri-notification: color-mix(in srgb, var(--yellow) var(--hue-bg-pct), transparent);
+  --col-out-notification: color-mix(in srgb, var(--yellow) var(--hue-border-pct), transparent);
+  --col-accent-notification: var(--yellow);
+  --col-text-notification: var(--yellow-contrast);
 
-  /* Drop Shadows */
-  --shadow-dropdown: 0 10px 28px rgba(15, 23, 41, 0.14);
-  --shadow-theme-dropdown: 0 10px 28px rgba(15, 23, 41, 0.12);
-  --shadow-widget: 0 2px 8px rgba(15, 23, 41, 0.08);
-  --shadow-card: none;
-  --shadow-nav: none;
-
-  /* Scrollbar */
-  --col-accent-scroll: var(--col-out-box);
+  /* Scrollbar & Schedule Dots */
+  --col-accent-scroll: var(--line-3);
+  --dot-ongoing: var(--green);
+  --dot-completed: var(--red);
+  --dot-upcoming: var(--contrast-mid);
 }
 
 /* Titlebar icon */
 #cd-titlebar-icon {
   filter: var(--filter-titlebar-icon, none);
+}
+
+.cd-ms-icon {
+  font-size: 18px;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.cd-nav-ms {
+  font-size: 18px;
+}
+
+/* Typography roles */
+body {
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6,
+.cd-heading,
+#cd-user-card .cd-user-name {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
+}
+
+
+/* Apply Space Grotesk & JetBrains Mono to visible Portal elements */
+#cd-user-name, #cd-user-card .cd-user-name, .cd-user-name,
+#cd-tkb-title, .cd-section-title, .cd-widget-title, .cd-card-title,
+.cd-brand-title, #cd-sidebar-brand-title, #cd-sidebar .cd-nav-group-title {
+  font-family: var(--font-heading) !important;
+}
+
+#cd-user-mssv, .cd-mssv-pill, .cd-stat-value, .cd-gpa-value, .cd-credit-value {
+  font-family: var(--font-mono) !important;
+}
+
+/* === Font roles (Koha) === */
+:root {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+body {
+  font-family: var(--font-sans);
+}
+h1, h2, h3, h4, h5, h6, .cd-heading, #cd-user-name, .cd-user-name, .cd-section-title, .cd-widget-title, .cd-card-title {
+  font-family: var(--font-heading);
+}
+code, pre, kbd, samp, .font-mono, .cd-mono, #cd-user-mssv, .cd-mssv-pill, .cd-stat-value, .cd-gpa-value, .cd-credit-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apply JetBrains Mono to real stat value selector */
+.cd-user-stat-value, .cd-gpa-value-row .cd-user-stat-value, #cd-user-mssv, .cd-mssv-pill {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }

@@ -26,15 +26,77 @@ body.with-custom-shell *::-webkit-scrollbar-track,
   background: transparent !important;
 }
 
+/* Thanh cuon thuong cho cac vung nho khac (modal, dropdown, widget) */
 html::-webkit-scrollbar-thumb,
 body::-webkit-scrollbar-thumb,
-html.uit-custom-shell body > div.flex.min-h-screen::-webkit-scrollbar-thumb,
-html.uit-custom-shell *::-webkit-scrollbar-thumb,
-body.with-custom-shell > div.flex.min-h-screen::-webkit-scrollbar-thumb,
-body.with-custom-shell *::-webkit-scrollbar-thumb,
+html.uit-custom-shell *:not([data-cd-overlay-scroll="true"])::-webkit-scrollbar-thumb,
+body.with-custom-shell *:not([data-cd-overlay-scroll="true"])::-webkit-scrollbar-thumb,
 [role="tablist"]::-webkit-scrollbar-thumb {
-  background-color: var(--col-accent-scroll) !important;
-  border-radius: 4px !important;
+  background-color: var(--line-3) !important;
+  border-radius: 999px !important;
+}
+
+html.uit-custom-shell *:not([data-cd-overlay-scroll="true"])::-webkit-scrollbar-thumb:hover,
+body.with-custom-shell *:not([data-cd-overlay-scroll="true"])::-webkit-scrollbar-thumb:hover,
+[role="tablist"]::-webkit-scrollbar-thumb:hover {
+  background-color: var(--contrast-low) !important;
+}
+
+/* An han thanh cuon goc tren main & sidebar de dung overlay scrollbar co animation */
+html.uit-custom-shell body > div.flex.min-h-screen,
+body.with-custom-shell > div.flex.min-h-screen,
+html.uit-custom-shell .cd-nav,
+body.with-custom-shell .cd-nav,
+html.uit-custom-shell [data-cd-overlay-scroll="true"],
+body.with-custom-shell [data-cd-overlay-scroll="true"] {
+  scrollbar-width: thin;
+}
+
+html.uit-custom-shell body > div.flex.min-h-screen::-webkit-scrollbar,
+body.with-custom-shell > div.flex.min-h-screen::-webkit-scrollbar,
+html.uit-custom-shell .cd-nav::-webkit-scrollbar,
+body.with-custom-shell .cd-nav::-webkit-scrollbar,
+html.uit-custom-shell [data-cd-overlay-scroll="true"]::-webkit-scrollbar,
+body.with-custom-shell [data-cd-overlay-scroll="true"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Overlay scrollbar: an binh thuong, fade-in 200ms khi vao, fade-out 360ms khi ra */
+.cd-ov-scroll {
+  position: fixed;
+  width: 10px;
+  z-index: 32;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 360ms ease, visibility 0s linear 360ms;
+}
+
+.cd-ov-scroll.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms ease, visibility 0s linear 0s;
+}
+
+.cd-ov-scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  right: 2px;
+  min-height: 28px;
+  border-radius: 999px;
+  background-color: var(--line-3);
+  transition: background-color 160ms ease, left 120ms ease, right 120ms ease;
+}
+
+.cd-ov-scroll.is-visible:hover .cd-ov-scroll-thumb,
+.cd-ov-scroll.is-dragging .cd-ov-scroll-thumb {
+  left: 1px;
+  right: 1px;
+  background-color: var(--contrast-low);
 }
 
 /* Custom Window Title Bar */
@@ -44,10 +106,10 @@ body.with-custom-shell *::-webkit-scrollbar-thumb,
   left: 0 !important;
   right: 0 !important;
   height: 36px !important;
-  background-color: var(--col-titlebar-bg, var(--col-pri-nav)) !important;
+  background-color: var(--fill-0) !important;
   border-bottom: none !important;
-  box-shadow: var(--shadow-titlebar, var(--shadow-nav, none)) !important;
-  color: var(--col-titlebar-text, var(--col-head-text)) !important;
+  box-shadow: var(--shadow-nav, none) !important;
+  color: var(--contrast-high) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -77,7 +139,7 @@ body.with-custom-shell *::-webkit-scrollbar-thumb,
   min-width: 0 !important;
   margin-left: 8px !important;
   padding-left: 10px !important;
-  border-left: 1px solid color-mix(in srgb, var(--col-out-nav) 70%, transparent) !important;
+  border-left: 1px solid var(--line-1) !important;
   overflow: hidden !important;
 }
 
@@ -97,7 +159,7 @@ html.uit-webview-active #cd-titlebar-brand {
   font-size: 0.78rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.2px !important;
-  color: var(--col-titlebar-text, var(--col-head-text)) !important;
+  color: var(--contrast-high) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -150,7 +212,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   transform: translateY(-50%) !important;
   width: 14px !important;
   height: 14px !important;
-  color: var(--col-titlebar-search-icon, var(--col-sec-text)) !important;
+  color: var(--contrast-low) !important;
   pointer-events: none !important;
   transition: color 0.15s ease !important;
 }
@@ -159,8 +221,8 @@ html.uit-webview-active #cd-search-toggle-btn {
   width: 100% !important;
   min-width: 0 !important;
   height: 28px !important;
-  background-color: var(--col-titlebar-search-bg, color-mix(in srgb, var(--col-head-text) 8%, transparent)) !important;
-  color: var(--col-titlebar-search-text, var(--col-sec-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent) !important;
+  color: var(--contrast-mid) !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
   box-shadow: none !important;
@@ -176,30 +238,30 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 #cd-search-input::placeholder {
-  color: var(--col-titlebar-search-placeholder, var(--col-sec-text)) !important;
+  color: var(--contrast-mid) !important;
   opacity: 0.8 !important;
   transition: color 0.15s ease !important;
 }
 
 #cd-search-wrap:hover #cd-search-input {
-  background-color: var(--col-titlebar-search-hover-bg, color-mix(in srgb, var(--col-head-text) 11%, transparent)) !important;
-  color: var(--col-titlebar-search-hover-text, var(--col-head-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+  color: var(--contrast-high) !important;
 }
 
 #cd-search-wrap:hover #cd-search-icon,
 #cd-search-wrap:hover #cd-search-input::placeholder {
-  color: var(--col-titlebar-search-hover-text, var(--col-head-text)) !important;
+  color: var(--contrast-high) !important;
 }
 
 #cd-search-input:focus {
-  background-color: var(--col-titlebar-search-focus-bg, color-mix(in srgb, var(--col-head-text) 13%, transparent)) !important;
-  color: var(--col-titlebar-search-focus-text, var(--col-hi-text)) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 55%, transparent) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--col-accent) 16%, transparent) !important;
+  background-color: var(--fill-2) !important;
+  color: var(--contrast-high) !important;
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 0 0 2px var(--accent-bg) !important;
 }
 
 #cd-search-wrap:focus-within #cd-search-icon {
-  color: var(--col-titlebar-search-focus-accent, var(--col-accent)) !important;
+  color: var(--accent-contrast) !important;
 }
 
 #cd-search-hints {
@@ -223,9 +285,9 @@ html.uit-webview-active #cd-search-toggle-btn {
   height: 16px !important;
   padding: 0 4px !important;
   border-radius: 4px !important;
-  border: 1px solid color-mix(in srgb, var(--col-out-nav) 85%, transparent) !important;
-  background-color: color-mix(in srgb, var(--col-head-text) 8%, transparent) !important;
-  color: var(--col-sec-text) !important;
+  border: 1px solid var(--line-1) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent) !important;
+  color: var(--contrast-mid) !important;
   font-family: 'Segoe UI', system-ui, sans-serif !important;
   font-size: 0.57rem !important;
   font-weight: 600 !important;
@@ -270,10 +332,10 @@ html.uit-webview-active #cd-search-toggle-btn {
     width: auto !important;
     max-width: none !important;
     height: 38px !important;
-    background-color: var(--col-titlebar-menu-bg, var(--col-pri-nav)) !important;
-    border: 1px solid var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
+    background-color: var(--fill-2) !important;
+    border: 1px solid var(--line-2) !important;
     border-radius: 8px !important;
-    box-shadow: var(--shadow-titlebar-menu, var(--shadow-dropdown, 0 10px 28px rgba(0, 0, 0, 0.45))) !important;
+    box-shadow: var(--shadow-dropdown) !important;
   }
 
   #cd-titlebar.is-compact-search-open #cd-search-input {
@@ -292,11 +354,11 @@ html.uit-webview-active #cd-search-toggle-btn {
   top: calc(100% + 8px);
   right: 0;
   min-width: 175px;
-  background-color: var(--col-titlebar-menu-bg, var(--col-pri-box));
-  border: 1px solid var(--col-titlebar-menu-border, var(--col-out-box));
+  background-color: var(--fill-2);
+  border: 1px solid var(--line-2);
   border-radius: 10px;
   padding: 6px;
-  box-shadow: var(--shadow-titlebar-menu, var(--shadow-dropdown, 0 10px 28px rgba(0, 0, 0, 0.45)));
+  box-shadow: var(--shadow-dropdown);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -316,23 +378,23 @@ html.uit-webview-active #cd-search-toggle-btn {
   padding: 8px 12px;
   font-size: 0.83rem;
   font-weight: 500;
-  color: var(--col-titlebar-menu-text, var(--col-pri-text));
+  color: var(--contrast-mid);
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
 
 .cd-dropdown-item:hover {
-  background-color: var(--col-titlebar-menu-sec-bg, var(--col-sec-nav));
-  color: var(--col-titlebar-menu-hi-text, var(--col-hi-text));
+  background-color: var(--fill-4);
+  color: var(--contrast-high);
 }
 
 .cd-dropdown-item-danger {
-  color: var(--col-titlebar-menu-danger, var(--col-danger));
+  color: var(--red-contrast);
 }
 
 .cd-dropdown-item-danger:hover {
-  background-color: var(--col-titlebar-menu-danger-hover-bg, color-mix(in srgb, var(--col-danger) 15%, var(--col-sec-nav)));
-  color: var(--col-titlebar-menu-danger, var(--col-danger));
+  background-color: color-mix(in srgb, var(--red) var(--hue-bg-pct), transparent);
+  color: var(--red-contrast);
 }
 
 /* Titlebar Dropdown Menus */
@@ -352,11 +414,11 @@ html.uit-webview-active #cd-search-toggle-btn {
   right: 0 !important;
   min-width: 185px !important;
   max-width: 240px !important;
-  background-color: var(--col-titlebar-menu-bg, var(--col-pri-nav)) !important;
-  border: 1px solid var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
+  background-color: var(--fill-2) !important;
+  border: 1px solid var(--line-2) !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  box-shadow: var(--shadow-titlebar-menu, var(--shadow-nav, 0 8px 24px rgba(0, 0, 0, 0.35))) !important;
+  box-shadow: var(--shadow-dropdown) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
@@ -370,11 +432,11 @@ html.uit-webview-active #cd-search-toggle-btn {
   right: 0 !important;
   min-width: 235px !important;
   max-width: 300px !important;
-  background-color: var(--col-titlebar-menu-bg, var(--col-pri-nav)) !important;
-  border: 1px solid var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
+  background-color: var(--fill-2) !important;
+  border: 1px solid var(--line-2) !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  box-shadow: var(--shadow-titlebar-menu, var(--shadow-nav, 0 8px 24px rgba(0, 0, 0, 0.35))) !important;
+  box-shadow: var(--shadow-dropdown) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
@@ -393,8 +455,8 @@ html.uit-webview-active #cd-search-toggle-btn {
   align-items: center !important;
   gap: 10px !important;
   padding: 10px 14px !important;
-  background-color: var(--col-titlebar-menu-sec-bg, var(--col-sec-nav)) !important;
-  border-bottom: 1px solid var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
+  background-color: var(--fill-3) !important;
+  border-bottom: 1px solid var(--line-2) !important;
   box-sizing: border-box !important;
 }
 
@@ -432,7 +494,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   font-family: 'Segoe UI', system-ui, sans-serif !important;
   font-size: 0.8rem !important;
   font-weight: 600 !important;
-  color: var(--col-titlebar-menu-hover-text, var(--col-head-text)) !important;
+  color: var(--contrast-high) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -442,7 +504,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   font-family: 'Segoe UI', system-ui, sans-serif !important;
   font-size: 0.68rem !important;
   font-weight: 500 !important;
-  color: var(--col-titlebar-menu-accent, var(--col-accent)) !important;
+  color: var(--accent-contrast) !important;
   flex-shrink: 0 !important;
 }
 
@@ -453,7 +515,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 .cd-theme-pack-sub {
   font-family: 'Segoe UI', system-ui, sans-serif !important;
   font-size: 0.7rem !important;
-  color: var(--col-titlebar-menu-text, var(--col-sec-text)) !important;
+  color: var(--contrast-mid) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -466,7 +528,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 .cd-theme-pack-warn {
   font-family: 'Segoe UI', system-ui, sans-serif !important;
   font-size: 0.68rem !important;
-  color: var(--col-titlebar-menu-danger, var(--col-danger)) !important;
+  color: var(--red-contrast) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -495,7 +557,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   font-size: 0.8rem !important;
   font-weight: 500 !important;
   line-height: 34px !important;
-  color: var(--col-titlebar-menu-text, var(--col-sec-text)) !important;
+  color: var(--contrast-mid) !important;
   cursor: pointer !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -512,28 +574,28 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-titlebar-menu-item:hover,
 .cd-theme-menu-item:hover {
-  background-color: var(--col-titlebar-menu-hover-bg, color-mix(in srgb, var(--col-head-text) 10%, transparent)) !important;
-  color: var(--col-titlebar-menu-hover-text, var(--col-head-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent) !important;
+  color: var(--contrast-high) !important;
 }
 
 .cd-titlebar-menu-item:active,
 .cd-theme-menu-item:active {
-  background-color: var(--col-titlebar-menu-active-bg, color-mix(in srgb, var(--col-head-text) 16%, transparent)) !important;
-  color: var(--col-titlebar-menu-active-text, var(--col-hi-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 14%, transparent) !important;
+  color: var(--contrast-high) !important;
 }
 
 .cd-titlebar-menu-item-danger {
-  color: var(--col-titlebar-menu-danger, var(--col-danger)) !important;
+  color: var(--red-contrast) !important;
 }
 
 .cd-titlebar-menu-item-danger:hover {
-  background-color: var(--col-titlebar-menu-danger-hover-bg, color-mix(in srgb, var(--col-danger) 12%, transparent)) !important;
-  color: var(--col-titlebar-menu-danger, var(--col-danger)) !important;
+  background-color: color-mix(in srgb, var(--red) var(--hue-bg-pct), transparent) !important;
+  color: var(--red-contrast) !important;
 }
 
 .cd-titlebar-menu-item-danger:active {
-  background-color: var(--col-titlebar-menu-danger-active-bg, color-mix(in srgb, var(--col-danger) 18%, transparent)) !important;
-  color: var(--col-titlebar-menu-danger, var(--col-danger)) !important;
+  background-color: color-mix(in srgb, var(--red) calc(var(--hue-bg-pct) + 6%), transparent) !important;
+  color: var(--red-contrast) !important;
 }
 
 .cd-search-item {
@@ -553,18 +615,18 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-search-item:hover,
 .cd-search-item.is-selected {
-  background-color: var(--col-titlebar-menu-sec-bg, var(--col-sec-nav)) !important;
+  background-color: var(--fill-3) !important;
 }
 
 .cd-search-item-title {
   font-size: 0.82rem !important;
   font-weight: 500 !important;
-  color: var(--col-titlebar-menu-hi-text, var(--col-hi-text)) !important;
+  color: var(--contrast-high) !important;
 }
 
 .cd-search-item-sub {
   font-size: 0.72rem !important;
-  color: var(--col-titlebar-menu-text, var(--col-sec-text)) !important;
+  color: var(--contrast-mid) !important;
 }
 
 #cd-titlebar-controls {
@@ -580,7 +642,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 .cd-titlebar-btn {
   width: 32px !important;
   height: 28px !important;
-  background-color: var(--col-titlebar-btn-bg, transparent) !important;
+  background-color: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
   outline: none !important;
@@ -591,7 +653,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
-  color: var(--col-titlebar-btn-text, var(--col-sec-text)) !important;
+  color: var(--contrast-mid) !important;
   cursor: pointer !important;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
   -webkit-app-region: no-drag !important;
@@ -608,13 +670,13 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-titlebar-btn:hover,
 .cd-titlebar-btn[aria-expanded="true"] {
-  background-color: var(--col-titlebar-btn-hover-bg, color-mix(in srgb, var(--col-head-text) 10%, transparent)) !important;
-  color: var(--col-titlebar-btn-hover-text, var(--col-head-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+  color: var(--contrast-high) !important;
 }
 
 .cd-titlebar-btn:active {
-  background-color: var(--col-titlebar-btn-active-bg, color-mix(in srgb, var(--col-head-text) 16%, transparent)) !important;
-  color: var(--col-titlebar-btn-active-text, var(--col-hi-text)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 16%, transparent) !important;
+  color: var(--contrast-high) !important;
 }
 
 .cd-titlebar-btn-inert {
@@ -626,9 +688,9 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 body.cd-sidebar-hidden #cd-toggle-sidebar-btn {
-  color: var(--col-titlebar-btn-toggled, var(--col-accent)) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 35%, transparent) !important;
+  color: var(--accent-contrast) !important;
+  background-color: var(--accent-bg) !important;
+  border-color: var(--accent-border) !important;
 }
 
 @media (max-width: 1080px) {
@@ -679,9 +741,10 @@ html.uit-custom-shell body,
 html:has(body.with-custom-shell),
 body.with-custom-shell {
   --cd-status-banner-height: 0px;
-  background-color: var(--col-pri-bg) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-0) !important;
+  color: var(--contrast-high) !important;
   padding: 0 !important;
+  overflow: hidden !important;
 }
 
 /* The portal also renders fixed status toasts (e.g. pwd_status) as direct body
@@ -708,21 +771,23 @@ body.with-custom-shell > div.flex.min-h-screen {
   position: fixed !important;
   top: calc(36px + var(--cd-status-banner-height, 0px)) !important;
   left: 260px !important;
-  right: 0 !important;
-  bottom: 0 !important;
+  right: 8px !important;
+  bottom: 8px !important;
   height: auto !important;
   min-height: 0 !important;
   /* Keep the portal content (and its modal portals) above the custom sidebar. */
   z-index: 31 !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
-  background-color: var(--col-pri-bg) !important;
+  background-color: var(--fill-1) !important;
+  border: 1px solid var(--line-1) !important;
+  border-radius: 12px !important;
   transition: left 0.2s ease, top 0.15s ease;
 }
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
 body.with-custom-shell.cd-sidebar-hidden > div.flex.min-h-screen {
-  left: 0 !important;
+  left: 8px !important;
 }
 
 /* Hide original Next.js sidebar, top banner, top navbar, and UMA assistant elements */
@@ -762,7 +827,7 @@ body:not(.is-drl) #cd-drl-view {
   left: 0;
   bottom: 0;
   width: 260px;
-  background-color: var(--col-pri-nav);
+  background-color: var(--fill-0);
   border-right: none;
   box-shadow: var(--shadow-nav, none);
   display: flex;
@@ -788,7 +853,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   gap: 11px;
   flex-shrink: 0;
   padding: 16px 14px 13px;
-  border-bottom: 1px solid color-mix(in srgb, var(--col-out-nav) 70%, transparent);
+  border-bottom: 1px solid var(--line-1);
   box-sizing: border-box;
 }
 
@@ -812,7 +877,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   font-weight: 800;
   letter-spacing: 0.1em;
   line-height: 1.15;
-  color: var(--col-head-text);
+  color: var(--contrast-high);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -822,7 +887,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: 0.01em;
-  color: var(--col-sec-text);
+  color: var(--contrast-mid);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -846,7 +911,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   font-size: 0.64rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--col-sec-text);
+  color: var(--contrast-mid);
   letter-spacing: 0.12em;
   opacity: 0.95;
 }
@@ -858,7 +923,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
 .nav-group:not(:first-child) {
   margin-top: 2px;
   padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--col-out-nav) 50%, transparent);
+  border-top: 1px solid var(--line-1);
 }
 
 .cd-nav a {
@@ -869,7 +934,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 9px;
-  color: var(--col-pri-text);
+  color: var(--contrast-high);
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
@@ -878,14 +943,14 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
 }
 
 .cd-nav a:hover {
-  background-color: color-mix(in srgb, var(--col-head-text) 7%, transparent);
-  color: var(--col-hi-text);
+  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent);
+  color: var(--contrast-high);
 }
 
 .cd-nav a.active {
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--col-accent) 48%, transparent);
-  color: var(--col-accent);
+  background-color: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent-contrast);
   font-weight: 600;
 }
 
@@ -896,7 +961,7 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--col-sec-text);
+  color: var(--contrast-mid);
   transition: color 0.15s ease;
 }
 
@@ -907,10 +972,10 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
 }
 
 .cd-nav a:hover .cd-nav-icon{
-  color: var(--col-pri-text);
+  color: var(--contrast-high);
 }
 .cd-nav a.active .cd-nav-icon {
-  color: var(--col-accent);
+  color: var(--accent-contrast);
 }
 
 .cd-nav-label {
@@ -926,12 +991,12 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
 }
 
 .cd-nav::-webkit-scrollbar {
-  width: 6px;
+  width: 10px;
 }
 
 .cd-nav::-webkit-scrollbar-thumb {
-  background-color: var(--col-accent-scroll);
-  border-radius: 4px;
+  background-color: transparent;
+  border-radius: 999px;
 }
 
 /* Sidebar footer is kept as a mount marker; version now lives in the header. */
@@ -1003,16 +1068,16 @@ body.with-custom-shell [data-slot="tooltip-content"] {
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) main,
 body.with-custom-shell:not(.is-trang-chu) main#main-content {
   padding: 24px 32px !important;
-  background-color: var(--col-pri-bg) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-1) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-background"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-slate-950"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-gray-950"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-zinc-950"] {
-  background-color: var(--col-pri-bg) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-1) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-card"],
@@ -1021,9 +1086,9 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-slate-900"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-gray-900"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-zinc-900"] {
-  background-color: var(--col-pri-box) !important;
-  border-color: var(--col-out-box) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-1) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-muted"],
@@ -1045,8 +1110,8 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-stone-50"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-stone-100"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .hover\:bg-accent:hover {
-  background-color: var(--col-sec-box) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-3) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-emerald-50"],
@@ -1069,8 +1134,8 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-indigo-500/"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-purple-50"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-purple-500/"] {
-  background-color: var(--col-sec-box) !important;
-  color: var(--col-pri-text) !important;
+  background-color: var(--fill-3) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-red-50"],
@@ -1079,15 +1144,15 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-rose-50"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-rose-100"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-rose-500/"] {
-  background-color: color-mix(in srgb, var(--col-danger) 14%, var(--col-sec-box)) !important;
-  color: var(--col-pri-text) !important;
+  background-color: color-mix(in srgb, var(--red) var(--hue-bg-pct), var(--fill-3)) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-primary/"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-accent/"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-blue-500/"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-sky-500/"] {
-  background-color: var(--col-accent-soft) !important;
+  background-color: var(--accent-bg) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-amber-"],
@@ -1097,19 +1162,19 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-orange-50"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-orange-100"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-orange-500/"] {
-  background-color: var(--col-pri-notification) !important;
-  border-color: var(--col-out-notification) !important;
-  color: var(--col-text-notification) !important;
+  background-color: color-mix(in srgb, var(--yellow) var(--hue-bg-pct), transparent) !important;
+  border-color: color-mix(in srgb, var(--yellow) var(--hue-border-pct), transparent) !important;
+  color: var(--yellow-contrast) !important;
 }
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .text-amber-900 {
-  color: var(--col-text-notification) !important;
+  color: var(--yellow-contrast) !important;
 }
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .text-amber-700 {
-  color: var(--col-text-notification) !important;
+  color: var(--yellow-contrast) !important;
 }
 /* Progress bar in Theo CTDT */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .bg-amber-500 {
-  background-color: var(--col-accent) !important;
+  background-color: var(--accent) !important;
 }
 
 /* Radix UI / shadcn Tabs */
@@ -1125,7 +1190,7 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 
 /* tabs */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *) {
-  color: var(--col-sec-text) !important;
+  color: var(--contrast-mid) !important;
   border: 1px solid transparent !important;
   box-sizing: border-box !important;
   background-color: transparent !important;
@@ -1134,15 +1199,15 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 
 /* hover */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *):hover {
-  color: var(--col-pri-text) !important;
-  background-color: var(--col-pri-box) !important;
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-2) !important;
 }
 
 /* activated */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *)[data-state="active"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *)[aria-selected="true"] {
-  background-color: var(--col-pri-box) !important;
-  color: var(--col-accent) !important;
+  background-color: var(--fill-2) !important;
+  color: var(--accent-contrast) !important;
 }
 
 /* Typography */
@@ -1154,17 +1219,17 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) h3:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) h4:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) th:not(#cd-tkb-view *) {
-  color: var(--col-head-text) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .text-card-foreground,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .text-popover-foreground,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) td:not(#cd-tkb-view *) {
-  color: var(--col-pri-text) !important;
+  color: var(--contrast-high) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .text-muted-foreground {
-  color: var(--col-sec-text) !important;
+  color: var(--contrast-mid) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-primary"],
@@ -1174,37 +1239,37 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-green-"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-teal-"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .hover\:text-primary:hover {
-  color: var(--col-accent) !important;
+  color: var(--accent-contrast) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-red-"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-rose-"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-destructive"] {
-  color: var(--col-danger) !important;
+  color: var(--red-contrast) !important;
 }
 
 /* Solid accent and danger badges/buttons */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .bg-primary,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) button.bg-primary,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) a.bg-primary {
-  background-color: var(--col-accent) !important;
-  color: var(--col-pri-bg) !important;
+  background-color: var(--accent) !important;
+  color: var(--on-accent) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .bg-primary *,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-primary-foreground"] {
-  color: var(--col-pri-bg) !important;
+  color: var(--on-accent) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .bg-destructive,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="bg-red-600"] {
-  background-color: var(--col-danger) !important;
-  color: var(--col-hi-text) !important;
+  background-color: var(--red) !important;
+  color: var(--on-hue) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) .bg-destructive *,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="text-destructive-foreground"] {
-  color: var(--col-hi-text) !important;
+  color: var(--on-hue) !important;
 }
 
 /* Borders, Accent Stripes, Tables, and Form Controls */
@@ -1213,42 +1278,42 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) table:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) th:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) td:not(#cd-tkb-view *) {
-  border-color: var(--col-out-box) !important;
+  border-color: var(--line-2) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="border-primary"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="border-l-primary"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="border-blue-"],
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [class*="border-sky-"] {
-  border-color: var(--col-accent) !important;
+  border-color: var(--accent-border) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) thead:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) thead:not(#cd-tkb-view *) tr,
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) tbody:not(#cd-tkb-view *) tr:hover {
-  background-color: var(--col-sec-box) !important;
+  background-color: var(--fill-3) !important;
 }
 
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) input:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) select:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) textarea:not(#cd-tkb-view *),
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) button[role="combobox"]:not(#cd-tkb-view *) {
-  background-color: var(--col-sec-box) !important;
-  color: var(--col-pri-text) !important;
-  border-color: var(--col-out-box) !important;
+  background-color: var(--fill-3) !important;
+  color: var(--contrast-high) !important;
+  border-color: var(--line-2) !important;
 }
 
 /*fix stuff*/
 body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar) .bg-destructive,
 body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar) [class*="bg-red-600"] {
-  background-color: var(--col-danger) !important;
-  color: var(--col-pri-bg) !important;
+  background-color: var(--red) !important;
+  color: var(--on-hue) !important;
 }
 
 body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar) .bg-destructive *,
 body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar) [class*="bg-red-600"] *,
 body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar) [class*="text-destructive-foreground"] {
-  color: var(--col-pri-bg) !important;
+  color: var(--on-hue) !important;
 }
 
 /* Loading screen */
@@ -1256,7 +1321,7 @@ body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd
   position: fixed;
   inset: 0;
   z-index: 99999;
-  background-color: var(--col-pri-bg);
+  background-color: var(--fill-1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1298,8 +1363,8 @@ body.cd-route-loading #cd-drl-view {
   justify-content: center;
   gap: 14px;
   padding: 24px;
-  background-color: var(--col-bg, transparent);
-  color: var(--col-hi-text, inherit);
+  background-color: var(--fill-1);
+  color: var(--contrast-high);
   z-index: 40;
   opacity: 1;
   transition: opacity 0.18s ease;
@@ -1314,8 +1379,8 @@ body.cd-route-loading #cd-drl-view {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 3px solid color-mix(in srgb, var(--col-hi-text, #64748b) 18%, transparent);
-  border-top-color: var(--col-accent, #2563eb);
+  border: 3px solid var(--fill-track);
+  border-top-color: var(--accent);
   animation: cd-route-spin 0.75s linear infinite;
 }
 
@@ -1341,22 +1406,38 @@ body.cd-route-loading #cd-drl-view {
 
 #cd-trang-chu-view .cd-shortcut-item {
   transform: none;
-  color: var(--col-pri-text);
+  color: var(--contrast-high);
   transition: none;
 }
 
 #cd-trang-chu-view .cd-shortcut-item:hover {
   transform: none;
-  color: var(--col-pri-text);
+  color: var(--contrast-high);
 }
 
 #cd-trang-chu-view .cd-shortcut-icon-box {
-  background-color: var(--col-pri-widget, var(--col-sec-box));
-  box-shadow: var(--shadow-widget, 0 2px 8px rgba(0, 0, 0, 0.18));
+  background-color: var(--fill-3);
+  box-shadow: var(--shadow-widget);
   transition: background-color 0.15s ease;
 }
 
 #cd-trang-chu-view .cd-shortcut-item:hover .cd-shortcut-icon-box {
-  background-color: var(--col-sec-widget, var(--col-out-box));
-  box-shadow: var(--shadow-widget, 0 2px 8px rgba(0, 0, 0, 0.18));
+  background-color: var(--fill-4);
+  box-shadow: var(--shadow-widget);
+}
+
+/* Restore thin scrollbar on main scroll container */
+html.uit-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar,
+body.with-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+html.uit-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar-thumb,
+body.with-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar-thumb {
+  background-color: var(--line-3, rgba(148, 163, 184, 0.25)) !important;
+  border-radius: 999px !important;
+}
+html.uit-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar-thumb:hover,
+body.with-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--contrast-low, rgba(148, 163, 184, 0.5)) !important;
 }

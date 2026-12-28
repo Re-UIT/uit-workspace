@@ -495,19 +495,83 @@
     });
   };
 
-  const renderSidebarIcons = () => {
-    const icons = window.__UIT_NAV_ICONS__ || {};
-    document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((slot) => {
-      if (slot.dataset.iconRendered === '1') return;
-      const markup = icons[slot.getAttribute('data-icon')];
-      if (!markup) return;
-      slot.innerHTML = markup;
-      slot.dataset.iconRendered = '1';
-    });
+    const NAV_MATERIAL_SHARP_MAP = {
+    home: 'home',
+    user: 'person',
+    calendar: 'calendar_month',
+    users: 'group',
+    chart: 'bar_chart',
+    'clipboard-check': 'assignment_turned_in',
+    'graduation-cap': 'school',
+    flask: 'science',
+    wallet: 'account_balance_wallet',
+    folder: 'folder',
+    'heart-pulse': 'monitor_heart',
+    'clipboard-list': 'assignment',
+    'life-buoy': 'support',
+    award: 'workspace_premium',
+    'calendar-check': 'event_available',
+    'calendar-clock': 'schedule',
+    'file-search': 'find_in_page',
+    eye: 'visibility',
+    clock: 'schedule',
+    gift: 'redeem',
+    'book-open': 'menu_book',
+    'file-text': 'description',
+    'badge-check': 'verified',
+    'file-spreadsheet': 'table_chart',
+    car: 'directions_car',
+    'map-pin': 'location_on',
+    stethoscope: 'medical_services',
+    'pause-circle': 'pause_circle',
+    'shield-check': 'verified_user',
+    newspaper: 'newspaper',
+    flag: 'flag'
+  };
 
-    const logo = document.getElementById('cd-sidebar-logo');
-    if (logo && window.__UIT_BRAND__) {
-      logo.src = window.__UIT_BRAND__;
+  const createMaterialSharpEl = (glyph, extraClass = "") => {
+    const span = document.createElement('span');
+    span.className = `material-symbols-sharp cd-ms-icon${extraClass ? ' ' + extraClass : ''}`;
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = glyph;
+    return span;
+  };
+  const isMaterialSharpReady = () => {
+    try {
+      if (!document.fonts || typeof document.fonts.check !== "function") return false;
+      return document.fonts.check('400 20px "Material Symbols Sharp"');
+    } catch {
+      return false;
+    }
+  };
+
+const renderSidebarIcons = () => {
+    const icons = window.__UIT_NAV_ICONS__ || {};
+    const fontReady = isMaterialSharpReady();
+    document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((slot) => {
+      const key = slot.getAttribute('data-icon');
+      const glyph = NAV_MATERIAL_SHARP_MAP[key];
+      if (fontReady && glyph) {
+        if (slot.dataset.iconRendered === 'sharp') return;
+        slot.textContent = "";
+        slot.appendChild(createMaterialSharpEl(glyph, 'cd-nav-ms'));
+        slot.dataset.iconRendered = 'sharp';
+        return;
+      }
+      const markup = icons[key];
+      if (markup && slot.dataset.iconRendered !== 'svg') {
+        slot.innerHTML = markup;
+        slot.dataset.iconRendered = 'svg';
+      }
+    });
+    if (!fontReady && document.fonts && document.fonts.ready && !window.__cdIconFontRetryBound) {
+      window.__cdIconFontRetryBound = true;
+      document.fonts.ready.then(() => {
+        if (isMaterialSharpReady()) {
+          document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((s) => delete s.dataset.iconRendered);
+          renderSidebarIcons();
+        }
+      }).catch(() => {});
     }
   };
 
@@ -2183,4 +2247,282 @@
   };
 
   installModalViewportManager();
+})();
+
+/* Custom overlay scrollbar (fade-in/fade-out muot cho main & sidebar) */
+(() => {
+  if (window.__cdOverlayScrollInitialized) return;
+  window.__cdOverlayScrollInitialized = true;
+
+  const TARGETS = [
+    { key: 'main', selector: 'body > div.flex.min-h-screen', insetY: 10, insetRight: 3, borderRight: 1 },
+    { key: 'sidebar', selector: '#cd-sidebar .cd-nav', insetY: 6, insetRight: 2, borderRight: 0 }
+  ];
+
+  const instances = new Map();
+  let rafSync = 0;
+  let slideRaf = 0;
+
+  const createInstance = (el, cfg) => {
+    el.dataset.cdOverlayScroll = 'true';
+
+    const track = document.createElement('div');
+    track.className = 'cd-ov-scroll';
+    track.dataset.for = cfg.key;
+    track.setAttribute('aria-hidden', 'true');
+
+    const thumb = document.createElement('div');
+    thumb.className = 'cd-ov-scroll-thumb';
+    track.appendChild(thumb);
+    document.body.appendChild(track);
+
+    let overHost = false;
+    let overTrack = false;
+    let dragging = false;
+    let hasOverflow = false;
+    let leaveTimer = null;
+    let scrollTimer = null;
+    let childRaf = 0;
+
+    const syncVisibility = () => {
+      if (!hasOverflow) { track.classList.remove('is-visible'); return; }
+      const active = overHost || overTrack || dragging || Boolean(scrollTimer);
+      track.classList.toggle('is-visible', active);
+    };
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      const trackH = Math.max(0, rect.height - cfg.insetY * 2);
+      const overflow = el.scrollHeight - el.clientHeight > 1 && rect.width > 0 && trackH > 0;
+      hasOverflow = overflow;
+      if (!overflow) {
+        track.classList.remove('is-visible');
+        return;
+      }
+
+      track.style.top = `${rect.top + cfg.insetY}px`;
+      track.style.left = `${rect.right - cfg.borderRight - cfg.insetRight - 10}px`;
+      track.style.height = `${trackH}px`;
+
+      const ratio = el.clientHeight / el.scrollHeight;
+      const thumbH = Math.max(28, Math.min(trackH, Math.round(trackH * ratio)));
+      const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+      const maxTop = Math.max(0, trackH - thumbH);
+      const thumbTop = Math.round((el.scrollTop / maxScroll) * maxTop);
+
+      thumb.style.height = `${thumbH}px`;
+      thumb.style.transform = `translateY(${thumbTop}px)`;
+      syncVisibility();
+    };
+
+    const scheduleUpdate = () => {
+      if (childRaf) return;
+      childRaf = requestAnimationFrame(() => {
+        childRaf = 0;
+        update();
+      });
+    };
+
+    const scheduleLeave = () => {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        leaveTimer = null;
+        if (!dragging) {
+          try {
+            if (!el.matches(':hover')) overHost = false;
+            if (!track.matches(':hover')) overTrack = false;
+          } catch {}
+        }
+        syncVisibility();
+      }, 60);
+    };
+
+    const onHostEnter = () => {
+      clearTimeout(leaveTimer);
+      overHost = true;
+      update();
+    };
+
+    const onHostLeave = (e) => {
+      overHost = false;
+      if (e.relatedTarget && track.contains(e.relatedTarget)) {
+        overTrack = true;
+      }
+      scheduleLeave();
+    };
+
+    const onTrackEnter = () => {
+      clearTimeout(leaveTimer);
+      overTrack = true;
+      update();
+    };
+
+    const onTrackLeave = (e) => {
+      overTrack = false;
+      if (e.relatedTarget && el.contains(e.relatedTarget)) {
+        overHost = true;
+      }
+      scheduleLeave();
+    };
+
+    const onScroll = () => {
+      update();
+      if (!overHost && !overTrack && !dragging) {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          scrollTimer = null;
+          syncVisibility();
+        }, 800);
+        syncVisibility();
+      }
+    };
+
+    const onTrackDown = (e) => {
+      if (e.button !== 0 || !hasOverflow) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.target === thumb) {
+        dragging = true;
+        track.classList.add('is-dragging');
+        const startY = e.clientY;
+        const startScroll = el.scrollTop;
+
+        const onMove = (ev) => {
+          const trH = Math.max(1, track.getBoundingClientRect().height);
+          const thH = thumb.getBoundingClientRect().height;
+          const maxTop = Math.max(1, trH - thH);
+          const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+          el.scrollTop = startScroll + ((ev.clientY - startY) / maxTop) * maxScroll;
+        };
+
+        const onUp = () => {
+          dragging = false;
+          track.classList.remove('is-dragging');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          overHost = el.matches(':hover');
+          overTrack = track.matches(':hover');
+          syncVisibility();
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      } else {
+        const tr = track.getBoundingClientRect();
+        const thH = thumb.getBoundingClientRect().height;
+        const maxTop = Math.max(1, tr.height - thH);
+        const targetTop = Math.max(0, Math.min(maxTop, e.clientY - tr.top - thH / 2));
+        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+        el.scrollTo({ top: (targetTop / maxTop) * maxScroll, behavior: 'smooth' });
+      }
+    };
+
+    el.addEventListener('mouseenter', onHostEnter);
+    el.addEventListener('mouseleave', onHostLeave);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    track.addEventListener('mouseenter', onTrackEnter);
+    track.addEventListener('mouseleave', onTrackLeave);
+    track.addEventListener('pointerdown', onTrackDown);
+
+    const ro = new ResizeObserver(scheduleUpdate);
+    ro.observe(el);
+
+    const mo = new MutationObserver(scheduleUpdate);
+    mo.observe(el, { childList: true, subtree: true });
+
+    overHost = false;
+    try { overHost = el.matches(':hover'); } catch {}
+    update();
+
+    return {
+      el,
+      update,
+      hideAll() {
+        overHost = false;
+        overTrack = false;
+        if (!dragging) syncVisibility();
+      },
+      destroy() {
+        clearTimeout(leaveTimer);
+        clearTimeout(scrollTimer);
+        cancelAnimationFrame(childRaf);
+        ro.disconnect();
+        mo.disconnect();
+        el.removeEventListener('mouseenter', onHostEnter);
+        el.removeEventListener('mouseleave', onHostLeave);
+        el.removeEventListener('scroll', onScroll);
+        track.removeEventListener('mouseenter', onTrackEnter);
+        track.removeEventListener('mouseleave', onTrackLeave);
+        track.removeEventListener('pointerdown', onTrackDown);
+        track.remove();
+      }
+    };
+  };
+
+  const syncAll = () => {
+    for (const [el, inst] of instances.entries()) {
+      if (!el.isConnected) {
+        inst.destroy();
+        instances.delete(el);
+      } else {
+        inst.update();
+      }
+    }
+
+    for (const cfg of TARGETS) {
+      const el = document.querySelector(cfg.selector);
+      if (el && !instances.has(el)) {
+        instances.set(el, createInstance(el, cfg));
+      }
+    }
+  };
+
+  const scheduleSync = () => {
+    if (rafSync) return;
+    rafSync = requestAnimationFrame(() => {
+      rafSync = 0;
+      syncAll();
+    });
+  };
+
+  const trackPositionBriefly = () => {
+    cancelAnimationFrame(slideRaf);
+    const endAt = performance.now() + 280;
+    const tick = () => {
+      syncAll();
+      if (performance.now() < endAt) {
+        slideRaf = requestAnimationFrame(tick);
+      }
+    };
+    slideRaf = requestAnimationFrame(tick);
+  };
+
+  const init = () => {
+    syncAll();
+    window.addEventListener('resize', scheduleSync);
+    document.documentElement.addEventListener('mouseleave', () => {
+      for (const inst of instances.values()) inst.hideAll();
+    });
+
+    const domMo = new MutationObserver(scheduleSync);
+    domMo.observe(document.body, { childList: true, subtree: true });
+
+    const bodyClassMo = new MutationObserver(trackPositionBriefly);
+    bodyClassMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+
+(() => {
+  if (document.getElementById("cd-google-fonts-link")) return;
+  const pre1 = document.createElement("link"); pre1.rel = "preconnect"; pre1.href = "https://fonts.googleapis.com";
+  const pre2 = document.createElement("link"); pre2.rel = "preconnect"; pre2.href = "https://fonts.gstatic.com"; pre2.crossOrigin = "anonymous";
+  const link = document.createElement("link"); link.id = "cd-google-fonts-link"; link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
+  (document.head || document.documentElement).append(pre1, pre2, link);
 })();
