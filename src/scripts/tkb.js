@@ -2179,6 +2179,46 @@
     if (typeof fallbackFn === 'function') fallbackFn();
   };
 
+  const getMiniCalendarWeekStarts = (monthState = miniCalMonth) => {
+    const { year, month } = monthState;
+    const firstOfMonth = new Date(year, month, 1);
+    const startOffset = (firstOfMonth.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const gridStartDate = new Date(year, month, 1 - startOffset);
+    return Array.from({ length: 6 }, (_, w) =>
+      toLocalYmd(new Date(gridStartDate.getFullYear(), gridStartDate.getMonth(), gridStartDate.getDate() + w * 7))
+    );
+  };
+
+  let miniCalFetchSeq = 0;
+
+  const prefetchMiniCalendarWeeks = async (sem = activeSemester, monthState = miniCalMonth) => {
+    if (!sem || !monthState) return;
+    const seq = ++miniCalFetchSeq;
+    const semKey = getSemesterKey(sem);
+    const targetYear = monthState.year;
+    const targetMonth = monthState.month;
+    const weekStarts = getMiniCalendarWeekStarts(monthState).filter(
+      (ws) => !weekCache.has(getWeekKey(sem, ws))
+    );
+    if (weekStarts.length === 0) return;
+
+    const results = await Promise.allSettled(
+      weekStarts.map((ws) => fetchTkbWeek(sem, ws))
+    );
+    const loadedAny = results.some((r) => r.status === 'fulfilled');
+    if (
+      loadedAny &&
+      seq === miniCalFetchSeq &&
+      document.getElementById('cd-tkb-view') &&
+      getSemesterKey(activeSemester) === semKey &&
+      miniCalMonth.year === targetYear &&
+      miniCalMonth.month === targetMonth
+    ) {
+      rebuildSubjectPalette();
+      renderMiniCalendar();
+    }
+  };
+
   const renderAll = () => {
     if (!document.getElementById('cd-tkb-view')) return;
     applySubjectPaletteStyles();
@@ -2304,6 +2344,8 @@
         return null;
       });
 
+    prefetchMiniCalendarWeeks(sem, miniCalMonth);
+
     await Promise.allSettled([dkTask, weekTask]);
     markPopulated();
   };
@@ -2402,12 +2444,14 @@
       const d = new Date(miniCalMonth.year, miniCalMonth.month - 1, 1);
       miniCalMonth = { year: d.getFullYear(), month: d.getMonth() };
       renderMiniCalendar();
+      prefetchMiniCalendarWeeks(activeSemester, miniCalMonth);
     });
 
     document.getElementById('cd-tkb-mini-next')?.addEventListener('click', () => {
       const d = new Date(miniCalMonth.year, miniCalMonth.month + 1, 1);
       miniCalMonth = { year: d.getFullYear(), month: d.getMonth() };
       renderMiniCalendar();
+      prefetchMiniCalendarWeeks(activeSemester, miniCalMonth);
     });
 
     document.getElementById('cd-tkb-gcal-btn')?.addEventListener('click', () => {
