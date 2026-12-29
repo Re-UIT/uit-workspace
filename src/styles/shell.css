@@ -862,24 +862,32 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   height: 38px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: var(--filter-sidebar-logo, var(--filter-titlebar-icon, none));
+  /* Matches --contrast-high (#dce4f2 in dark mode) */
+  filter: brightness(0) saturate(100%) invert(91%) sepia(8%) saturate(568%) hue-rotate(191deg) brightness(100%) contrast(91%);
+}
+
+[data-theme="light"] #cd-sidebar-logo {
+  /* Matches --contrast-high (#0f1a2e in light mode) */
+  filter: brightness(0) saturate(100%) invert(8%) sepia(26%) saturate(2250%) hue-rotate(194deg) brightness(95%) contrast(97%);
 }
 
 #cd-sidebar-brand {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 #cd-sidebar-title {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.15;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   color: var(--contrast-high);
-  text-transform: uppercase;
-  white-space: nowrap;
+  text-transform: none;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 #cd-version-info {

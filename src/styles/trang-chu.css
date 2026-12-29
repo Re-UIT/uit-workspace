@@ -342,8 +342,9 @@
   grid-row: 3;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 8px 14px 14px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px 12px;
   border-left: 1px solid var(--folder-border);
   border-right: 1px solid var(--folder-border);
   border-bottom: 1px solid var(--folder-border);
@@ -360,16 +361,30 @@
 
 .cd-folder-note {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 400;
-  line-height: 1.44;
+  line-height: 1.42;
   color: var(--contrast-low);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
   transition: opacity 0.2s ease;
+}
+
+.cd-folder-link-hint {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.64rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--accent-contrast);
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-folder-link-hint:empty {
+  display: none;
 }
 
 /* Open state on hover, keyboard focus, OR while GPA scale menu is open */
@@ -936,22 +951,161 @@
 }
 
 /* Horizontal Timeline Schedule Cards (Today's / Tomorrow's Schedule) */
-#cd-schedule-content:has(> ul.cd-tkb-timeline) {
+#cd-schedule-content:has(> ul.cd-tkb-timeline),
+#cd-schedule-content:has(> .cd-tkb-slider) {
   padding: 0;
   justify-content: flex-start;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-3) transparent;
+  overflow: visible;
 }
 
-#cd-schedule-content:has(> ul.cd-tkb-timeline)::-webkit-scrollbar {
-  height: 6px;
+.cd-tkb-slider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  outline: none;
 }
 
-#cd-schedule-content:has(> ul.cd-tkb-timeline)::-webkit-scrollbar-thumb {
-  background-color: var(--line-3);
+/* Single continuous dashed rail spanning full width of main above slider */
+.cd-tkb-slider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16px;
+  border-top: 1px dashed var(--line-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cd-tkb-slider-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+#cd-widget-schedule ul.cd-tkb-timeline.is-slider {
+  justify-content: flex-start;
+  min-width: 0;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#cd-widget-schedule ul.cd-tkb-timeline.is-slider::before {
+  content: none;
+}
+
+#cd-widget-schedule ul.cd-tkb-timeline.is-slider.is-dragging {
+  transition: none;
+}
+
+#cd-schedule-content ul.cd-tkb-timeline.is-slider > li.cd-tkb-tl-item {
+  flex: 0 0 calc(100% / 3);
+  min-width: calc(100% / 3);
+  max-width: calc(100% / 3);
+  padding: 0 9px !important;
+}
+
+/* Slider navigation arrows */
+.cd-tkb-slider-nav {
+  position: absolute;
+  top: calc(48px + (100% - 80px) / 2);
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background-color: var(--fill-2);
+  color: var(--contrast-high);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.cd-tkb-slider-nav.is-prev { left: -14px; }
+.cd-tkb-slider-nav.is-next { right: -14px; }
+
+.cd-tkb-slider-nav svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.cd-tkb-slider-nav:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--fill-3));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line-3));
+  color: var(--accent-bright);
+  transform: translateY(-50%) scale(1.07);
+}
+
+.cd-tkb-slider-nav:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.cd-tkb-slider-nav:disabled {
+  opacity: 0.28;
+  cursor: default;
+  box-shadow: none;
+}
+
+.cd-tkb-slider-nav:focus-visible {
+  outline: none;
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.cd-tkb-slider-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cd-tkb-slider-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-tkb-slider-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
   border-radius: 999px;
+  background-color: var(--line-3);
+  cursor: pointer;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+}
+
+.cd-tkb-slider-dot:hover {
+  background-color: var(--contrast-mid);
+}
+
+.cd-tkb-slider-dot.is-active {
+  width: 20px;
+  background-color: var(--accent-bright);
+}
+
+.cd-tkb-slider-counter {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--contrast-low);
 }
 
 #cd-widget-schedule ul.cd-tkb-timeline {
@@ -1028,9 +1182,9 @@
   padding-right: 0 !important;
 }
 
-#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:hover .cd-tkb-tl-card,
-#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:hover .cd-tkb-tl-period-text,
-#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:hover .cd-tkb-tl-time {
+#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:has(.cd-tkb-tl-card:hover) .cd-tkb-tl-card,
+#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:has(.cd-tkb-tl-card:hover) .cd-tkb-tl-period-text,
+#cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item:has(.cd-tkb-tl-card:hover) .cd-tkb-tl-time {
   opacity: 1;
 }
 
@@ -1971,7 +2125,7 @@
   gap: 10px;
 }
 
-/* 1) Lop sinh hoat: vien theo mau chu, hover cham 280ms, SVG mui ten north_east */
+/* 1) Lop sinh hoat: vien theo mau chu, hover cham 520ms, SVG mui ten north_east */
 #cd-user-card .cd-user-meta > :nth-child(2) {
   order: 1 !important;
   display: inline-flex !important;
@@ -1986,7 +2140,10 @@
   color: #DCE4F2 !important;
   font-family: var(--font-mono) !important;
   cursor: default;
-  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #cd-user-card .cd-user-meta > :nth-child(2)::after {
   content: "";
@@ -1997,7 +2154,7 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 19L19 5M19 5H8M19 5V16'/%3E%3C/svg%3E") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 19L19 5M19 5H8M19 5V16'/%3E%3C/svg%3E") no-repeat center / contain;
   opacity: 0.9;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #cd-user-card .cd-user-meta > :nth-child(2):hover {
   background: #DCE4F2 !important;

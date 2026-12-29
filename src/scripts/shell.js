@@ -44,12 +44,31 @@
     fallbackTimer: null
   };
 
+  const scheduleHoSoBackgroundPreload = () => {
+    if (!isPortalHost || isExcludedPage(window.location.pathname)) return;
+    if (normalizePath(window.location.pathname) === '/sinh-vien/ho-so') return;
+    if (typeof window.__preloadHoSoRsc !== 'function') return;
+
+    const trigger = () => {
+      if (normalizePath(window.location.pathname) === '/sinh-vien/ho-so') return;
+      window.__preloadHoSoRsc(null, window.location.pathname || '/trang-chu');
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(trigger, { timeout: 1200 });
+    } else {
+      setTimeout(trigger, 250);
+    }
+  };
+
   const dismissBootCurtainNow = () => {
     curtainState.finished = true;
     clearTimeout(curtainState.settleTimer);
     clearTimeout(curtainState.fallbackTimer);
     curtainState.settleTimer = null;
     curtainState.fallbackTimer = null;
+
+    scheduleHoSoBackgroundPreload();
 
     const curtain = document.getElementById('cd-boot-curtain');
     if (!curtain || curtain.dataset.dismissed === '1') return;
@@ -411,10 +430,10 @@
         return;
       }
 
-      routeLoaderHideTimer = setTimeout(checkAndHide, 50);
+      routeLoaderHideTimer = setTimeout(checkAndHide, 25);
     };
 
-    routeLoaderHideTimer = setTimeout(checkAndHide, 80);
+    checkAndHide();
   };
 
   // 4. Titlebar Search, Tab Activation, and Student Year Checks
@@ -1867,6 +1886,9 @@ const renderSidebarIcons = () => {
 
         link.addEventListener('mouseenter', () => {
           if (href === normalizePath(window.location.pathname) || link.classList.contains('cd-nav-disabled')) return;
+          if (href === '/sinh-vien/ho-so' && typeof window.__preloadHoSoRsc === 'function') {
+            window.__preloadHoSoRsc(null, window.location.pathname || '/trang-chu');
+          }
           const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
           nextLink?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
         });
@@ -1881,7 +1903,10 @@ const renderSidebarIcons = () => {
             return;
           }
 
-          if (href === '/sinh-vien/ho-so' && !window.__uitHoSoRscCache) {
+          const hasHoSoCache = typeof window.__hasHoSoRscCache === 'function'
+            ? window.__hasHoSoRscCache()
+            : Boolean(window.__uitHoSoRscCache);
+          if (href === '/sinh-vien/ho-so' && !hasHoSoCache) {
             window.__showHoSoRouteLoader('/sinh-vien/ho-so');
           } else if (pendingRouteHref) {
             window.__hideHoSoRouteLoader(false);
@@ -1894,6 +1919,15 @@ const renderSidebarIcons = () => {
           }
         });
       });
+
+      const sidebarLogo = document.getElementById('cd-sidebar-logo');
+      if (sidebarLogo) {
+        if (window.__UIT_BRAND__) {
+          sidebarLogo.src = window.__UIT_BRAND__;
+        } else {
+          sidebarLogo.style.display = 'none';
+        }
+      }
 
       applyThemeState(currentThemeState);
       if (cachedProfile) applyProfile(cachedProfile);
@@ -2101,7 +2135,16 @@ const renderSidebarIcons = () => {
         updateSidebarVersionDisplay();
       }
       if (hasCustomTheme && !document.getElementById('cd-custom-theme-style')) {
-        applyThemeState(currentThemeState);
+        const sidebarLogo = document.getElementById('cd-sidebar-logo');
+      if (sidebarLogo) {
+        if (window.__UIT_BRAND__) {
+          sidebarLogo.src = window.__UIT_BRAND__;
+        } else {
+          sidebarLogo.style.display = 'none';
+        }
+      }
+
+      applyThemeState(currentThemeState);
       }
       if (!document.documentElement.getAttribute('data-theme')) {
         applyColorScheme(getSavedThemeMode());

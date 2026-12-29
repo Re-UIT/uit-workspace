@@ -703,7 +703,7 @@ function getNativePopupWindowOptions(parentWindow) {
   };
 }
 
-const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo-white.png');
+const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo.svg');
 
 const NAV_ICON_FILES = {
   home: 'assets/icons/home.svg',
@@ -1165,6 +1165,57 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           window.__uitHoSoRscCache = null;
           window.__uitHoSoRscInFlight = null;
 
+          const HOSO_RSC_STORAGE_KEY = 'uit_hoso_rsc_cache_v1';
+          const HOSO_RSC_TTL_MS = 5 * 60 * 1000;
+          const HOSO_RSC_MAX_CHARS = 1500000;
+          const HOSO_RSC_STALE_MS = 60 * 1000;
+
+          const restoreHoSoRscFromStorage = () => {
+            if (window.__uitHoSoRscCache) return window.__uitHoSoRscCache;
+            try {
+              const raw = sessionStorage.getItem(HOSO_RSC_STORAGE_KEY);
+              if (!raw) return null;
+              const parsed = JSON.parse(raw);
+              if (
+                !parsed ||
+                typeof parsed.text !== 'string' ||
+                !Array.isArray(parsed.headers) ||
+                !parsed.savedAt ||
+                Date.now() - parsed.savedAt > HOSO_RSC_TTL_MS
+              ) {
+                sessionStorage.removeItem(HOSO_RSC_STORAGE_KEY);
+                return null;
+              }
+              const body = new TextEncoder().encode(parsed.text).buffer;
+              window.__uitHoSoRscCache = {
+                body,
+                status: parsed.status || 200,
+                statusText: parsed.statusText || 'OK',
+                headers: parsed.headers,
+                savedAt: parsed.savedAt
+              };
+              return window.__uitHoSoRscCache;
+            } catch {
+              return null;
+            }
+          };
+
+          const persistHoSoRscToStorage = (entry) => {
+            try {
+              const text = new TextDecoder('utf-8').decode(entry.body);
+              if (text.length > HOSO_RSC_MAX_CHARS) return;
+              sessionStorage.setItem(HOSO_RSC_STORAGE_KEY, JSON.stringify({
+                text,
+                status: entry.status,
+                statusText: entry.statusText,
+                headers: entry.headers,
+                savedAt: entry.savedAt
+              }));
+            } catch {}
+          };
+
+          restoreHoSoRscFromStorage();
+
           const trackStart = () => {
             window.__uitActiveNetworkCount += 1;
             if (window.__scheduleBootCurtainCheck) window.__scheduleBootCurtainCheck();
@@ -1200,8 +1251,11 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             headers: new Headers(cached.headers)
           });
 
-          const fetchHoSoRsc = (url, stateTree, nextUrl) => {
-            if (window.__uitHoSoRscCache) return Promise.resolve(window.__uitHoSoRscCache);
+          const fetchHoSoRsc = (url, stateTree, nextUrl, options = {}) => {
+            const force = Boolean(options.force);
+            const silent = Boolean(options.silent);
+            const existing = restoreHoSoRscFromStorage();
+            if (!force && existing) return Promise.resolve(existing);
             if (window.__uitHoSoRscInFlight) return window.__uitHoSoRscInFlight;
 
             const headers = new Headers({
@@ -1211,19 +1265,28 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             });
             if (stateTree) headers.set('Next-Router-State-Tree', stateTree);
 
-            const finish = trackStart();
+            const finish = silent ? () => {} : trackStart();
             const task = origFetch(url, { method: 'GET', credentials: 'include', headers })
               .then(async (res) => {
                 if (!res.ok) return null;
+                const contentType = (res.headers.get('content-type') || '').toLowerCase();
                 const body = await res.arrayBuffer();
-                if (body.byteLength < 50 * 1024) return null;
+                if (!contentType.includes('text/x-component') || body.byteLength < 512) return null;
                 const safeHeaders = [];
                 res.headers.forEach((v, k) => {
                   const l = k.toLowerCase();
                   if (l !== 'content-encoding' && l !== 'content-length') safeHeaders.push([k, v]);
                 });
-                window.__uitHoSoRscCache = { body, status: res.status, statusText: res.statusText, headers: safeHeaders };
-                return window.__uitHoSoRscCache;
+                const entry = {
+                  body,
+                  status: res.status,
+                  statusText: res.statusText,
+                  headers: safeHeaders,
+                  savedAt: Date.now()
+                };
+                window.__uitHoSoRscCache = entry;
+                persistHoSoRscToStorage(entry);
+                return entry;
               })
               .catch(() => null)
               .finally(() => {
@@ -1235,10 +1298,26 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             return task;
           };
 
-          window.__preloadHoSoRsc = (stateTree, nextUrl) => fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl);
+          const revalidateHoSoIfStale = (stateTree, nextUrl) => {
+            const cached = restoreHoSoRscFromStorage();
+            if (cached && Date.now() - cached.savedAt > HOSO_RSC_STALE_MS && !window.__uitHoSoRscInFlight) {
+              fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl, { force: true, silent: true });
+            }
+          };
+
+          window.__hasHoSoRscCache = () => Boolean(restoreHoSoRscFromStorage());
+          window.__preloadHoSoRsc = (stateTree, nextUrl) => {
+            const cached = restoreHoSoRscFromStorage();
+            if (cached) {
+              revalidateHoSoIfStale(stateTree, nextUrl);
+              return Promise.resolve(cached);
+            }
+            return fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl, { silent: true });
+          };
           window.__clearHoSoRscCache = () => {
             window.__uitHoSoRscCache = null;
             window.__uitHoSoRscInFlight = null;
+            try { sessionStorage.removeItem(HOSO_RSC_STORAGE_KEY); } catch {}
           };
 
           window.fetch = async (input, init) => {
@@ -1268,20 +1347,30 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
                 const reqHeaders = new Headers(isReq ? input.headers : undefined);
                 if (init?.headers) new Headers(init.headers).forEach((v, k) => reqHeaders.set(k, v));
 
+                const stateTree = reqHeaders.get('Next-Router-State-Tree');
+                const nextUrl = reqHeaders.get('Next-Url');
                 const isPrefetch = reqHeaders.has('Next-Router-Prefetch') || reqHeaders.has('Next-Router-Segment-Prefetch');
                 if (isPrefetch) {
-                  if (!window.__uitHoSoRscCache && !window.__uitHoSoRscInFlight) {
-                    fetchHoSoRsc(parsed.pathname + parsed.search, reqHeaders.get('Next-Router-State-Tree'), reqHeaders.get('Next-Url'));
+                  const existing = restoreHoSoRscFromStorage();
+                  if (existing) {
+                    revalidateHoSoIfStale(stateTree, nextUrl);
+                    return buildCachedResponse(existing);
                   }
+                  const prefetched = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, stateTree, nextUrl, { silent: true }));
+                  if (prefetched) return buildCachedResponse(prefetched);
                   const finish = trackStart();
                   try { return await origFetch(input, init); } finally { finish(); }
                 }
 
-                if (window.__uitHoSoRscCache) return buildCachedResponse(window.__uitHoSoRscCache);
+                const cachedNow = restoreHoSoRscFromStorage();
+                if (cachedNow) {
+                  revalidateHoSoIfStale(stateTree, nextUrl);
+                  return buildCachedResponse(cachedNow);
+                }
 
                 if (window.__showHoSoRouteLoader) window.__showHoSoRouteLoader('/sinh-vien/ho-so');
                 try {
-                  const cached = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, reqHeaders.get('Next-Router-State-Tree'), reqHeaders.get('Next-Url')));
+                  const cached = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, stateTree, nextUrl));
                   if (cached) return buildCachedResponse(cached);
                 } finally {
                   if (window.__scheduleHideHoSoRouteLoader) window.__scheduleHideHoSoRouteLoader();

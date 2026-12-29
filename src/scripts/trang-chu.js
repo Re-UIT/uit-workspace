@@ -17,30 +17,94 @@
     }
   };
 
+  const DEFAULT_CTDT_PATH =
+    "/chuong-trinh-dao-tao/cu-nhan-nganh-khoa-hoc-may-tinh-khoa-21-2026";
+
+  const resolveStudentCtdtPath = () => {
+    try {
+      const link = document.querySelector('a[href*="/chuong-trinh-dao-tao/"]');
+      if (link) {
+        const parsed = new URL(link.getAttribute("href"), window.location.origin);
+        if (parsed.pathname.startsWith("/chuong-trinh-dao-tao/")) {
+          return parsed.pathname;
+        }
+      }
+      if (Array.isArray(window.__next_f)) {
+        const flight = window.__next_f
+          .map((e) => (Array.isArray(e) && typeof e[1] === "string" ? e[1] : ""))
+          .join("\n");
+        const match = flight.match(/\/chuong-trinh-dao-tao\/[a-z0-9-]+/i);
+        if (match) return match[0];
+      }
+    } catch {}
+    return DEFAULT_CTDT_PATH;
+  };
+
   const resolveUserStatLink = (normTitle) => {
+    if (normTitle.includes("gpa tich luy")) {
+      return {
+        href: "/sinh-vien/bang-diem",
+        tabMatch: null,
+        hint: "Nhấp để mở Bảng điểm ↗",
+      };
+    }
     if (
-      normTitle.includes("gpa tich luy") ||
       normTitle.includes("gpa hoc ky") ||
       normTitle.includes("gpa hk truoc")
     ) {
-      return { href: "/sinh-vien/bang-diem", tabMatch: null };
+      return null;
     }
     if (
       normTitle.includes("tc tich luy") ||
       normTitle.includes("tin chi tich luy")
     ) {
-      return { href: "/sinh-vien/bang-diem", tabMatch: "Theo CTĐT" };
+      return {
+        href: resolveStudentCtdtPath(),
+        tabMatch: null,
+        hint: "Nhấp để xem Chương trình đào tạo ↗",
+      };
     }
     if (normTitle.includes("diem ren luyen")) {
-      return { href: "/sinh-vien/diem-ren-luyen", tabMatch: null };
+      return {
+        href: "/sinh-vien/diem-ren-luyen",
+        tabMatch: null,
+        hint: "Nhấp để mở Điểm rèn luyện ↗",
+      };
     }
     if (
       normTitle.includes("dich vu dang xu ly") ||
       normTitle.includes("dich vu")
     ) {
-      return { href: "/sinh-vien/ho-tro", tabMatch: null };
+      return {
+        href: "/sinh-vien/ho-tro",
+        tabMatch: null,
+        hint: "Nhấp để mở Hỗ trợ sinh viên ↗",
+      };
     }
     return null;
+  };
+
+  const getPreviousSemesterLabel = (now = new Date()) => {
+    let sem = null;
+    try {
+      sem = resolveTkbSemesterParams(now);
+    } catch {}
+    const hocKy = Number(sem?.hocKy);
+    const namHoc = Number(sem?.namHoc);
+    if (!Number.isFinite(hocKy) || !Number.isFinite(namHoc)) {
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const curNamHoc = m === 1 ? y - 1 : y;
+      const curHk = m >= 9 || m === 1 ? 1 : m <= 6 ? 2 : 3;
+      if (curHk === 1) {
+        return `học kỳ 2, năm ${curNamHoc - 1}-${curNamHoc}`;
+      }
+      return `học kỳ ${curHk - 1}, năm ${curNamHoc}-${curNamHoc + 1}`;
+    }
+    if (hocKy === 1) {
+      return `học kỳ 2, năm ${namHoc - 1}-${namHoc}`;
+    }
+    return `học kỳ ${hocKy - 1}, năm ${namHoc}-${namHoc + 1}`;
   };
 
   const extractProgressPercent = (statBlock, descText) => {
@@ -576,6 +640,7 @@
       const labelTextEl = fragment.querySelector(".cd-user-stat-label-text");
       const kickerEl = fragment.querySelector(".cd-folder-sheet-kicker");
       const noteEl = fragment.querySelector(".cd-folder-note");
+      const linkHintEl = fragment.querySelector(".cd-folder-link-hint");
       const valueEl = fragment.querySelector(".cd-user-stat-value");
       const descEl = fragment.querySelector(".cd-user-stat-desc");
       const progressTrackEl = fragment.querySelector(".cd-user-stat-progress");
@@ -593,25 +658,24 @@
         normTitle.includes("tin chi tich luy");
       const isDrlCard = normTitle.includes("diem ren luyen");
 
-      const displayTabTitle = isGpaTichLuy
-        ? "GPA tích lũy"
-        : isGpaHocKyTruoc
-          ? "GPA học kỳ"
-          : isCreditsCard
-            ? "Số tín chỉ tích lũy"
-            : item.title;
+      const prevSemLabel = isGpaCard ? getPreviousSemesterLabel() : "";
+      const hasGpaData = isGpaCard && parseGpa10(item.value) !== null;
 
       const folderNote = isGpaTichLuy
-        ? "Điểm sẽ được cập nhật khi đã có kết quả tổng kết học phần từ phòng Đào tạo."
+        ? hasGpaData
+          ? `Điểm này được tính từ đầu năm học đến hết ${prevSemLabel}.`
+          : "Điểm này được chốt khi đã có kết quả tổng kết của học kỳ đầu tiên."
         : isGpaHocKyTruoc
-          ? "Dữ liệu đang xem có thể là kết quả từ học kỳ trước đó."
+          ? hasGpaData
+            ? `Đây là điểm của ${prevSemLabel}.`
+            : "Điểm này được chốt khi đã có kết quả tổng kết của học kỳ đầu tiên."
           : isCreditsCard
-            ? "Chỉ tính các học phần đã có điểm tổng kết đạt trong chương trình đào tạo."
+            ? "Tín chỉ tích lũy trên tổng chương trình (gồm miễn, chuyển đổi); chưa xét các điều kiện tốt nghiệp khác."
             : isDrlCard
               ? "Điểm rèn luyện được cập nhật sau khi kết thúc học kỳ và xét duyệt."
               : "Dữ liệu có thể được cập nhật sau khi kết thúc học phần.";
 
-      if (labelTextEl) labelTextEl.textContent = displayTabTitle;
+      if (labelTextEl) labelTextEl.textContent = item.title;
       if (kickerEl) kickerEl.textContent = item.title;
       if (noteEl) noteEl.textContent = folderNote;
       if (valueEl) valueEl.textContent = item.value;
@@ -641,7 +705,7 @@
           renderSplitStatDesc(
             card,
             descEl,
-            "Đã đạt (tạm tính):",
+            "Đã đạt:",
             `${credits.percent.toFixed(2)}%`,
             "credits",
           );
@@ -691,6 +755,9 @@
         if (linkConfig.tabMatch) {
           card.dataset.tabMatch = linkConfig.tabMatch;
         }
+        if (linkHintEl && linkConfig.hint) {
+          linkHintEl.textContent = linkConfig.hint;
+        }
         card.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
@@ -699,6 +766,7 @@
       } else if (card) {
         card.removeAttribute("href");
         card.querySelector(".cd-link-arrow")?.remove();
+        linkHintEl?.remove();
       }
 
       if (card && isGpaCard) {
@@ -1715,8 +1783,155 @@
       listEl.appendChild(fragment);
     });
 
-    container.appendChild(listEl);
+    const isSlider = items.length > 3;
+    if (!isSlider) {
+      container.appendChild(listEl);
+      startScheduleStatusTicker();
+      return;
+    }
+
+    listEl.classList.add("is-slider");
+    const sliderEl = document.createElement("div");
+    sliderEl.className = "cd-tkb-slider";
+    sliderEl.setAttribute("tabindex", "0");
+    sliderEl.setAttribute("role", "region");
+    sliderEl.setAttribute(
+      "aria-label",
+      isTomorrow ? "Lịch học ngày mai" : "Lịch học hôm nay",
+    );
+
+    const viewportEl = document.createElement("div");
+    viewportEl.className = "cd-tkb-slider-viewport";
+    viewportEl.appendChild(listEl);
+    sliderEl.appendChild(viewportEl);
+    container.appendChild(sliderEl);
+
     startScheduleStatusTicker();
+
+    const visibleCount = 3;
+    const maxIndex = items.length - visibleCount;
+    const slides = Array.from(listEl.querySelectorAll("li.cd-tkb-tl-item"));
+
+    let focusIdx = isTomorrow
+      ? 0
+      : slides.findIndex((li) => li.dataset.tkbStatus === "ongoing");
+    if (focusIdx < 0) {
+      focusIdx = slides.findIndex((li) => li.dataset.tkbStatus === "upcoming");
+    }
+    if (focusIdx < 0) focusIdx = 0;
+
+    let activeIndex = Math.max(0, Math.min(maxIndex, focusIdx));
+
+    const createNavBtn = (dir) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cd-tkb-slider-nav is-${dir}`;
+      btn.setAttribute(
+        "aria-label",
+        dir === "prev" ? "Xem môn trước" : "Xem môn tiếp theo",
+      );
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute(
+        "d",
+        dir === "prev" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6",
+      );
+      svg.appendChild(path);
+      btn.appendChild(svg);
+      return btn;
+    };
+
+    const prevBtn = createNavBtn("prev");
+    const nextBtn = createNavBtn("next");
+
+    const footerEl = document.createElement("div");
+    footerEl.className = "cd-tkb-slider-footer";
+
+    const dotsEl = document.createElement("div");
+    dotsEl.className = "cd-tkb-slider-dots";
+    dotsEl.setAttribute("role", "tablist");
+
+    const counterEl = document.createElement("span");
+    counterEl.className = "cd-tkb-slider-counter";
+
+    const dotButtons = Array.from({ length: maxIndex + 1 }, (_, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "cd-tkb-slider-dot";
+      dot.setAttribute("role", "tab");
+      dot.setAttribute(
+        "aria-label",
+        `Hiển thị môn ${idx + 1} đến ${idx + visibleCount} trên ${items.length}`,
+      );
+      dot.addEventListener("click", () => goToSlide(idx));
+      dotsEl.appendChild(dot);
+      return dot;
+    });
+
+    const stepPct = 100 / visibleCount;
+    const goToSlide = (idx) => {
+      activeIndex = Math.max(0, Math.min(maxIndex, idx));
+      listEl.style.transform = `translateX(${-activeIndex * stepPct}%)`;
+      prevBtn.disabled = activeIndex === 0;
+      nextBtn.disabled = activeIndex === maxIndex;
+      dotButtons.forEach((d, i) => {
+        const active = i === activeIndex;
+        d.classList.toggle("is-active", active);
+        d.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      counterEl.textContent = `${activeIndex + 1}–${activeIndex + visibleCount} / ${items.length}`;
+    };
+
+    prevBtn.addEventListener("click", () => goToSlide(activeIndex - 1));
+    nextBtn.addEventListener("click", () => goToSlide(activeIndex + 1));
+
+    sliderEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToSlide(activeIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goToSlide(activeIndex + 1);
+      }
+    });
+
+    let dragStartX = null;
+    let dragging = false;
+    viewportEl.addEventListener("pointerdown", (e) => {
+      if (e.target instanceof Element && e.target.closest("button")) return;
+      dragStartX = e.clientX;
+      dragging = true;
+      listEl.classList.add("is-dragging");
+    });
+    viewportEl.addEventListener("pointermove", (e) => {
+      if (!dragging || dragStartX === null) return;
+      const dx = e.clientX - dragStartX;
+      listEl.style.transform = `translateX(calc(${-activeIndex * stepPct}% + ${dx}px))`;
+    });
+    const finishDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      listEl.classList.remove("is-dragging");
+      const dx = dragStartX !== null ? e.clientX - dragStartX : 0;
+      dragStartX = null;
+      if (dx < -48 && activeIndex < maxIndex) goToSlide(activeIndex + 1);
+      else if (dx > 48 && activeIndex > 0) goToSlide(activeIndex - 1);
+      else goToSlide(activeIndex);
+    };
+    viewportEl.addEventListener("pointerup", finishDrag);
+    viewportEl.addEventListener("pointercancel", finishDrag);
+    viewportEl.addEventListener("pointerleave", finishDrag);
+
+    footerEl.append(dotsEl, counterEl);
+    sliderEl.append(prevBtn, nextBtn, footerEl);
+    goToSlide(activeIndex);
   };
 
   window.__clearTkbCache = () => {
