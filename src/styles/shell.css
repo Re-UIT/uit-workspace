@@ -771,8 +771,8 @@ body.with-custom-shell > div.flex.min-h-screen {
   position: fixed !important;
   top: calc(36px + var(--cd-status-banner-height, 0px)) !important;
   left: 260px !important;
-  right: 8px !important;
-  bottom: 8px !important;
+  right: 14px !important;
+  bottom: 14px !important;
   height: auto !important;
   min-height: 0 !important;
   /* Keep the portal content (and its modal portals) above the custom sidebar. */
@@ -787,7 +787,7 @@ body.with-custom-shell > div.flex.min-h-screen {
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
 body.with-custom-shell.cd-sidebar-hidden > div.flex.min-h-screen {
-  left: 8px !important;
+  left: 14px !important;
 }
 
 /* Hide original Next.js sidebar, top banner, top navbar, and UMA assistant elements */
@@ -1098,7 +1098,7 @@ body.with-custom-shell [data-slot="tooltip-content"] {
 /* Theme overrides for all native subpages (/sinh-vien/*) */
 body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) main,
 body.with-custom-shell:not(.is-trang-chu) main#main-content {
-  padding: 24px 32px !important;
+  padding: 18px 22px !important;
   background-color: var(--fill-1) !important;
   color: var(--contrast-high) !important;
 }

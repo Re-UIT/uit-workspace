@@ -3,162 +3,133 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,400..800;1,400..800&display=swap");
 
 /* ============================================================
-   1. DARK THEME TOKENS (mặc định trên :root)
+   DARK THEME
+   Quy ước: fill = màu nền, line = viền/đường kẻ,
+   contrast = màu chữ/icon, accent = màu thương hiệu (xanh dương)
    ============================================================ */
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
+:root[data-theme="dark"] {
 
-  /* ---------- FILL ---------- */
-  --fill-0: #04070f;
-  --fill-1: #070c18;
-  --fill-2: #0c1424;
-  --fill-3: #111b30;
-  --fill-4: #17233e;
-  --fill-glass: rgba(12, 20, 36, 0.65);
-  --fill-track: rgba(140, 155, 184, 0.2);
-  --fill-inverse: #dce4f2;
-  --fill-inverse-hover: #f0f4fa;
+  /* ---------- FILL: nền theo tầng, tầng càng cao càng sáng ---------- */
+  --fill-0: #04070F;  /* Tầng thấp nhất: TitleBar, vùng chìm sâu hơn nền app */
+  --fill-1: #070C18;  /* Nền app/Main (base của gradient), nền sidebar */
+  --fill-2: #0C1424;  /* Nền thẻ (card) cấp 1, popover, dropdown */
+  --fill-3: #111B30;  /* Thẻ lồng trong thẻ, ô input, hàng hover của bảng */
+  --fill-4: #17233E;  /* Hover/selected của item trong thẻ, tooltip, chip nền */
+  --fill-glass: rgba(12, 20, 36, 0.65);  /* Thẻ kính mờ: đặt trên gradient/dot grid, kèm backdrop-blur */
+  --fill-track: rgba(140, 155, 184, 0.20); /* Phần nền chưa lấp của progress bar, track slider, thanh cuộn */
+  --fill-inverse: #DCE4F2;        /* Nền sáng trong dark theme: nút phụ sáng, chip đảo màu, badge */
+  --fill-inverse-hover: #F0F4FA;  /* Hover của nền đảo màu */
 
-  /* ---------- LINE ---------- */
-  --line-1: rgba(140, 155, 184, 0.14);
-  --line-2: #1c2a47;
-  --line-3: #2f4168;
-  --line-inverse: rgba(7, 12, 24, 0.16);
+  /* ---------- LINE: viền và đường kẻ ---------- */
+  --line-1: rgba(140, 155, 184, 0.14); /* Viền mảnh mặc định của thẻ, divider nhẹ trong thẻ */
+  --line-2: #1C2A47;  /* Viền input, viền nút phụ, divider rõ hơn (giữa các khối lớn) */
+  --line-3: #2F4168;  /* Viền hover/focus nhẹ, viền thẻ được chọn, divider nhấn mạnh */
+  --line-inverse: rgba(7, 12, 24, 0.16); /* Viền/divider nằm TRÊN nền fill-inverse */
 
-  /* ---------- CONTRAST ---------- */
-  --contrast-high: #dce4f2;
-  --contrast-mid: #8c9bb8;
-  --contrast-low: #5f6f8c;
-  --contrast-disabled: #1c2a47;
+  /* ---------- CONTRAST: chữ và icon ---------- */
+  --contrast-high: #DCE4F2;      /* Chữ chính: tiêu đề, giá trị lớn, nội dung quan trọng */
+  --contrast-mid: #8C9BB8;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
+  --contrast-low: #5F6F8C;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover) */
+  --contrast-disabled: #1C2A47;  /* Chữ/icon bị vô hiệu hóa (không thể nhấn) */
 
-  --contrast-inverse-high: #070c18;
-  --contrast-inverse-mid: #3b4a68;
-  --contrast-inverse-low: #4f5f7d;
+  /* Chữ nằm trên nền fill-inverse (nền sáng) */
+  --contrast-inverse-high: #070C18; /* Chữ chính trên nền đảo màu */
+  --contrast-inverse-mid: #3B4A68;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #4F5F7D;  /* Chữ mờ trên nền đảo màu */
 
-  --on-hue: #070c18;
-  --on-indigo: #ffffff;
+  --on-hue: #070C18; /* Chữ/icon nằm trên nền đặc của các màu highlight (badge vàng, xanh lá...). Riêng indigo dùng #FFFFFF */
 
-  /* ---------- ACCENT ---------- */
-  --accent: #4d8dff;
-  --accent-hover: #6aa6ff;
-  --accent-pressed: #3d7bff;
-  --accent-contrast: #8cb4ff;
-  --accent-bright: #a8c6ff;
-  --on-accent: #070c18;
-  --accent-bg: rgba(77, 141, 255, 0.16);
-  --accent-border: rgba(77, 141, 255, 0.45);
-  --accent-glow: rgba(77, 141, 255, 0.4);
+  /* ---------- ACCENT: màu thương hiệu, tương tác chính ---------- */
+  --accent: #4D8DFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ, điểm nhấn */
+  --accent-hover: #6AA6FF;    /* Hover của nút chính */
+  --accent-pressed: #3D7BFF;  /* Trạng thái nhấn (pressed) */
+  --accent-contrast: #8CB4FF; /* Chữ/icon màu accent trên nền tối: link, icon đang chọn, vòng focus */
+  --accent-bright: #A8C6FF;   /* Accent sáng nhất: icon nhấn trên nền accent-bg, highlight nhỏ */
+  --on-accent: #070C18;       /* Chữ/icon trên nền accent đặc (chữ trong nút chính) */
+  --accent-bg: rgba(77, 141, 255, 0.16);     /* Nền mờ accent: mục sidebar đang chọn, chip accent, hàng được chọn */
+  --accent-border: rgba(77, 141, 255, 0.45); /* Viền thẻ/chip accent, viền input khi focus */
+  --accent-glow: rgba(77, 141, 255, 0.40);   /* Bóng sáng (box-shadow glow) quanh nút chính, thẻ nổi bật */
 
-  /* ---------- HUE ---------- */
-  --hue-bg-pct: 16%;
-  --hue-border-pct: 40%;
+  /* ---------- HUE: 9 màu highlight, mỗi màu 2 bản ----------
+     {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
+     {hue}-contrast = bản sáng hơn, dùng làm chữ/icon trên nền tối
+     Mỗi màu còn có thể tạo nền/viền mờ: {hue} 16% làm nền, {hue} 40% làm viền
 
-  --red: #ef6b6b;
-  --red-contrast: #ff9494;
-  --orange: #f58a4b;
-  --orange-contrast: #ffab7a;
-  --yellow: #ffc93c;
-  --yellow-contrast: #ffe08a;
-  --green: #2dc38e;
-  --green-contrast: #5eddb0;
-  --cyan: #26c6da;
-  --cyan-contrast: #6fe3f0;
-  --blue: #4d8dff;
-  --blue-contrast: #8cb4ff;
-  --indigo: #6a5cf5;
-  --indigo-contrast: #9488ff;
-  --violet: #b06bff;
-  --violet-contrast: #cb96ff;
-  --pink: #ec6aa8;
-  --pink-contrast: #ff9dcb;
-
-  /* ---------- SHADOWS & ICON FILTER ---------- */
-  --shadow-dropdown: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --shadow-theme-dropdown: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --shadow-widget: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-card: none;
-  --shadow-nav: none;
-  --filter-titlebar-icon: none;
+     Ngữ nghĩa: success = green, warning = yellow, danger = red, info = cyan
+     Orange, indigo, violet, pink chỉ dùng cho phân loại (môn học, danh mục...)
+     Thứ tự màu chuỗi biểu đồ: blue, green, yellow, violet, orange, cyan, pink, indigo, red */
+  --red: #EF6B6B;     --red-contrast: #FF9494;     /* Lỗi, nguy hiểm, nợ môn, quá hạn, nút xóa */
+  --orange: #F58A4B;  --orange-contrast: #FFAB7A;  /* Phân loại, chuỗi biểu đồ (vd: GPA học kỳ) */
+  --yellow: #FFC93C;  --yellow-contrast: #FFE08A;  /* Cảnh báo, sắp đến hạn, cần chú ý */
+  --green: #2DC38E;   --green-contrast: #5EDDB0;   /* Thành công, đạt, tăng (▲), hoàn thành, đã nộp */
+  --cyan: #26C6DA;    --cyan-contrast: #6FE3F0;    /* Thông tin, thông báo, ghi chú trung tính */
+  --blue: #4D8DFF;    --blue-contrast: #8CB4FF;    /* Dữ liệu chính trong biểu đồ (trùng accent) */
+  --indigo: #6A5CF5;  --indigo-contrast: #9488FF;  /* Phân loại, chuỗi biểu đồ */
+  --violet: #B06BFF;  --violet-contrast: #CB96FF;  /* Phân loại, chuỗi biểu đồ */
+  --pink: #EC6AA8;    --pink-contrast: #FF9DCB;    /* Phân loại, điểm nhấn trang trí */
 }
 
 /* ============================================================
-   2. LIGHT THEME TOKENS
+   LIGHT THEME
+   Cùng tên token, chỉ khác giá trị. Công dụng giống dark theme,
+   ngoại trừ những ghi chú riêng bên dưới.
    ============================================================ */
-[data-theme="light"] {
-  color-scheme: light;
+:root[data-theme="light"] {
 
   /* ---------- FILL ---------- */
-  --fill-0: #e9eff8;
-  --fill-1: #f4f7fc;
-  --fill-2: #ffffff;
-  --fill-3: #f8fafd;
-  --fill-4: #ebf1fb;
-  --fill-glass: rgba(255, 255, 255, 0.7);
-  --fill-track: rgba(15, 26, 46, 0.1);
-  --fill-inverse: #0f1a2e;
-  --fill-inverse-hover: #1e2d4a;
+  --fill-0: #E9EFF8;  /* Tầng thấp nhất: TitleBar, vùng chìm */
+  --fill-1: #F4F7FC;  /* Nền app/Main (base của gradient), sidebar */
+  --fill-2: #FFFFFF;  /* Nền thẻ cấp 1, popover, dropdown */
+  --fill-3: #F8FAFD;  /* Thẻ lồng, ô input, hover hàng bảng */
+  --fill-4: #EBF1FB;  /* Hover/selected trong thẻ, chip nền */
+  --fill-glass: rgba(255, 255, 255, 0.70); /* Thẻ kính mờ trên gradient, kèm backdrop-blur */
+  --fill-track: rgba(15, 26, 46, 0.10);    /* Phần nền chưa lấp của progress bar, track slider */
+  --fill-inverse: #0F1A2E;        /* Nền tối trong light theme: nút phụ tối, chip đảo màu */
+  --fill-inverse-hover: #1E2D4A;  /* Hover của nền đảo màu */
 
   /* ---------- LINE ---------- */
-  --line-1: rgba(15, 26, 46, 0.1);
-  --line-2: #dce4f2;
-  --line-3: #c5d2e8;
-  --line-inverse: rgba(255, 255, 255, 0.2);
+  --line-1: rgba(15, 26, 46, 0.10); /* Viền mảnh mặc định của thẻ, divider nhẹ */
+  --line-2: #DCE4F2;  /* Viền input, nút phụ, divider rõ hơn */
+  --line-3: #C5D2E8;  /* Viền hover/focus nhẹ, thẻ được chọn, divider nhấn mạnh */
+  --line-inverse: rgba(255, 255, 255, 0.20); /* Viền/divider nằm TRÊN nền fill-inverse */
 
   /* ---------- CONTRAST ---------- */
-  --contrast-high: #0f1a2e;
-  --contrast-mid: #475775;
-  --contrast-low: #6b7a96;
-  --contrast-disabled: #c5d2e8;
+  --contrast-high: #0F1A2E;      /* Chữ chính */
+  --contrast-mid: #475775;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ */
+  --contrast-low: #6B7A96;       /* Chữ mờ, icon mặc định */
+  --contrast-disabled: #C5D2E8;  /* Chữ/icon bị vô hiệu hóa */
 
-  --contrast-inverse-high: #ffffff;
-  --contrast-inverse-mid: #b4c0d6;
-  --contrast-inverse-low: #9aa8c2;
+  --contrast-inverse-high: #FFFFFF; /* Chữ chính trên nền fill-inverse (nền tối) */
+  --contrast-inverse-mid: #B4C0D6;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #9AA8C2;  /* Chữ mờ trên nền đảo màu */
 
-  --on-hue: #0f1a2e;
-  --on-indigo: #ffffff;
+  --on-hue: #0F1A2E; /* Chữ trên nền đặc của màu highlight. Riêng indigo dùng #FFFFFF */
 
   /* ---------- ACCENT ---------- */
-  --accent: #2f6bff;
-  --accent-hover: #2563eb;
-  --accent-pressed: #1a44bd;
-  --accent-contrast: #1f4fd6;
-  --accent-bright: #5a8aff;
-  --on-accent: #ffffff;
-  --accent-bg: rgba(47, 107, 255, 0.12);
-  --accent-border: rgba(47, 107, 255, 0.4);
-  --accent-glow: rgba(47, 107, 255, 0.3);
+  --accent: #2F6BFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ */
+  --accent-hover: #2563EB;    /* Hover của nút chính */
+  --accent-pressed: #1A44BD;  /* Trạng thái nhấn */
+  --accent-contrast: #1F4FD6; /* Chữ/icon accent trên nền sáng: link, icon đang chọn */
+  --accent-bright: #5A8AFF;   /* Accent sáng: vòng focus, icon nhấn */
+  --on-accent: #FFFFFF;       /* Chữ/icon trên nền accent đặc (ở light theme là chữ trắng, khác dark) */
+  --accent-bg: rgba(47, 107, 255, 0.12);     /* Nền mờ accent: mục sidebar đang chọn, chip accent */
+  --accent-border: rgba(47, 107, 255, 0.40); /* Viền chip accent, viền input focus */
+  --accent-glow: rgba(47, 107, 255, 0.30);   /* Bóng sáng quanh nút chính */
 
-  /* ---------- HUE ---------- */
-  --hue-bg-pct: 12%;
-  --hue-border-pct: 35%;
-
-  --red: #ee5d5d;
-  --red-contrast: #d81717;
-  --orange: #f0610d;
-  --orange-contrast: #b64a0a;
-  --yellow: #b78316;
-  --yellow-contrast: #8e6611;
-  --green: #25a276;
-  --green-contrast: #1c7858;
-  --cyan: #1d9bab;
-  --cyan-contrast: #167784;
-  --blue: #2f6bff;
-  --blue-contrast: #1f4fd6;
-  --indigo: #6a5cf5;
-  --indigo-contrast: #6152f4;
-  --violet: #b06bff;
-  --violet-contrast: #8f2eff;
-  --pink: #ea589d;
-  --pink-contrast: #cc1a6f;
-
-  /* ---------- SHADOWS & ICON FILTER ---------- */
-  --shadow-dropdown: 0 10px 28px rgba(15, 26, 46, 0.14);
-  --shadow-theme-dropdown: 0 10px 28px rgba(15, 26, 46, 0.12);
-  --shadow-widget: 0 2px 8px rgba(15, 26, 46, 0.08);
-  --shadow-card: none;
-  --shadow-nav: none;
-  --filter-titlebar-icon: invert(100%);
+  /* ---------- HUE (light) ----------
+     {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
+     {hue}-contrast = bản ĐẬM hơn, dùng làm chữ/icon trên nền sáng (ngược chiều với dark)
+     Nền/viền mờ: {hue} 12% làm nền, {hue} 35% làm viền
+     Ngữ nghĩa và thứ tự biểu đồ giống dark theme */
+  --red: #EE5D5D;     --red-contrast: #D81717;     /* Lỗi, nguy hiểm, quá hạn */
+  --orange: #F0610D;  --orange-contrast: #B64A0A;  /* Phân loại, chuỗi biểu đồ */
+  --yellow: #B78316;  --yellow-contrast: #8E6611;  /* Cảnh báo, sắp đến hạn (vàng phải tối hơn mới đủ tương phản trên nền sáng) */
+  --green: #25A276;   --green-contrast: #1C7858;   /* Thành công, đạt, tăng, hoàn thành */
+  --cyan: #1D9BAB;    --cyan-contrast: #167784;    /* Thông tin, thông báo */
+  --blue: #2F6BFF;    --blue-contrast: #1F4FD6;    /* Dữ liệu chính trong biểu đồ (trùng accent) */
+  --indigo: #6A5CF5;  --indigo-contrast: #6152F4;  /* Phân loại */
+  --violet: #B06BFF;  --violet-contrast: #8F2EFF;  /* Phân loại */
+  --pink: #EA589D;    --pink-contrast: #CC1A6F;    /* Phân loại, trang trí */
 }
 
 /* ============================================================

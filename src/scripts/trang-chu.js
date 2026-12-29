@@ -1802,7 +1802,10 @@
 
     const viewportEl = document.createElement("div");
     viewportEl.className = "cd-tkb-slider-viewport";
-    viewportEl.appendChild(listEl);
+    const peekEl = document.createElement("div");
+    peekEl.className = "cd-tkb-slider-peek";
+    peekEl.appendChild(listEl);
+    viewportEl.appendChild(peekEl);
     sliderEl.appendChild(viewportEl);
     container.appendChild(sliderEl);
 
@@ -1822,35 +1825,6 @@
 
     let activeIndex = Math.max(0, Math.min(maxIndex, focusIdx));
 
-    const createNavBtn = (dir) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `cd-tkb-slider-nav is-${dir}`;
-      btn.setAttribute(
-        "aria-label",
-        dir === "prev" ? "Xem môn trước" : "Xem môn tiếp theo",
-      );
-      const svgNS = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("fill", "none");
-      svg.setAttribute("stroke", "currentColor");
-      svg.setAttribute("stroke-width", "2.2");
-      svg.setAttribute("stroke-linecap", "round");
-      svg.setAttribute("stroke-linejoin", "round");
-      const path = document.createElementNS(svgNS, "path");
-      path.setAttribute(
-        "d",
-        dir === "prev" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6",
-      );
-      svg.appendChild(path);
-      btn.appendChild(svg);
-      return btn;
-    };
-
-    const prevBtn = createNavBtn("prev");
-    const nextBtn = createNavBtn("next");
-
     const footerEl = document.createElement("div");
     footerEl.className = "cd-tkb-slider-footer";
 
@@ -1858,8 +1832,9 @@
     dotsEl.className = "cd-tkb-slider-dots";
     dotsEl.setAttribute("role", "tablist");
 
-    const counterEl = document.createElement("span");
-    counterEl.className = "cd-tkb-slider-counter";
+    const hintEl = document.createElement("span");
+    hintEl.className = "cd-tkb-slider-hint";
+    hintEl.textContent = "Kéo hoặc cuộn để xem thêm";
 
     const dotButtons = Array.from({ length: maxIndex + 1 }, (_, idx) => {
       const dot = document.createElement("button");
@@ -1879,18 +1854,20 @@
     const goToSlide = (idx) => {
       activeIndex = Math.max(0, Math.min(maxIndex, idx));
       listEl.style.transform = `translateX(${-activeIndex * stepPct}%)`;
-      prevBtn.disabled = activeIndex === 0;
-      nextBtn.disabled = activeIndex === maxIndex;
+      sliderEl.classList.toggle("can-prev", activeIndex > 0);
+      sliderEl.classList.toggle("can-next", activeIndex < maxIndex);
+      if (
+        (activeIndex === 0 && sliderEl.dataset.edgeHover === "left") ||
+        (activeIndex === maxIndex && sliderEl.dataset.edgeHover === "right")
+      ) {
+        delete sliderEl.dataset.edgeHover;
+      }
       dotButtons.forEach((d, i) => {
         const active = i === activeIndex;
         d.classList.toggle("is-active", active);
         d.setAttribute("aria-selected", active ? "true" : "false");
       });
-      counterEl.textContent = `${activeIndex + 1}–${activeIndex + visibleCount} / ${items.length}`;
     };
-
-    prevBtn.addEventListener("click", () => goToSlide(activeIndex - 1));
-    nextBtn.addEventListener("click", () => goToSlide(activeIndex + 1));
 
     sliderEl.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") {
@@ -1902,22 +1879,68 @@
       }
     });
 
+    // Edge hover peek: gently oscillate cards in opposite direction to signal draggability
+    const EDGE_ZONE_PX = 64;
+    const clearEdgeHover = () => {
+      delete sliderEl.dataset.edgeHover;
+    };
+
+    // Pointer drag + rubber-band resistance at ends
     let dragStartX = null;
+    let dragPointerId = null;
     let dragging = false;
+    let dragCaptured = false;
+
     viewportEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
       if (e.target instanceof Element && e.target.closest("button")) return;
       dragStartX = e.clientX;
+      dragPointerId = e.pointerId;
       dragging = true;
+      dragCaptured = false;
+      clearEdgeHover();
+      viewportEl.classList.add("is-dragging");
       listEl.classList.add("is-dragging");
     });
+
     viewportEl.addEventListener("pointermove", (e) => {
-      if (!dragging || dragStartX === null) return;
-      const dx = e.clientX - dragStartX;
+      if (!dragging || dragStartX === null) {
+        const rect = viewportEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x <= EDGE_ZONE_PX && activeIndex > 0) {
+          sliderEl.dataset.edgeHover = "left";
+        } else if (x >= rect.width - EDGE_ZONE_PX && activeIndex < maxIndex) {
+          sliderEl.dataset.edgeHover = "right";
+        } else {
+          clearEdgeHover();
+        }
+        return;
+      }
+
+      const rawDx = e.clientX - dragStartX;
+      if (!dragCaptured && Math.abs(rawDx) > 4 && dragPointerId !== null) {
+        dragCaptured = true;
+        try {
+          viewportEl.setPointerCapture(dragPointerId);
+        } catch {}
+      }
+      const atStart = activeIndex === 0 && rawDx > 0;
+      const atEnd = activeIndex === maxIndex && rawDx < 0;
+      const dx = atStart || atEnd ? rawDx * 0.25 : rawDx;
       listEl.style.transform = `translateX(calc(${-activeIndex * stepPct}% + ${dx}px))`;
     });
+
     const finishDrag = (e) => {
       if (!dragging) return;
       dragging = false;
+      if (dragCaptured && dragPointerId !== null) {
+        try {
+          viewportEl.releasePointerCapture(dragPointerId);
+        } catch {}
+      }
+      dragCaptured = false;
+      dragPointerId = null;
+      viewportEl.classList.remove("is-dragging");
       listEl.classList.remove("is-dragging");
       const dx = dragStartX !== null ? e.clientX - dragStartX : 0;
       dragStartX = null;
@@ -1927,10 +1950,41 @@
     };
     viewportEl.addEventListener("pointerup", finishDrag);
     viewportEl.addEventListener("pointercancel", finishDrag);
-    viewportEl.addEventListener("pointerleave", finishDrag);
+    viewportEl.addEventListener("pointerleave", () => {
+      clearEdgeHover();
+    });
 
-    footerEl.append(dotsEl, counterEl);
-    sliderEl.append(prevBtn, nextBtn, footerEl);
+    // Mouse wheel / trackpad horizontal & vertical scroll support
+    let wheelDeltaAccum = 0;
+    let wheelLockedUntil = 0;
+    viewportEl.addEventListener(
+      "wheel",
+      (e) => {
+        const delta =
+          Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!delta) return;
+
+        const dir = delta > 0 ? 1 : -1;
+        const canMove =
+          (dir > 0 && activeIndex < maxIndex) || (dir < 0 && activeIndex > 0);
+        if (!canMove) return;
+
+        e.preventDefault();
+        const now = Date.now();
+        if (now < wheelLockedUntil) return;
+
+        wheelDeltaAccum += delta;
+        if (Math.abs(wheelDeltaAccum) >= 35) {
+          goToSlide(activeIndex + dir);
+          wheelDeltaAccum = 0;
+          wheelLockedUntil = now + 280;
+        }
+      },
+      { passive: false },
+    );
+
+    footerEl.append(dotsEl, hintEl);
+    sliderEl.append(footerEl);
     goToSlide(activeIndex);
   };
 
