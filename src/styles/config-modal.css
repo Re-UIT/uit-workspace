@@ -32,13 +32,13 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   box-sizing: border-box !important;
   padding: 24px !important;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-  background-color: rgba(4, 7, 15, 0.54) !important;
+  background-color: rgba(0, 0, 0, 0.56) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   backdrop-filter: blur(8px) !important;
 }
 
 [data-theme="light"] .cd-config-overlay {
-  background-color: rgba(15, 26, 46, 0.34) !important;
+  background-color: rgba(0, 0, 0, 0.38) !important;
 }
 
 .cd-config-overlay[hidden] {
@@ -66,7 +66,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 [data-theme="light"] .cd-config-modal {
-  box-shadow: var(--shadow-dropdown, 0 18px 44px rgba(15, 26, 46, 0.2)) !important;
+  box-shadow: var(--shadow-dropdown, 0 18px 44px rgba(0, 0, 0, 0.22)) !important;
 }
 
 /* Thanh tiêu đề của modal đồng bộ màu với #cd-titlebar của cửa sổ gốc */
@@ -237,7 +237,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   min-height: 0 !important;
   margin: 0 10px 10px 0 !important;
   background-color: var(--fill-1, var(--col-pri-bg, #070c18)) !important;
-  border: 1px solid var(--line-1, var(--col-out-box, rgba(140, 155, 184, 0.14))) !important;
+  border: 1px solid var(--line-1, var(--col-out-box, rgba(255, 255, 255, 0.09))) !important;
   border-radius: 11px !important;
   scrollbar-width: none !important;
 }
@@ -274,7 +274,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   right: 2px !important;
   left: 2px !important;
   min-height: 28px !important;
-  background-color: var(--line-3, var(--col-accent-scroll, rgba(140, 155, 184, 0.28))) !important;
+  background-color: var(--line-3, var(--col-accent-scroll, rgba(255, 255, 255, 0.22))) !important;
   border-radius: 999px !important;
   transition: background-color 160ms ease, left 120ms ease, right 120ms ease !important;
 }
@@ -283,7 +283,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-config-ov-scroll.is-dragging .cd-config-ov-scroll-thumb {
   right: 1px !important;
   left: 1px !important;
-  background-color: var(--contrast-low, var(--col-sec-text, rgba(140, 155, 184, 0.52))) !important;
+  background-color: var(--contrast-low, var(--col-sec-text, rgba(255, 255, 255, 0.4))) !important;
 }
 
 .cd-config-content {

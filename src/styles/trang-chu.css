@@ -144,11 +144,11 @@
 
 /* Khung thẻ thư mục (tờ điểm bên trong và nắp bìa phía trước) */
 .cd-user-stat-card.cd-folder-card {
-  --folder-bg-top: #16233d;
-  --folder-bg-bot: #0f182c;
-  --folder-bg-seam: #15213a;
-  --folder-border: #283a5d;
-  --folder-border-hover: #3a5280;
+  --folder-bg-top: #222222;
+  --folder-bg-bot: #141414;
+  --folder-bg-seam: #1c1c1c;
+  --folder-border: #2E2E2E;
+  --folder-border-hover: #404040;
   position: relative;
   z-index: 1;
   display: block;
@@ -171,8 +171,8 @@
 
 [data-theme="light"] .cd-user-stat-card.cd-folder-card {
   --folder-bg-top: #ffffff;
-  --folder-bg-bot: #edf2fb;
-  --folder-bg-seam: #f5f8fd;
+  --folder-bg-bot: #F5F5F5;
+  --folder-bg-seam: #FAFAFA;
   --folder-border: var(--line-3);
   --folder-border-hover: var(--accent-border);
 }
@@ -1068,7 +1068,7 @@
 }
 
 [data-theme="light"] .cd-tkb-cancel-dropdown {
-  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(15, 26, 46, 0.14));
+  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(0, 0, 0, 0.16));
 }
 
 @media (max-width: 560px) {
@@ -1181,7 +1181,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 /* Chấm màu trạng thái ở góc trên trái mỗi lớp nghỉ (vàng: chưa có lịch bù, xanh lá: đã có lịch bù) */
 .cd-tkb-cancel-dot-btn {
   --cancel-dot-bg: var(--yellow);
-  --cancel-dot-fg: #070c18;
+  --cancel-dot-fg: #0A0A0A;
   --cancel-dot-ring: color-mix(in srgb, var(--yellow) 24%, transparent);
   position: relative;
   display: inline-flex;
@@ -1201,19 +1201,19 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
   --cancel-dot-bg: var(--green);
-  --cancel-dot-fg: #070c18;
+  --cancel-dot-fg: #0A0A0A;
   --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
 }
 
 [data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
   --cancel-dot-bg: #f59e0b;
-  --cancel-dot-fg: #0f1a2e;
+  --cancel-dot-fg: #141414;
   --cancel-dot-ring: rgba(245, 158, 11, 0.24);
 }
 
 [data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
   --cancel-dot-bg: #10b981;
-  --cancel-dot-fg: #071318;
+  --cancel-dot-fg: #0A0A0A;
   --cancel-dot-ring: rgba(16, 185, 129, 0.24);
 }
 
@@ -2453,8 +2453,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   width: 32px;
   height: 32px;
   padding: 0;
-  color: #070c18;
-  background-color: #dce4f2;
+  color: #0A0A0A;
+  background-color: #E5E5E5;
   border: 1px solid var(--line-3);
   border-radius: 50%;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
@@ -2470,8 +2470,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 .cd-gpa-convert-btn:hover,
 .cd-gpa-convert-btn:focus-visible,
 .cd-gpa-convert-btn[aria-expanded='true'] {
-  color: #070c18;
-  background-color: #f0f4fa;
+  color: #0A0A0A;
+  background-color: #F5F5F5;
   border-color: var(--accent);
   outline: none;
   box-shadow:
@@ -2524,7 +2524,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 }
 
 [data-theme="light"] .cd-gpa-dropdown {
-  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(15, 26, 46, 0.14));
+  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(0, 0, 0, 0.16));
 }
 
 .cd-gpa-dropdown.is-open {
@@ -2676,17 +2676,17 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   padding: 5px 12px;
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #DCE4F2;
-  background: rgba(140, 180, 255, 0.10);
-  border: 1px solid rgba(140, 180, 255, 0.28);
+  color: #F5F5F5;
+  background: color-mix(in srgb, var(--contrast-high) 6%, transparent);
+  border: 1px solid var(--line-2);
   border-radius: 999px;
   transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
   cursor: pointer;
 }
 .cd-class-btn:hover,
 [data-cd-class-tab="true"]:hover {
-  background: rgba(140, 180, 255, 0.18);
-  border-color: rgba(140, 180, 255, 0.52);
+  background: color-mix(in srgb, var(--contrast-high) 10%, transparent);
+  border-color: var(--line-3);
 }
 
 #cd-user-mssv,
@@ -2713,15 +2713,15 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   gap: 6px;
   padding: 5px 12px !important;
   font-family: var(--font-mono) !important;
-  color: #DCE4F2 !important;
-  background: rgba(140, 180, 255, 0.10) !important;
-  border: 1px solid rgba(140, 180, 255, 0.28) !important;
+  color: #F5F5F5 !important;
+  background: color-mix(in srgb, var(--contrast-high) 6%, transparent) !important;
+  border: 1px solid var(--line-2) !important;
   border-radius: 999px !important;
   cursor: pointer;
 }
 .cd-user-meta-pill.is-copyable:hover {
-  background: rgba(140, 180, 255, 0.18) !important;
-  border-color: rgba(140, 180, 255, 0.52) !important;
+  background: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+  border-color: var(--line-3) !important;
 }
 
 /* Nhãn MSSV ở vị trí cuối không nền và không viền */
@@ -2790,7 +2790,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   align-items: center;
   gap: 0;
   padding: 0 2px !important;
-  color: #8C9BB8;
+  color: #8A8A8A;
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;

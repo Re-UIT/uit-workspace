@@ -172,7 +172,7 @@
       curtain = document.getElementById('cd-boot-curtain');
       if (curtain) {
         curtain.style.cssText =
-          'position:fixed;inset:0;z-index:2147483646;background-color:var(--col-pri-bg, #0d1117);' +
+          'position:fixed;inset:0;z-index:2147483646;background-color:var(--col-pri-bg, #121212);' +
           'opacity:1;display:flex;align-items:center;justify-content:center;pointer-events:none;';
       }
       const logo = document.getElementById('cd-boot-curtain-logo');
@@ -215,7 +215,7 @@
       probe.id = 'cd-overlay-color-probe';
       probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText =
-        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-titlebar-overlay-symbol, var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e))) !important;';
+        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-titlebar-overlay-symbol, var(--col-titlebar-btn-text, var(--col-sec-text, #A3A3A3))) !important;';
       titlebar.appendChild(probe);
     }
 

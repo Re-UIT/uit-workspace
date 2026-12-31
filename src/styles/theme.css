@@ -7,34 +7,34 @@
    ============================================================ */
 :root[data-theme="dark"] {
 
-  /* ---------- FILL: nền theo tầng, tầng càng cao càng sáng ---------- */
-  --fill-0: #04070F;  /* Tầng thấp nhất: TitleBar, vùng chìm sâu hơn nền app */
-  --fill-1: #070C18;  /* Nền app/Main (base của gradient), nền sidebar */
-  --fill-2: #0C1424;  /* Nền thẻ (card) cấp 1, popover, dropdown */
-  --fill-3: #111B30;  /* Thẻ lồng trong thẻ, ô input, hàng hover của bảng */
-  --fill-4: #17233E;  /* Hover/selected của item trong thẻ, tooltip, chip nền */
-  --fill-glass: rgba(12, 20, 36, 0.65);  /* Thẻ kính mờ: đặt trên gradient/dot grid, kèm backdrop-blur */
-  --fill-track: rgba(140, 155, 184, 0.20); /* Phần nền chưa lấp của progress bar, track slider, thanh cuộn */
-  --fill-inverse: #DCE4F2;        /* Nền sáng trong dark theme: nút phụ sáng, chip đảo màu, badge */
-  --fill-inverse-hover: #F0F4FA;  /* Hover của nền đảo màu */
+  /* ---------- FILL: nền trung tính (xám), tầng càng cao càng sáng ---------- */
+  --fill-0: #0A0A0A;  /* Tầng thấp nhất: TitleBar, vùng chìm sâu hơn nền app */
+  --fill-1: #121212;  /* Nền app/Main, nền sidebar */
+  --fill-2: #1A1A1A;  /* Nền thẻ (card) cấp 1, popover, dropdown */
+  --fill-3: #222222;  /* Thẻ lồng trong thẻ, ô input, hàng hover của bảng */
+  --fill-4: #2C2C2C;  /* Hover/selected của item trong thẻ, tooltip, chip nền */
+  --fill-glass: rgba(26, 26, 26, 0.65);  /* Thẻ kính mờ: đặt trên gradient/dot grid, kèm backdrop-blur */
+  --fill-track: rgba(255, 255, 255, 0.14); /* Phần nền chưa lấp của progress bar, track slider, thanh cuộn */
+  --fill-inverse: #E5E5E5;        /* Nền sáng trong dark theme: nút phụ sáng, chip đảo màu, badge */
+  --fill-inverse-hover: #F5F5F5;  /* Hover của nền đảo màu */
 
   /* ---------- LINE: viền và đường kẻ ---------- */
-  --line-1: rgba(140, 155, 184, 0.14); /* Viền mảnh mặc định của thẻ, divider nhẹ trong thẻ */
-  --line-2: #1C2A47;  /* Viền input, viền nút phụ, divider rõ hơn (giữa các khối lớn) */
-  --line-3: #2F4168;  /* Viền hover/focus nhẹ, viền thẻ được chọn, divider nhấn mạnh */
-  --line-inverse: rgba(7, 12, 24, 0.16); /* Viền/divider nằm TRÊN nền fill-inverse */
+  --line-1: rgba(255, 255, 255, 0.09); /* Viền mảnh mặc định của thẻ, divider nhẹ trong thẻ */
+  --line-2: #2E2E2E;  /* Viền input, viền nút phụ, divider rõ hơn (giữa các khối lớn) */
+  --line-3: #404040;  /* Viền hover/focus nhẹ, viền thẻ được chọn, divider nhấn mạnh */
+  --line-inverse: rgba(10, 10, 10, 0.16); /* Viền/divider nằm TRÊN nền fill-inverse */
 
   /* ---------- CONTRAST: chữ và icon ---------- */
-  --contrast-high: #DCE4F2;      /* Chữ chính: tiêu đề, giá trị lớn, nội dung quan trọng */
-  --contrast-mid: #A0AEC8;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
-  --contrast-low: #7D8DAA;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover), trạng thái vô hiệu hóa */
+  --contrast-high: #F5F5F5;      /* Chữ chính: tiêu đề, giá trị lớn, nội dung quan trọng */
+  --contrast-mid: #B5B5B5;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
+  --contrast-low: #8A8A8A;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover), trạng thái vô hiệu hóa */
 
   /* Chữ nằm trên nền fill-inverse (nền sáng) */
-  --contrast-inverse-high: #070C18; /* Chữ chính trên nền đảo màu */
-  --contrast-inverse-mid: #3B4A68;  /* Chữ phụ trên nền đảo màu */
-  --contrast-inverse-low: #4F5F7D;  /* Chữ mờ trên nền đảo màu */
+  --contrast-inverse-high: #0A0A0A; /* Chữ chính trên nền đảo màu */
+  --contrast-inverse-mid: #404040;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #6E6E6E;  /* Chữ mờ trên nền đảo màu */
 
-  --on-hue: #070C18; /* Chữ/icon nằm trên nền đặc của các màu highlight (badge vàng, xanh lá...). Riêng indigo dùng #FFFFFF */
+  --on-hue: #0A0A0A; /* Chữ/icon nằm trên nền đặc của các màu highlight (badge vàng, xanh lá...). Riêng indigo dùng #FFFFFF */
 
   /* ---------- ACCENT: màu thương hiệu, tương tác chính ---------- */
   --accent: #4D8DFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ, điểm nhấn */
@@ -42,7 +42,7 @@
   --accent-pressed: #3D7BFF;  /* Trạng thái nhấn (pressed) */
   --accent-contrast: #8CB4FF; /* Chữ/icon màu accent trên nền tối: link, icon đang chọn, vòng focus */
   --accent-bright: #A8C6FF;   /* Accent sáng nhất: icon nhấn trên nền accent-bg, highlight nhỏ */
-  --on-accent: #070C18;       /* Chữ/icon trên nền accent đặc (chữ trong nút chính) */
+  --on-accent: #0A0A0A;       /* Chữ/icon trên nền accent đặc (chữ trong nút chính) */
   --accent-bg: rgba(77, 141, 255, 0.16);     /* Nền mờ accent: mục sidebar đang chọn, chip accent, hàng được chọn */
   --accent-border: rgba(77, 141, 255, 0.45); /* Viền thẻ/chip accent, viền input khi focus */
   --accent-glow: rgba(77, 141, 255, 0.40);   /* Bóng sáng (box-shadow glow) quanh nút chính, thẻ nổi bật */
@@ -74,32 +74,32 @@
 :root[data-theme="light"] {
 
   /* ---------- FILL ---------- */
-  --fill-0: #E9EFF8;  /* Tầng thấp nhất: TitleBar, vùng chìm */
-  --fill-1: #F4F7FC;  /* Nền app/Main (base của gradient), sidebar */
+  --fill-0: #EFEFEF;  /* Tầng thấp nhất: TitleBar, vùng chìm */
+  --fill-1: #F7F7F7;  /* Nền app/Main, sidebar */
   --fill-2: #FFFFFF;  /* Nền thẻ cấp 1, popover, dropdown */
-  --fill-3: #F8FAFD;  /* Thẻ lồng, ô input, hover hàng bảng */
-  --fill-4: #EBF1FB;  /* Hover/selected trong thẻ, chip nền */
-  --fill-glass: rgba(255, 255, 255, 0.70); /* Thẻ kính mờ trên gradient, kèm backdrop-blur */
-  --fill-track: rgba(15, 26, 46, 0.10);    /* Phần nền chưa lấp của progress bar, track slider */
-  --fill-inverse: #0F1A2E;        /* Nền tối trong light theme: nút phụ tối, chip đảo màu */
-  --fill-inverse-hover: #1E2D4A;  /* Hover của nền đảo màu */
+  --fill-3: #FAFAFA;  /* Thẻ lồng, ô input, hover hàng bảng */
+  --fill-4: #EDEDED;  /* Hover/selected trong thẻ, chip nền */
+  --fill-glass: rgba(255, 255, 255, 0.72); /* Thẻ kính mờ trên gradient, kèm backdrop-blur */
+  --fill-track: rgba(10, 10, 10, 0.10);    /* Phần nền chưa lấp của progress bar, track slider */
+  --fill-inverse: #171717;        /* Nền tối trong light theme: nút phụ tối, chip đảo màu */
+  --fill-inverse-hover: #2A2A2A;  /* Hover của nền đảo màu */
 
   /* ---------- LINE ---------- */
-  --line-1: rgba(15, 26, 46, 0.10); /* Viền mảnh mặc định của thẻ, divider nhẹ */
-  --line-2: #DCE4F2;  /* Viền input, nút phụ, divider rõ hơn */
-  --line-3: #C5D2E8;  /* Viền hover/focus nhẹ, thẻ được chọn, divider nhấn mạnh */
+  --line-1: rgba(10, 10, 10, 0.09); /* Viền mảnh mặc định của thẻ, divider nhẹ */
+  --line-2: #E3E3E3;  /* Viền input, nút phụ, divider rõ hơn */
+  --line-3: #C7C7C7;  /* Viền hover/focus nhẹ, thẻ được chọn, divider nhấn mạnh */
   --line-inverse: rgba(255, 255, 255, 0.20); /* Viền/divider nằm TRÊN nền fill-inverse */
 
   /* ---------- CONTRAST ---------- */
-  --contrast-high: #0F1A2E;      /* Chữ chính */
-  --contrast-mid: #475775;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ */
-  --contrast-low: #6B7A96;       /* Chữ mờ, icon mặc định, trạng thái vô hiệu hóa */
+  --contrast-high: #141414;      /* Chữ chính */
+  --contrast-mid: #525252;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ */
+  --contrast-low: #737373;       /* Chữ mờ, icon mặc định, trạng thái vô hiệu hóa */
 
-  --contrast-inverse-high: #FFFFFF; /* Chữ chính trên nền fill-inverse (nền tối) */
-  --contrast-inverse-mid: #B4C0D6;  /* Chữ phụ trên nền đảo màu */
-  --contrast-inverse-low: #9AA8C2;  /* Chữ mờ trên nền đảo màu */
+  --contrast-inverse-high: #FAFAFA; /* Chữ chính trên nền fill-inverse (nền tối) */
+  --contrast-inverse-mid: #BDBDBD;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #9A9A9A;  /* Chữ mờ trên nền đảo màu */
 
-  --on-hue: #0F1A2E; /* Chữ trên nền đặc của màu highlight. Riêng indigo dùng #FFFFFF */
+  --on-hue: #141414; /* Chữ trên nền đặc của màu highlight. Riêng indigo dùng #FFFFFF */
 
   /* ---------- ACCENT ---------- */
   --accent: #2F6BFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ */

@@ -351,7 +351,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 [data-theme="light"] #cd-search-wrap:focus-within #cd-search-box {
-  box-shadow: var(--shadow-dropdown, 0 10px 24px rgba(15, 26, 46, 0.14)) !important;
+  box-shadow: var(--shadow-dropdown, 0 10px 24px rgba(0, 0, 0, 0.16)) !important;
 }
 
 #cd-search-wrap:focus-within #cd-search-input {
@@ -1346,7 +1346,7 @@ body.cd-sidebar-collapsed #cd-sidebar-rail {
 }
 
 [data-theme="light"] #cd-rail-floating-tooltip {
-  box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+  box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(0, 0, 0, 0.16));
 }
 
 #cd-rail-floating-tooltip.is-visible {

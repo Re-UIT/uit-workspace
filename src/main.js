@@ -855,10 +855,10 @@ const buildLucideBgUrl = (name, strokeColor, strokeWidth = 2) =>
     })
   )}")`;
 
-const LUCIDE_CHEVRON_DOWN_DARK = buildLucideBgUrl('chevron-down', '#8C9BB8', 2);
-const LUCIDE_CHEVRON_DOWN_DARK_HOVER = buildLucideBgUrl('chevron-down', '#DCE4F2', 2);
-const LUCIDE_CHEVRON_DOWN_LIGHT = buildLucideBgUrl('chevron-down', '#475775', 2);
-const LUCIDE_CHEVRON_DOWN_LIGHT_HOVER = buildLucideBgUrl('chevron-down', '#0F1A2E', 2);
+const LUCIDE_CHEVRON_DOWN_DARK = buildLucideBgUrl('chevron-down', '#8A8A8A', 2);
+const LUCIDE_CHEVRON_DOWN_DARK_HOVER = buildLucideBgUrl('chevron-down', '#F5F5F5', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT = buildLucideBgUrl('chevron-down', '#525252', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT_HOVER = buildLucideBgUrl('chevron-down', '#141414', 2);
 
 const ASSETS = {
   navIcons: NAV_ICONS,
@@ -901,10 +901,10 @@ function getGlobalTitlebarCss() {
       left: 0 !important;
       right: 0 !important;
       height: 36px !important;
-      background-color: var(--col-titlebar-bg, var(--col-pri-nav, #161b22)) !important;
+      background-color: var(--col-titlebar-bg, var(--col-pri-nav, #171717)) !important;
       border-bottom: none !important;
       box-shadow: var(--shadow-titlebar, var(--shadow-nav, none)) !important;
-      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
+      color: var(--col-titlebar-text, var(--col-head-text, #F5F5F5)) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
@@ -933,7 +933,7 @@ function getGlobalTitlebarCss() {
       min-width: 0 !important;
       margin-left: 8px !important;
       padding-left: 10px !important;
-      border-left: 1px solid color-mix(in srgb, var(--col-out-nav, #30363d) 70%, transparent) !important;
+      border-left: 1px solid color-mix(in srgb, var(--col-out-nav, #2E2E2E) 70%, transparent) !important;
       overflow: hidden !important;
     }
 
@@ -953,7 +953,7 @@ function getGlobalTitlebarCss() {
       font-size: 0.78rem !important;
       font-weight: 600 !important;
       letter-spacing: 0.2px !important;
-      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
+      color: var(--col-titlebar-text, var(--col-head-text, #F5F5F5)) !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -983,7 +983,7 @@ function getGlobalTitlebarCss() {
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
-      color: var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e)) !important;
+      color: var(--col-titlebar-btn-text, var(--col-sec-text, #A3A3A3)) !important;
       cursor: pointer !important;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
       -webkit-app-region: no-drag !important;
@@ -1000,13 +1000,13 @@ function getGlobalTitlebarCss() {
 
     .cd-titlebar-btn:hover,
     .cd-titlebar-btn[aria-expanded="true"] {
-      background-color: var(--col-titlebar-btn-hover-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 10%, transparent)) !important;
-      border-color: color-mix(in srgb, var(--col-out-nav, #30363d) 55%, transparent) !important;
-      color: var(--col-titlebar-btn-hover-text, var(--col-head-text, #f0f6fc)) !important;
+      background-color: var(--col-titlebar-btn-hover-bg, color-mix(in srgb, var(--col-head-text, #F5F5F5) 10%, transparent)) !important;
+      border-color: color-mix(in srgb, var(--col-out-nav, #2E2E2E) 55%, transparent) !important;
+      color: var(--col-titlebar-btn-hover-text, var(--col-head-text, #F5F5F5)) !important;
     }
 
     .cd-titlebar-btn:active {
-      background-color: var(--col-titlebar-btn-active-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 16%, transparent)) !important;
+      background-color: var(--col-titlebar-btn-active-bg, color-mix(in srgb, var(--col-head-text, #F5F5F5) 16%, transparent)) !important;
       color: var(--col-titlebar-btn-active-text, var(--col-hi-text, #ffffff)) !important;
     }
 
@@ -1077,7 +1077,7 @@ function getGlobalTitlebarCss() {
       width: 100vw !important;
       height: calc(100vh - 36px) !important;
       z-index: 2147483640 !important;
-      background-color: var(--col-pri-bg, #0d1117) !important;
+      background-color: var(--col-pri-bg, #121212) !important;
       display: flex !important;
     }
 
@@ -1193,7 +1193,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
       position: fixed !important;
       inset: 0 !important;
       z-index: 2147483646 !important;
-      background-color: var(--col-pri-bg, #0d1117) !important;
+      background-color: var(--col-pri-bg, #121212) !important;
     }
   `,
   getGlobalTitlebarCss(),
@@ -1605,9 +1605,9 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
       } else {
         document.documentElement?.removeAttribute('data-theme');
         document.getElementById('cd-custom-theme-style')?.remove();
-        if (window.__lastOverlaySymbolColor !== '#8b949e') {
-          window.__lastOverlaySymbolColor = '#8b949e';
-          console.debug('__UIT_TITLEBAR_OVERLAY__' + JSON.stringify({ symbolColor: '#8b949e' }));
+        if (window.__lastOverlaySymbolColor !== '#A3A3A3') {
+          window.__lastOverlaySymbolColor = '#A3A3A3';
+          console.debug('__UIT_TITLEBAR_OVERLAY__' + JSON.stringify({ symbolColor: '#A3A3A3' }));
         }
       }
 
@@ -2217,12 +2217,12 @@ function createWindow() {
     height: 720,
     minWidth: 880,
     minHeight: 480,
-    backgroundColor: '#0d1117',
+    backgroundColor: '#121212',
     titleBarStyle: 'hidden',
     ...(process.platform !== 'darwin' ? {
       titleBarOverlay: {
         color: 'rgba(0,0,0,0)',
-        symbolColor: '#8b949e',
+        symbolColor: '#A3A3A3',
         height: 36
       },
     } : {}),
