@@ -2153,9 +2153,11 @@
         e.preventDefault();
         const delta = e.key === 'ArrowDown' ? 1 : -1;
         activeIndex = (activeIndex + delta + currentMatches.length) % currentMatches.length;
-        searchResults.querySelectorAll('.cd-search-item').forEach((el, i) => {
+        const items = searchResults.querySelectorAll('.cd-search-item');
+        items.forEach((el, i) => {
           el.classList.toggle('is-selected', i === activeIndex);
         });
+        items[activeIndex]?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const chosen = currentMatches[activeIndex];
