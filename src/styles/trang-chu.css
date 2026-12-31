@@ -1115,7 +1115,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 9px;
   padding: 10px 14px;
   background: transparent;
@@ -1168,14 +1168,6 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-legend-dot.is-scheduled {
   background-color: var(--green);
-}
-
-[data-theme="light"] .cd-tkb-cancel-legend-dot.is-pending {
-  background-color: #f59e0b;
-}
-
-[data-theme="light"] .cd-tkb-cancel-legend-dot.is-scheduled {
-  background-color: #10b981;
 }
 
 /* Chấm màu trạng thái ở góc trên trái mỗi lớp nghỉ (vàng: chưa có lịch bù, xanh lá: đã có lịch bù) */
