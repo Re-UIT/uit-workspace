@@ -1823,6 +1823,16 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   background-color: var(--red);
 }
 
+#cd-schedule-content .cd-tkb-makeup-status-chip.is-highlight {
+  animation: cd-tkb-chip-flash 1.2s ease;
+}
+
+@keyframes cd-tkb-chip-flash {
+  0%, 100% { box-shadow: none; }
+  25%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 40%, transparent); }
+  75%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
+}
+
 /* Khối thời gian phía trên căn giữa với đường nét đứt */
 #cd-schedule-content .cd-tkb-tl-time-row {
   position: relative;
@@ -1900,6 +1910,9 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   top: 0;
   left: 50%;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 12px;
   height: 12px;
   background-color: var(--tl-dot-color);
@@ -1907,8 +1920,85 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--tl-dot-ring);
   transform: translate(-50%, -50%);
-  transition: background-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-width 0.2s ease;
   pointer-events: none;
+}
+
+/* Chấm của lớp nghỉ có lịch học bù → đổi thành chip mũi tên có thể nhấn */
+#cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot {
+  width: auto;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  color: var(--green-contrast);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--green) 18%, var(--fill-1));
+  border: 1.5px solid color-mix(in srgb, var(--green) 40%, transparent);
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+#cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] #cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot {
+  background-color: color-mix(in srgb, var(--green) 14%, var(--fill-2));
+}
+
+/* Floating tooltip cho phòng học — dùng chung style với titlebar tooltip */
+#cd-tkb-room-tooltip {
+  position: fixed;
+  z-index: 9500;
+  visibility: hidden;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--contrast-mid);
+  white-space: nowrap;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transform-origin: top center;
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="light"] #cd-tkb-room-tooltip {
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+}
+
+#cd-tkb-room-tooltip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 /* Sóng radar lan ra từ bên dưới chấm mốc của môn đang học */

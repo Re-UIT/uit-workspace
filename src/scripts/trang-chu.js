@@ -1967,6 +1967,38 @@
   };
 
   /**
+   * Floating tooltip cho phòng học — dùng chung kiểu với titlebar tooltip.
+   */
+  const showRoomTooltip = (anchor, text) => {
+    let tip = document.getElementById('cd-tkb-room-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'cd-tkb-room-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tip);
+    }
+    tip.textContent = text;
+    tip.classList.remove('is-visible');
+    // Đo vị trí sau khi set text để có tipRect chính xác
+    requestAnimationFrame(() => {
+      const rect = anchor.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(
+        rect.left + rect.width / 2 - tipRect.width / 2,
+        window.innerWidth - tipRect.width - 8
+      ));
+      tip.style.top = `${Math.round(rect.bottom + 6)}px`;
+      tip.style.left = `${Math.round(left)}px`;
+      tip.classList.add('is-visible');
+    });
+  };
+
+  const hideRoomTooltip = () => {
+    document.getElementById('cd-tkb-room-tooltip')?.classList.remove('is-visible');
+  };
+
+  /**
    * Giải mã mã phòng học UIT thành mô tả đầy đủ.
    * Quy tắc:
    *   A/B/C/E + số  → Toà X, tầng Y, phòng Z
@@ -2402,6 +2434,33 @@
           if (item.makeupDetail) {
             makeupChipEl.title = item.makeupDetail;
           }
+
+          // Dot → chip mũi tên khi có lịch học bù
+          if (item.hasMakeupSchedule && dotEl && liEl) {
+            liEl.dataset.hasMakeup = "1";
+            dotEl.textContent = '';
+            const arrowIcon = window.__createLucideIcon?.('arrow-up-right', {
+              width: 10, height: 10, 'stroke-width': 2.5
+            });
+            if (arrowIcon) dotEl.appendChild(arrowIcon);
+            const makeupLabel = item.makeupDetail || 'Xem lịch học bù';
+            dotEl.setAttribute('aria-label', makeupLabel);
+            dotEl.setAttribute('title', makeupLabel);
+            dotEl.setAttribute('role', 'button');
+            dotEl.setAttribute('tabindex', '0');
+            dotEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (item.makeupDetail) {
+                const chip = liEl.querySelector('.cd-tkb-makeup-status-chip');
+                chip?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                chip?.classList.add('is-highlight');
+                setTimeout(() => chip?.classList.remove('is-highlight'), 1200);
+              }
+            });
+            dotEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') dotEl.click();
+            });
+          }
         }
       } else {
         makeupRowEl?.remove();
@@ -2421,8 +2480,10 @@
           roomText.textContent = item.room;
           const desc = describeRoom(item.room);
           if (desc) {
-            roomText.title = desc;
+            roomText.dataset.roomDesc = desc;
             roomText.style.cursor = 'help';
+            roomText.addEventListener('mouseenter', () => showRoomTooltip(roomText, desc));
+            roomText.addEventListener('mouseleave', hideRoomTooltip);
           }
         }
       } else {
