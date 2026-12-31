@@ -188,92 +188,126 @@ html.uit-webview-active #cd-search-toggle-btn {
   width: 34px !important;
 }
 
-/* Thanh tìm kiếm trên thanh tiêu đề */
+/* Thanh tìm kiếm thông minh trên thanh tiêu đề */
 #cd-search-wrap {
   position: absolute !important;
   top: 0 !important;
   left: 50% !important;
-  z-index: 1 !important;
-  display: flex !important;
-  align-items: center !important;
-  width: clamp(180px, 34vw, 480px) !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: clamp(200px, 36vw, 480px) !important;
   min-width: 0 !important;
-  max-width: calc(100% - 600px) !important;
+  max-width: calc(100% - 580px) !important;
   height: 100% !important;
   margin: 0 !important;
   transform: translateX(-50%) !important;
   -webkit-app-region: no-drag !important;
 }
 
+#cd-search-box {
+  position: absolute !important;
+  top: 4px !important;
+  right: 0 !important;
+  left: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition:
+    top 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    right 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    border-radius 0.16s ease,
+    box-shadow 0.18s ease !important;
+}
+
 #cd-search-icon {
   position: absolute !important;
   top: 50% !important;
-  left: 11px !important;
+  left: 12px !important;
+  z-index: 2 !important;
   width: 14px !important;
   height: 14px !important;
   color: var(--contrast-low) !important;
+  opacity: 1 !important;
   transform: translateY(-50%) !important;
-  transition: color 0.15s ease !important;
+  transition: color 0.15s ease, opacity 0.12s ease !important;
   pointer-events: none !important;
 }
 
 #cd-search-input {
+  display: block !important;
   box-sizing: border-box !important;
   width: 100% !important;
   min-width: 0 !important;
   height: 28px !important;
-  padding: 0 76px 0 32px !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  padding: 0 94px 0 34px !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.8rem !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
   line-height: 1 !important;
-  color: var(--contrast-mid) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent) !important;
+  color: var(--contrast-high) !important;
+  background-color: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
   outline: none !important;
   box-shadow: none !important;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+  transition:
+    height 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease !important;
   -webkit-app-region: no-drag !important;
 }
 
 #cd-search-input::placeholder {
-  color: var(--contrast-mid) !important;
-  opacity: 0.8 !important;
+  color: var(--contrast-low) !important;
+  opacity: 1 !important;
   transition: color 0.15s ease !important;
 }
 
-#cd-search-wrap:hover #cd-search-input {
-  color: var(--contrast-high) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+/* Trạng thái Hover (chưa focus) */
+#cd-search-box:hover:not(:focus-within) #cd-search-input {
+  background-color: var(--fill-1) !important;
+  border-color: var(--line-2) !important;
 }
 
-#cd-search-wrap:hover #cd-search-icon,
-#cd-search-wrap:hover #cd-search-input::placeholder {
-  color: var(--contrast-high) !important;
-}
-
-#cd-search-input:focus {
-  color: var(--contrast-high) !important;
+[data-theme="light"] #cd-search-box:hover:not(:focus-within) #cd-search-input {
   background-color: var(--fill-2) !important;
-  border-color: var(--accent-border) !important;
-  box-shadow: 0 0 0 2px var(--accent-bg) !important;
+  border-color: var(--line-2) !important;
 }
 
-#cd-search-wrap:focus-within #cd-search-icon {
-  color: var(--accent-contrast) !important;
+#cd-search-box:hover:not(:focus-within) #cd-search-icon,
+#cd-search-box:hover:not(:focus-within) #cd-search-input::placeholder {
+  color: var(--contrast-mid) !important;
 }
 
+#cd-search-box:hover:not(:focus-within) #cd-search-hints kbd {
+  border-color: var(--line-2) !important;
+}
+
+[data-theme="light"] #cd-search-box:hover:not(:focus-within) #cd-search-hints kbd {
+  border-color: var(--line-3) !important;
+}
+
+/* Cụm phím tắt Ctrl + K */
 #cd-search-hints {
   position: absolute !important;
   top: 50% !important;
-  right: 7px !important;
-  display: flex !important;
+  right: 10px !important;
+  z-index: 2 !important;
+  display: inline-flex !important;
   align-items: center !important;
-  gap: 3px !important;
-  opacity: 0.85 !important;
+  gap: 5px !important;
+  opacity: 1 !important;
   transform: translateY(-50%) !important;
-  transition: opacity 0.15s ease !important;
+  transition: opacity 0.12s ease !important;
   pointer-events: none !important;
 }
 
@@ -282,30 +316,67 @@ html.uit-webview-active #cd-search-toggle-btn {
   align-items: center !important;
   justify-content: center !important;
   box-sizing: border-box !important;
-  min-width: 17px !important;
-  height: 16px !important;
-  padding: 0 4px !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
-  font-size: 0.57rem !important;
-  font-weight: 600 !important;
+  min-width: 21px !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  font-family: var(--font-heading) !important;
+  font-size: 0.65rem !important;
+  font-weight: 500 !important;
   line-height: 1 !important;
-  color: var(--contrast-mid) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent) !important;
-  border: 1px solid var(--line-1) !important;
+  color: var(--contrast-low) !important;
+  background-color: transparent !important;
+  border: 1px solid var(--line-3) !important;
   border-radius: 4px !important;
+  transition: border-color 0.15s ease, color 0.15s ease !important;
 }
 
+.cd-search-hint-plus {
+  font-family: var(--font-heading) !important;
+  font-size: 0.68rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--contrast-low) !important;
+}
+
+/* Trạng thái đang nhập (Focus): khung kép --fill-2 bao ngoài ô nhập --fill-3 viền xanh */
+#cd-search-wrap:focus-within #cd-search-box {
+  top: 2px !important;
+  right: -6px !important;
+  left: -6px !important;
+  padding: 5px !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-2) !important;
+  border-radius: 11px !important;
+  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(0, 0, 0, 0.45)) !important;
+}
+
+[data-theme="light"] #cd-search-wrap:focus-within #cd-search-box {
+  box-shadow: var(--shadow-dropdown, 0 10px 24px rgba(15, 26, 46, 0.14)) !important;
+}
+
+#cd-search-wrap:focus-within #cd-search-input {
+  height: 32px !important;
+  padding: 0 13px !important;
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-3) !important;
+  border-color: var(--accent-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+#cd-search-wrap:focus-within #cd-search-icon,
 #cd-search-wrap:focus-within #cd-search-hints {
   opacity: 0 !important;
 }
 
 #cd-search-results {
   position: absolute !important;
-  top: calc(100% + 6px) !important;
+  top: 50px !important;
   left: 50% !important;
   z-index: 2147483647 !important;
   overflow-y: auto !important;
-  width: max(100%, min(340px, calc(100vw - 24px))) !important;
+  box-sizing: border-box !important;
+  width: max(calc(100% + 12px), min(340px, calc(100vw - 24px))) !important;
   max-width: calc(100vw - 24px) !important;
   max-height: 340px !important;
   transform: translateX(-50%) !important;
@@ -324,22 +395,44 @@ html.uit-webview-active #cd-search-toggle-btn {
 
   #cd-titlebar.is-compact-search-open #cd-search-wrap {
     position: fixed !important;
-    top: 36px !important;
-    right: 8px !important;
-    left: 8px !important;
-    display: flex !important;
+    top: 40px !important;
+    right: 12px !important;
+    left: 12px !important;
+    display: block !important;
     width: auto !important;
     max-width: none !important;
-    height: 38px !important;
-    background-color: var(--fill-2) !important;
-    border: 1px solid var(--line-2) !important;
-    border-radius: 8px !important;
-    box-shadow: var(--shadow-dropdown) !important;
+    height: 44px !important;
     transform: none !important;
   }
 
+  #cd-titlebar.is-compact-search-open #cd-search-box,
+  #cd-titlebar.is-compact-search-open #cd-search-wrap:focus-within #cd-search-box {
+    top: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    padding: 5px !important;
+    background-color: var(--fill-2) !important;
+    border-color: var(--line-2) !important;
+    border-radius: 11px !important;
+    box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(0, 0, 0, 0.45)) !important;
+  }
+
   #cd-titlebar.is-compact-search-open #cd-search-input {
+    height: 32px !important;
+    padding: 0 13px !important;
+    background-color: var(--fill-3) !important;
+    border-color: var(--accent-border) !important;
     border-radius: 8px !important;
+  }
+
+  #cd-titlebar.is-compact-search-open #cd-search-icon,
+  #cd-titlebar.is-compact-search-open #cd-search-hints {
+    opacity: 0 !important;
+  }
+
+  #cd-titlebar.is-compact-search-open #cd-search-results {
+    top: 48px !important;
+    width: 100% !important;
   }
 }
 

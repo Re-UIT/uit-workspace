@@ -1024,7 +1024,7 @@
     if (!window.__cdSearchShortcutBound) {
       window.__cdSearchShortcutBound = true;
       window.addEventListener('resize', () => {
-        if (window.innerWidth > 480) {
+        if (window.innerWidth > 780) {
           document.getElementById('cd-titlebar')?.classList.remove('is-compact-search-open');
           document.getElementById('cd-search-toggle-btn')?.setAttribute('aria-expanded', 'false');
         }
@@ -1052,7 +1052,7 @@
           if (document.documentElement.classList.contains('uit-config-modal-open')) return;
           e.preventDefault();
           const tb = document.getElementById('cd-titlebar');
-          if (tb && window.innerWidth <= 480) {
+          if (tb && window.innerWidth <= 780) {
             tb.classList.add('is-compact-search-open');
             document.getElementById('cd-search-toggle-btn')?.setAttribute('aria-expanded', 'true');
           }

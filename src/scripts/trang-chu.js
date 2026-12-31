@@ -603,6 +603,7 @@
       e.stopPropagation();
       const willOpen = !menu.classList.contains("is-open");
       closeAllGpaDropdowns();
+      closeCancelledNoticeDropdown();
       setOpen(willOpen);
     });
 
@@ -2126,6 +2127,7 @@
       e.stopPropagation();
       const wrap = document.getElementById("cd-tkb-cancel-wrap");
       const willOpen = Boolean(wrap && !wrap.classList.contains("is-open"));
+      closeAllGpaDropdowns();
       setCancelledNoticeDropdownOpen(willOpen);
     });
   };
