@@ -3035,6 +3035,13 @@
       class: "cd-shortcut-fallback-svg",
     }) || document.createElement("span");
 
+  window.__injectMockSchedule = (tiets) => {
+    const payload = { tiets };
+    window.__uitTkbCurrentPayload = payload;
+    window.__uitTkbCache = payload;
+    renderTodayScheduleFromApi(payload, window.__uitScheduleDayOffset || 0);
+  };
+
   const renderWebShortcuts = () => {
     const container = document.getElementById("cd-shortcuts-content");
     const template = document.getElementById("cd-shortcut-item-template");
