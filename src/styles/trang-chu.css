@@ -357,7 +357,7 @@
 
 .cd-folder-note {
   margin: 0;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.42;
   color: var(--contrast-low);
@@ -370,7 +370,7 @@
   gap: 3px;
   overflow: hidden;
   margin-top: auto;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--accent-contrast);
@@ -421,7 +421,7 @@
   width: 100%;
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.65;
   letter-spacing: 0.04em;
@@ -1140,7 +1140,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   gap: 6px 14px;
   padding: 8px 14px;
   font-family: var(--font-sans);
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
   color: var(--contrast-low);
@@ -1292,7 +1292,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-item-code {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   line-height: 1.25;
@@ -1304,7 +1304,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   display: inline-flex;
   align-items: center;
   padding: 2px 6px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.03em;
@@ -1512,7 +1512,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   justify-self: end;
   gap: 5px;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1;
   color: var(--contrast-low);
@@ -1787,7 +1787,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   gap: 6px;
   padding: 3px 10px;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.01em;
@@ -1847,7 +1847,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content .cd-tkb-tl-time-stack .cd-tkb-period-text {
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0.02em;
@@ -2003,7 +2003,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content .cd-tkb-tl-code {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   line-height: 1.25;
@@ -2074,7 +2074,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 }
 
 #cd-schedule-content .cd-tkb-tl-row-label {
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--tl-body-label);
@@ -2101,7 +2101,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   display: inline-flex;
   align-items: center;
   padding: 2px 6px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.03em;

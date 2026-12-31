@@ -93,36 +93,19 @@
 </section>
 
 <template id="cd-user-stat-card-template">
-  <a class="cd-user-stat-card cd-folder-card">
-    <div class="cd-folder-sheet">
-      <div class="cd-folder-sheet-head">
-        <span class="cd-folder-sheet-kicker"></span>
-      </div>
-      <div class="cd-user-stat-value"></div>
-      <p class="cd-user-stat-desc"></p>
-      <div class="cd-user-stat-progress">
-        <div class="cd-user-stat-progress-bar"></div>
-      </div>
+  <a class="cd-user-stat-card">
+    <div class="cd-user-stat-head">
+      <h4 class="cd-user-stat-label">
+        <span class="cd-user-stat-label-text"></span>
+      </h4>
     </div>
-    <div class="cd-folder-front">
-      <div class="cd-folder-tab">
-        <h4 class="cd-user-stat-label">
-          <span class="cd-user-stat-label-text"></span>
-        </h4>
-      </div>
-      <div class="cd-folder-fillet" aria-hidden="true">
-        <svg viewBox="0 0 13 12" width="13" height="12" focusable="false">
-          <path class="cd-folder-fillet-fill" d="M0 0 H1 C1 6.5 5.5 11 13 11 V12 H0 Z" />
-          <path class="cd-folder-fillet-stroke" d="M0.5 0 C0.5 6.5 5.5 11.5 13 11.5" fill="none" stroke-width="1" />
-        </svg>
-      </div>
-      <div class="cd-folder-bridge" aria-hidden="true"></div>
-      <div class="cd-folder-shoulder" aria-hidden="true"></div>
-      <div class="cd-folder-body">
-        <p class="cd-folder-note"></p>
-        <span class="cd-folder-link-hint"></span>
-      </div>
+    <div class="cd-user-stat-value"></div>
+    <p class="cd-user-stat-desc"></p>
+    <div class="cd-user-stat-progress">
+      <div class="cd-user-stat-progress-bar"></div>
     </div>
+    <p class="cd-folder-note"></p>
+    <span class="cd-folder-link-hint"></span>
   </a>
 </template>
 

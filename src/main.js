@@ -868,6 +868,7 @@ const ASSETS = {
   trangChuHtml: readAsset('layouts/trang-chu.html'),
   tkbHtml: readAsset('layouts/tkb.html'),
   themeCss: readAssetFromCandidates(['styles/theme.css', 'src/styles/theme.css', 'theme.css']),
+  reuiCss: readAssetFromCandidates(['styles/reui-components.css', 'src/styles/reui-components.css']),
   shellCss: readAssetFromCandidates(['styles/shell.css', 'src/styles/shell.css', 'shell.css']),
   trangChuCss: readAsset('styles/trang-chu.css'),
   hoSoCss: readAsset('styles/ho-so.css'),
@@ -1204,12 +1205,14 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.diemRenLuyenCss,
   ASSETS.configModalCss,
   ASSETS.gradeLootboxCss,
-  ASSETS.lootboxLensCss
+  ASSETS.lootboxLensCss,
+  ASSETS.reuiCss
 ]);
 
 const EXTERNAL_COMBINED_CSS = [
   getGlobalTitlebarCss(),
-  ASSETS.configModalCss
+  ASSETS.configModalCss,
+  ASSETS.reuiCss
 ].join('\n');
 
 function getEarlyBootstrapScript(useCustomShell, themeState = null) {

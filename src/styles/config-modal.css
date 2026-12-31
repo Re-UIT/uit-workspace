@@ -182,7 +182,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-sidebar-title {
-  font-size: 0.64rem !important;
+  font-size: 0.75rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
   color: var(--contrast-mid, var(--col-sec-text, #a0aec8)) !important;
@@ -390,7 +390,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-field label {
-  font-size: 0.72rem !important;
+  font-size: 0.75rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.45px !important;
   color: var(--col-sec-text) !important;
@@ -530,7 +530,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-theme-badge {
   padding: 2px 8px !important;
-  font-size: 0.72rem !important;
+  font-size: 0.75rem !important;
   font-weight: 600 !important;
   color: var(--col-accent) !important;
   background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
@@ -564,7 +564,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   overflow: hidden !important;
   margin-top: 2px !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-  font-size: 0.74rem !important;
+  font-size: 0.75rem !important;
   color: var(--col-sec-text) !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
