@@ -32,11 +32,11 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   box-sizing: border-box !important;
   padding: 24px !important;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-  background-color: rgba(4, 7, 15, 0.72) !important;
+  background-color: color-mix(in srgb, var(--fill-0) 72%, transparent) !important;
 }
 
 [data-theme="light"] .cd-config-overlay {
-  background-color: rgba(15, 26, 46, 0.52) !important;
+  background-color: color-mix(in srgb, var(--fill-0) 52%, transparent) !important;
 }
 
 .cd-config-overlay[hidden] {
