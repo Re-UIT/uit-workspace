@@ -1727,6 +1727,7 @@ body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd
   width: 56px;
   height: 56px;
   object-fit: contain;
+  filter: var(--filter-titlebar-icon, none);
   animation: cd-curtain-pulse 1.4s ease-in-out infinite;
 }
 

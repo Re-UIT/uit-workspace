@@ -125,7 +125,7 @@ const { ipcRenderer, contextBridge } = require('electron');
         const curtain = document.getElementById('cd-boot-curtain');
         if (curtain) {
           curtain.style.cssText =
-            'position:fixed;inset:0;z-index:2147483646;background-color:var(--col-pri-bg, #0d1117);' +
+            'position:fixed;inset:0;z-index:2147483646;background-color:var(--col-pri-bg, #121212);' +
             'opacity:1;display:flex;align-items:center;justify-content:center;' +
             'transition:opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);pointer-events:none;';
         }

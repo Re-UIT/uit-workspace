@@ -705,7 +705,7 @@ function getNativePopupWindowOptions(parentWindow) {
   };
 }
 
-const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo.svg');
+const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo-white.svg');
 
 const lucide = require('lucide');
 
@@ -2218,6 +2218,7 @@ function createWindow() {
     minWidth: 880,
     minHeight: 480,
     backgroundColor: '#121212',
+    icon: resolveAssetFullPath('build/icon.ico') || resolveAssetFullPath('build/icon.png') || undefined,
     titleBarStyle: 'hidden',
     ...(process.platform !== 'darwin' ? {
       titleBarOverlay: {

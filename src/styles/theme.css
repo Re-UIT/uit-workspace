@@ -47,6 +47,9 @@
   --accent-border: rgba(77, 141, 255, 0.45); /* Viền thẻ/chip accent, viền input khi focus */
   --accent-glow: rgba(77, 141, 255, 0.40);   /* Bóng sáng (box-shadow glow) quanh nút chính, thẻ nổi bật */
 
+  /* Logo trắng (uit-logo-white.svg) hiển thị nguyên màu trên nền tối */
+  --filter-titlebar-icon: none;
+
   /* ---------- HUE: 9 màu highlight, mỗi màu 2 bản ----------
      {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
      {hue}-contrast = bản sáng hơn, dùng làm chữ/icon trên nền tối
@@ -111,6 +114,9 @@
   --accent-bg: rgba(47, 107, 255, 0.12);     /* Nền mờ accent: mục sidebar đang chọn, chip accent */
   --accent-border: rgba(47, 107, 255, 0.40); /* Viền chip accent, viền input focus */
   --accent-glow: rgba(47, 107, 255, 0.30);   /* Bóng sáng quanh nút chính */
+
+  /* Logo trắng đảo sang đen trên nền sáng */
+  --filter-titlebar-icon: invert(100%);
 
   /* ---------- HUE (light) ----------
      {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
