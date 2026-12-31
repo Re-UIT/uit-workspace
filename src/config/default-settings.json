@@ -17,7 +17,8 @@
     "semiAnon": false,
     "anonLocked": false,
     "maskStats": false,
-    "contentProtection": false
+    "contentProtection": false,
+    "hideRailAvatar": false
   },
   "experimental": {
     "funLootbox": false,

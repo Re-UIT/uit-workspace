@@ -8,6 +8,7 @@
     anonOverrides: 'uit_cfg_anon_overrides',
     maskStats: 'uit_cfg_mask_stats',
     contentProtection: 'uit_cfg_content_protection',
+    hideRailAvatar: 'uit_cfg_hide_rail_avatar',
     funLootbox: 'uit_cfg_fun_lootbox',
     funLootboxLens: 'uit_cfg_fun_lootbox_lens',
     funNoClassConfetti: 'uit_cfg_fun_no_class_confetti'
@@ -29,7 +30,8 @@
         semiAnon: Boolean(raw?.privacy?.semiAnon),
         anonLocked: Boolean(raw?.privacy?.anonLocked),
         maskStats: Boolean(raw?.privacy?.maskStats),
-        contentProtection: Boolean(raw?.privacy?.contentProtection)
+        contentProtection: Boolean(raw?.privacy?.contentProtection),
+        hideRailAvatar: Boolean(raw?.privacy?.hideRailAvatar)
       },
       experimental: {
         funLootbox: Boolean(raw?.experimental?.funLootbox),
@@ -136,6 +138,9 @@
     return stored === '1';
   };
 
+  const isHideRailAvatarEnabled = () =>
+    readBoolSetting(STORAGE_KEYS.hideRailAvatar, getDefaultSettings().privacy.hideRailAvatar);
+
   const getAnonOverrides = () => {
     const data = readJson(STORAGE_KEYS.anonOverrides, {});
     if (!data || typeof data !== 'object') return {};
@@ -222,6 +227,7 @@
     document.body.classList.toggle('cd-mask-unmodified-meta', maskEnabled && !metaModified);
     document.body.classList.toggle('cd-fun-lootbox-enabled', isFunLootboxEnabled());
     document.body.classList.toggle('cd-fun-confetti-enabled', isFunNoClassConfettiEnabled());
+    document.body.classList.toggle('cd-hide-rail-avatar', isHideRailAvatarEnabled());
   };
 
   // Hook navigator.mediaDevices.getDisplayMedia in renderer
@@ -1023,6 +1029,14 @@
       syncNativeContentProtection(enabled);
     });
 
+    const hideRailAvatarInput = document.getElementById('cd-cfg-hide-rail-avatar');
+    hideRailAvatarInput?.addEventListener('change', () => {
+      const enabled = hideRailAvatarInput.checked;
+      localStorage.setItem(STORAGE_KEYS.hideRailAvatar, enabled ? '1' : '0');
+      syncBodyPrivacyClasses();
+      window.__syncRailUserAvatar?.();
+    });
+
     // Appearance controls
     const schemeSelect = document.getElementById('cd-cfg-color-scheme');
     schemeSelect?.addEventListener('change', async () => {
@@ -1278,6 +1292,8 @@
     if (anonMetaInput) anonMetaInput.value = sanitizeAnonMeta(overrides.meta || '');
     if (maskStatsInput) maskStatsInput.checked = isMaskStatsEnabled();
     if (contentProtectionInput) contentProtectionInput.checked = isContentProtectionEnabled();
+    const hideRailAvatarInput = document.getElementById('cd-cfg-hide-rail-avatar');
+    if (hideRailAvatarInput) hideRailAvatarInput.checked = isHideRailAvatarEnabled();
     if (funLootboxInput) funLootboxInput.checked = funLootboxEnabled;
     if (lootboxLensBox) lootboxLensBox.hidden = !funLootboxEnabled;
     if (funLootboxLensSelect) funLootboxLensSelect.value = getFunLootboxLens();
@@ -1382,6 +1398,7 @@
   window.__uitConfig = {
     isSemiAnonEnabled,
     isSemiAnonLocked,
+    isHideRailAvatarEnabled,
     getEffectiveProfile,
     bindTrangChuAnonEditor,
     syncBodyPrivacyClasses,
