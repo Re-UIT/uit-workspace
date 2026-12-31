@@ -864,8 +864,8 @@ body.with-custom-shell > div.flex.min-h-screen {
   top: calc(36px + var(--cd-status-banner-height, 0px)) !important;
   right: 14px !important;
   bottom: 14px !important;
-  left: 260px !important;
-  /* Đặt cao hơn thanh bên để lớp phủ modal của portal có thể che toàn màn hình */
+  left: 82px !important;
+  /* Đặt cao hơn thanh bên khi có modal của portal mở để lớp phủ che toàn màn hình */
   z-index: 31 !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
@@ -874,7 +874,12 @@ body.with-custom-shell > div.flex.min-h-screen {
   background-color: var(--fill-1) !important;
   border: 1px solid var(--line-1) !important;
   border-radius: 12px !important;
-  transition: left 0.2s ease, top 0.15s ease;
+  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.15s ease;
+}
+
+html.uit-custom-shell body.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen,
+body.with-custom-shell.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen {
+  left: 282px !important;
 }
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
@@ -911,143 +916,106 @@ body:not(.is-drl) #cd-drl-view {
   display: none !important;
 }
 
-/* Thanh bên cố định (z-index 30 để modal trong vùng nội dung nằm phía trên) */
+/* Thanh bên 2 cột: thanh icon 48px bên trái + cột tab con mở rộng bên phải */
 #cd-sidebar {
   position: fixed;
   top: calc(36px + var(--cd-status-banner-height, 0px));
-  bottom: 0;
-  left: 0;
+  bottom: 14px;
+  left: 11px;
   z-index: 30;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: visible;
   box-sizing: border-box;
-  width: 260px;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background-color: var(--fill-0);
-  border-right: none;
-  box-shadow: var(--shadow-nav, none);
-  transition: transform 0.2s ease, top 0.15s ease;
+  font-family: var(--font-sans);
+  background: transparent;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, top 0.15s ease;
   -moz-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
-  transform: translateX(-100%);
+/* Đường kẻ dọc phân tách toàn bộ cụm sidebar và khung main */
+#cd-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -12px;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--line-1);
   pointer-events: none;
 }
 
-/* Phần đầu chứa logo và tên ứng dụng trên thanh bên */
-#cd-sidebar-header {
+body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
+  opacity: 0;
+  transform: translateX(calc(-100% - 26px));
+  pointer-events: none;
+}
+
+#cd-sidebar-rail {
   display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 11px;
-  box-sizing: border-box;
-  padding: 16px 14px 13px;
-  border-bottom: 1px solid var(--line-1);
-}
-
-#cd-sidebar-logo {
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  /* Khớp màu --contrast-high ở chế độ tối */
-  filter: brightness(0) saturate(100%) invert(91%) sepia(8%) saturate(568%) hue-rotate(191deg) brightness(100%) contrast(91%);
-  object-fit: contain;
-}
-
-[data-theme="light"] #cd-sidebar-logo {
-  /* Khớp màu --contrast-high ở chế độ sáng */
-  filter: brightness(0) saturate(100%) invert(8%) sepia(26%) saturate(2250%) hue-rotate(194deg) brightness(95%) contrast(97%);
-}
-
-#cd-sidebar-brand {
-  display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-#cd-sidebar-title {
-  font-family: var(--font-heading);
-  font-size: 0.88rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  color: var(--contrast-high);
-  text-transform: none;
-  white-space: normal;
-  text-wrap: balance;
-}
-
-#cd-version-info {
-  overflow: hidden;
-  font-size: 0.65rem;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  color: var(--contrast-mid);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  box-sizing: border-box;
+  width: 48px;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-nav, none);
 }
 
 .cd-nav {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 1px;
-  overflow-y: auto;
+  align-items: center;
+  justify-content: space-between;
+  overflow: visible;
   box-sizing: border-box;
+  width: 100%;
   min-height: 0;
-  padding: 9px 9px 12px;
+  padding: 10px 0;
 }
 
-.nav-group {
+.cd-rail-group {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 13px 12px 5px;
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--contrast-mid);
-  text-transform: uppercase;
-  opacity: 0.95;
+  gap: 8px;
+  width: 100%;
 }
 
-.nav-group:first-child {
-  padding-top: 3px;
-}
-
-.nav-group:not(:first-child) {
-  margin-top: 2px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-1);
-}
-
-.cd-nav a {
+.cd-rail-btn {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--contrast-high);
+  justify-content: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--contrast-low);
   text-decoration: none;
+  background: transparent;
   border: 1px solid transparent;
-  border-radius: 9px;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  border-radius: 8px;
+  outline: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+  cursor: pointer;
 }
 
-.cd-nav a:hover {
+.cd-rail-btn:hover,
+.cd-rail-btn:focus-visible {
   color: var(--contrast-high);
-  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent);
+  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent);
 }
 
-.cd-nav a.active {
-  font-weight: 600;
+.cd-rail-btn.active {
   color: var(--accent-contrast);
   background-color: var(--accent-bg);
   border-color: var(--accent-border);
@@ -1055,47 +1023,183 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
 
 .cd-nav-icon {
   display: inline-flex;
-  flex: 0 0 18px;
+  flex: 0 0 20px;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  color: var(--contrast-mid);
+  width: 20px;
+  height: 20px;
+  color: currentColor;
   transition: color 0.15s ease;
 }
 
 .cd-nav-icon svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
-.cd-nav a:hover .cd-nav-icon {
-  color: var(--contrast-high);
-}
-.cd-nav a.active .cd-nav-icon {
-  color: var(--accent-contrast);
+/* Cột phụ thứ 2 hiển thị danh sách tab con của section */
+#cd-sidebar-subpanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 0;
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+  pointer-events: none;
 }
 
-.cd-nav-label {
+body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
+  width: 192px;
+  margin-left: 8px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cd-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  width: 192px;
+  min-width: 192px;
+  padding: 6px 2px;
+}
+
+.cd-subnav-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  padding: 0 14px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--contrast-low);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+  cursor: pointer;
+}
+
+.cd-subnav-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 0;
+  height: 14px;
+  margin-right: 0;
+  color: currentColor;
+  opacity: 0;
+  transform: translateX(-6px) scale(0.85);
+  transition:
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cd-subnav-icon svg {
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.cd-subnav-label {
   overflow: hidden;
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.nav-group.cd-nav-disabled,
-.cd-nav a.cd-nav-disabled {
-  display: none !important;
+.cd-subnav-item:hover,
+.cd-subnav-item:focus-visible,
+.cd-subnav-item.active {
+  color: var(--contrast-high);
+  background-color: var(--fill-1);
+  border-color: var(--line-2);
 }
 
-.cd-nav::-webkit-scrollbar {
-  width: 10px;
+[data-theme="light"] .cd-subnav-item:hover,
+[data-theme="light"] .cd-subnav-item:focus-visible,
+[data-theme="light"] .cd-subnav-item.active {
+  background-color: var(--fill-2);
+  border-color: var(--line-2);
 }
 
-.cd-nav::-webkit-scrollbar-thumb {
-  background-color: transparent;
-  border-radius: 999px;
+.cd-subnav-item.active {
+  font-weight: 500;
+  color: var(--accent-contrast);
+}
+
+.cd-subnav-item:hover .cd-subnav-icon,
+.cd-subnav-item:focus-visible .cd-subnav-icon,
+.cd-subnav-item.active .cd-subnav-icon {
+  width: 14px;
+  margin-right: 8px;
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+/* Tooltip nổi gắn trực tiếp trên body (z-index 9500 cao hơn main z-index 31, không bao giờ bị che) */
+#cd-rail-floating-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9500;
+  visibility: hidden;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--contrast-high);
+  white-space: nowrap;
+  background-color: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown, 0 8px 22px rgba(0, 0, 0, 0.38));
+  opacity: 0;
+  transform: translate(-4px, -50%) scale(0.96);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+}
+
+[data-theme="light"] #cd-rail-floating-tooltip {
+  box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+}
+
+#cd-rail-floating-tooltip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(0, -50%) scale(1);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 /* Giữ lại nút chân thanh bên làm điểm gắn kết DOM */

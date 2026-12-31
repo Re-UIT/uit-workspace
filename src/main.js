@@ -712,8 +712,35 @@ const lucide = require('lucide');
 const LUCIDE_ICON_MAP = {
   // Sidebar navigation
   house: lucide.House,
+  'portal-hub': [
+    ['circle', { cx: '12', cy: '12.4', r: '2.4' }],
+    ['circle', { cx: '12', cy: '4.6', r: '1.65' }],
+    ['circle', { cx: '19.42', cy: '9.99', r: '1.65' }],
+    ['circle', { cx: '16.58', cy: '18.71', r: '1.65' }],
+    ['circle', { cx: '7.42', cy: '18.71', r: '1.65' }],
+    ['circle', { cx: '4.58', cy: '9.99', r: '1.65' }],
+    ['path', { d: 'M12 10V6.25' }],
+    ['path', { d: 'm14.28 11.66 3.57-1.16' }],
+    ['path', { d: 'm13.41 14.34 2.2 3.03' }],
+    ['path', { d: 'm10.59 14.34-2.2 3.03' }],
+    ['path', { d: 'm9.72 11.66-3.57-1.16' }]
+  ],
+  'scroll-doc': [
+    ['path', { d: 'M8 3h10a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h11v1a2 2 0 0 0 2 2' }],
+    ['path', { d: 'M7 18V4a1 1 0 0 1 1-1' }],
+    ['path', { d: 'M11 8h4.5' }],
+    ['path', { d: 'M11 12h4.5' }]
+  ],
+  widgets: [
+    ['rect', { x: '3', y: '3', width: '7', height: '7', rx: '1' }],
+    ['rect', { x: '3', y: '14', width: '7', height: '7', rx: '1' }],
+    ['rect', { x: '14', y: '14', width: '7', height: '7', rx: '1' }],
+    ['path', { d: 'M16.8 2.3a1 1 0 0 1 1.4 0l3.5 3.5a1 1 0 0 1 0 1.4l-3.5 3.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 0 1 0-1.4Z' }]
+  ],
+  'circle-user': lucide.CircleUser,
   user: lucide.User,
   calendar: lucide.Calendar,
+  'calendar-days': lucide.CalendarDays,
   users: lucide.Users,
   'bar-chart-3': lucide.ChartColumn,
   award: lucide.Award,
