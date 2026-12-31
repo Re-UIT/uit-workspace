@@ -1966,6 +1966,56 @@
     return { activeItems, cancelledItems, allItems };
   };
 
+  /**
+   * Giải mã mã phòng học UIT thành mô tả đầy đủ.
+   * Quy tắc:
+   *   A/B/C/E + số  → Toà X, tầng Y, phòng Z
+   *     Dạng Xab: a = tầng, bc = số phòng  (vd: B118 → tầng 1, phòng 18)
+   *     Dạng Xabc: a = tầng, bc = số phòng (vd: C111 → tầng 1, phòng 11)
+   *     Dạng X.a.bc (có dấu chấm): B1.18 → tầng 1, phòng 18
+   *   GD1/GD2/GD3/GĐC → Giảng đường 1/2/3 / Giảng đường chính
+   *   HTA              → Hội trường A
+   *   HTE              → Hội trường E
+   *   ITC-A.<số>       → Toà ITC, khu A, phòng <số>
+   *   ONLINE           → Học trực tuyến
+   *   Sân *            → Sân bãi Giáo dục thể chất
+   */
+  const describeRoom = (raw) => {
+    if (!raw) return '';
+    const s = raw.trim().toUpperCase();
+
+    if (s === 'ONLINE') return 'Học trực tuyến';
+
+    if (/^GD[123]$/.test(s)) return `Giảng đường ${s.slice(2)}`;
+    if (s === 'GĐC' || s === 'GDC') return 'Giảng đường chính';
+
+    if (s === 'HTA') return 'Hội trường A';
+    if (s === 'HTE') return 'Hội trường E';
+
+    // ITC-A.202 hoặc ITC-A202
+    const itcMatch = s.match(/^ITC-?([A-Z])[\.\-]?(\d+)$/);
+    if (itcMatch) return `Toà ITC, khu ${itcMatch[1]}, phòng ${itcMatch[2]}`;
+
+    // Sân bãi (Sân bóng đá, Sân cầu lông, Sân Pickleball...)
+    if (/^SÂN /i.test(raw.trim()) || /^SAN /i.test(s)) return 'Sân bãi Giáo dục thể chất';
+
+    // Toà A/B/C/E — dạng có dấu chấm: B1.18, C1.11
+    const dotMatch = s.match(/^([ABCE])(\d+)\.(\d+)$/);
+    if (dotMatch) {
+      const [, toa, tang, phong] = dotMatch;
+      return `Toà ${toa}, tầng ${parseInt(tang, 10)}, phòng ${phong}`;
+    }
+
+    // Toà A/B/C/E — dạng liền: B118, C111, A204, E302
+    const solidMatch = s.match(/^([ABCE])(\d)(\d{2,})$/);
+    if (solidMatch) {
+      const [, toa, tang, phong] = solidMatch;
+      return `Toà ${toa}, tầng ${parseInt(tang, 10)}, phòng ${phong}`;
+    }
+
+    return '';
+  };
+
   const renderScheduleEmptyMessage = (container, text) => {
     const emptyTemplate = document.getElementById("cd-tkb-empty-template");
     container.replaceChildren();
@@ -2367,7 +2417,14 @@
 
       if (item.room && roomEl) {
         const roomText = roomEl.querySelector(".cd-tkb-meta-text");
-        if (roomText) roomText.textContent = item.room;
+        if (roomText) {
+          roomText.textContent = item.room;
+          const desc = describeRoom(item.room);
+          if (desc) {
+            roomText.title = desc;
+            roomText.style.cursor = 'help';
+          }
+        }
       } else {
         roomEl?.remove();
       }
