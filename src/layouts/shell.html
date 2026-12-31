@@ -12,15 +12,17 @@
         >
           <span class="cd-nav-icon" data-icon="house"></span>
         </a>
-        <button
-          type="button"
+        <a
+          href="https://portal.uit.edu.vn/"
           class="cd-rail-btn"
+          data-nav-key="cong-thong-tin"
           data-section="cong-thong-tin"
+          data-external-url="https://portal.uit.edu.vn/"
           data-tooltip="Cổng thông tin chung"
           aria-label="Cổng thông tin chung"
         >
           <span class="cd-nav-icon" data-icon="portal-hub"></span>
-        </button>
+        </a>
       </div>
 
       <div class="cd-rail-group is-mid">
@@ -32,6 +34,15 @@
           aria-label="Học vụ"
         >
           <span class="cd-nav-icon" data-icon="book-open"></span>
+        </button>
+        <button
+          type="button"
+          class="cd-rail-btn"
+          data-section="sinh-hoat"
+          data-tooltip="Hoạt động sinh hoạt"
+          aria-label="Hoạt động sinh hoạt"
+        >
+          <span class="cd-nav-icon" data-icon="users"></span>
         </button>
         <button
           type="button"
@@ -56,10 +67,13 @@
       <div class="cd-rail-group is-bottom">
         <button
           type="button"
+          id="cd-rail-user-btn"
           class="cd-rail-btn"
           data-section="tai-khoan"
           data-tooltip="Tài khoản"
           aria-label="Tài khoản"
+          aria-haspopup="dialog"
+          aria-expanded="false"
         >
           <span class="cd-nav-icon" data-icon="circle-user"></span>
         </button>

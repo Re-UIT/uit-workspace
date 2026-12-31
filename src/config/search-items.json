@@ -8,60 +8,67 @@
             "keywords": ""
         },
         {
+            "title": "Cổng thông tin chung",
+            "sub": "Tổng quan",
+            "href": "https://portal.uit.edu.vn/",
+            "tabMatch": null,
+            "keywords": ["portal", "cong thong tin", "tin tuc", "thong bao chung"]
+        },
+        {
             "title": "Thông tin cá nhân",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Cá nhân",
-            "keywords": ["thong tin ca nhan", "tong quan", "cccd cmnd ngay sinh gioi tinh dan toc ho chieu"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "cccd cmnd ngay sinh gioi tinh dan toc ho chieu"]
         },
         {
             "title": "Thông tin gia đình",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Gia đình",
-            "keywords": ["thong tin ca nhan", "tong quan", "cha me phu huynh nguoi than anh chi em"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "cha me phu huynh nguoi than anh chi em"]
         },
         {
             "title": "Thông tin học vụ",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Học vụ",
-            "keywords": ["thong tin ca nhan", "tong quan", "tien do hoc tap", "ho so nhap hoc thpt"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "tien do hoc tap", "ho so nhap hoc thpt"]
         },
         {
             "title": "Hồ sơ scan",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Hồ sơ scan",
-            "keywords": ["thong tin ca nhan", "tong quan", "ho so scan", "anh chup giay to anh the cccd khai sinh hoc ba thpt thanh tich khen thuong"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so scan", "anh chup giay to anh the cccd khai sinh hoc ba thpt thanh tich khen thuong"]
         },
         {
             "title": "Thông tin sức khỏe",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Sức khỏe",
-            "keywords": ["thong tin ca nhan", "tong quan", "suc khoe chieu cao can nang huyet ap tong quat nang khieu the thao thanh tich"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "suc khoe chieu cao can nang huyet ap tong quat nang khieu the thao thanh tich"]
         },
         {
             "title": "Tài khoản ngân hàng",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Cá nhân",
-            "keywords": ["thong tin ca nhan", "tong quan", "ngan hang", "atm", "pvcombank", "hoc bong"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "ngan hang", "atm", "pvcombank", "hoc bong"]
         },
         {
             "title": "Khen thưởng",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Khen thưởng",
-            "keywords": ["thong tin ca nhan", "tong quan"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so"]
         },
         {
             "title": "Tài khoản trường cấp",
-            "sub": "Tổng quan > Hồ sơ cá nhân",
+            "sub": "Tài khoản > Hồ sơ cá nhân",
             "href": "/sinh-vien/ho-so",
             "tabMatch": "Tài khoản",
-            "keywords": ["thong tin ca nhan", "tong quan", "tai khoan da duoc cap", "tk", "mac dinh", "mat khau", "mk", "365 ms microsoft gmail email sinh vien mail dang nhap"]
+            "keywords": ["thong tin ca nhan", "tai khoan", "ho so", "tai khoan da duoc cap", "tk", "mac dinh", "mat khau", "mk", "365 ms microsoft gmail email sinh vien mail dang nhap"]
         },
         {
             "title": "Thời khóa biểu theo ĐKHP",
@@ -79,153 +86,167 @@
         },
         {
             "title": "Lịch sinh hoạt lớp",
-            "sub": "Học vụ > Lịch sinh hoạt",
+            "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
             "href": "/sinh-vien/tkb",
             "tabMatch": "Sinh hoạt lớp",
-            "keywords": "hoc vu"
+            "keywords": ["hoat dong sinh hoat", "lich sinh hoat"]
         },
         {
             "title": "Lịch sinh hoạt đoàn",
-            "sub": "Học vụ > Lịch sinh hoạt",
+            "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
             "href": "/sinh-vien/tkb",
             "tabMatch": "Sinh hoạt đoàn",
-            "keywords": "hoc vu"
+            "keywords": ["hoat dong sinh hoat", "lich sinh hoat"]
         },
         {
             "title": "Lịch gặp CVHT",
-            "sub": "Học vụ > Lịch sinh hoạt",
+            "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
             "href": "/sinh-vien/tkb",
             "tabMatch": "CVHT",
-            "keywords": ["hoc vu", "lich gap mat cvht", "lich sinh hoat", "co van hoc tap"]
+            "keywords": ["hoat dong sinh hoat", "lich gap mat cvht", "lich sinh hoat", "co van hoc tap"]
         },
         {
             "title": "Điểm môn học",
-            "sub": "Học vụ > Bảng điểm",
+            "sub": "Học vụ > Kết quả học tập",
             "href": "/sinh-vien/bang-diem",
             "tabMatch": "Chi tiết môn học",
-            "keywords": ["chi tiet mon hoc", "hoc vu", "bang diem mon hoc", "gpa", "diem thi", "hoc ki", "giua hoc ki", "cuoi ki", "hk", "gk", "ck", "hoc ki he"]
+            "keywords": ["chi tiet mon hoc", "hoc vu", "ket qua hoc tap", "bang diem mon hoc", "gpa", "diem thi", "hoc ki", "giua hoc ki", "cuoi ki", "hk", "gk", "ck", "hoc ki he"]
         },
         {
             "title": "Điểm tổng kết",
-            "sub": "Học vụ > Bảng điểm",
+            "sub": "Học vụ > Kết quả học tập",
             "href": "/sinh-vien/bang-diem",
             "tabMatch": "Tổng kết theo kỳ",
-            "keywords": ["bang diem tong ket", "hoc vu", "hoc ki", "giua hoc ki", "giua ki", "cuoi hoc ki", "cuoi ki", "gpa", "hk", "gk", "ck", "hoc ki he"]
+            "keywords": ["bang diem tong ket", "hoc vu", "ket qua hoc tap", "hoc ki", "giua hoc ki", "giua ki", "cuoi hoc ki", "cuoi ki", "gpa", "hk", "gk", "ck", "hoc ki he"]
         },
         {
             "title": "Bảng điểm theo CTĐT",
-            "sub": "Học vụ > Bảng điểm",
+            "sub": "Học vụ > Kết quả học tập",
             "href": "/sinh-vien/bang-diem",
             "tabMatch": "Theo CTĐT",
-            "keywords": ["danh sach mon hoc", "hoc vu", "tien do tin chi", "thong ke mon hoc", "ngoai ngu", "gpa", "ctdt"]
+            "keywords": ["danh sach mon hoc", "hoc vu", "ket qua hoc tap", "tien do tin chi", "thong ke mon hoc", "ngoai ngu", "gpa", "ctdt"]
         },
         {
             "title": "Đăng ký bảng điểm",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Hành chính > Giấy tờ và thủ tục",
             "href": "/sinh-vien/xin-bang-diem",
             "tabMatch": null,
-            "keywords": ["dang ky", "yeu cau giay to", "bang diem mon hoc", "gpa", "ctdt"]
+            "keywords": ["dang ky", "hanh chinh", "giay to va thu tuc", "bang diem mon hoc", "gpa", "ctdt"]
         },
         {
             "title": "Điểm rèn luyện",
-            "sub": "Học vụ",
+            "sub": "Hoạt động sinh hoạt",
             "href": "/sinh-vien/diem-ren-luyen",
             "tabMatch": null,
-            "keywords": ["hoc vu", "drl"]
+            "keywords": ["hoat dong sinh hoat", "drl"]
+        },
+        {
+            "title": "Khảo sát nhà trường",
+            "sub": "Hoạt động sinh hoạt",
+            "href": "/khao-sat",
+            "tabMatch": null,
+            "keywords": ["hoat dong sinh hoat", "khao sat", "danh gia"]
         },
         {
             "title": "Đăng ký giấy xác nhận sinh viên",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "XNSV",
-            "keywords": ["yeu cau giay to", "dang ky", "xnsv"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "xnsv"]
         },
         {
             "title": "Đăng ký xác nhận chứng chỉ",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Hành chính > Giấy tờ và thủ tục",
             "href": "/sinh-vien/xac-nhan-chung-chi",
             "tabMatch": null,
-            "keywords": ["yeu cau giay to", "dang ky", "cc", "vb"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "cc", "vb"]
         },
         {
             "title": "Đăng ký gửi xe",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Hành chính > Giấy tờ và thủ tục",
             "href": "/sinh-vien/gui-xe",
             "tabMatch": null,
-            "keywords": ["yeu cau giay to", "dang ky"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky"]
         },
         {
             "title": "Đăng ký ngoại trú / tạm trú",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Hành chính > Giấy tờ và thủ tục",
             "href": "/sinh-vien/ngoai-tru",
             "tabMatch": null,
-            "keywords": ["yeu cau giay to", "dang ky"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky"]
         },
         {
             "title": "Đăng ký giấy xác nhận vay vốn ngân hàng",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "VVNH",
-            "keywords": ["yeu cau giay to", "dang ky", "vvnh"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "vvnh"]
         },
         {
             "title": "Đăng ký giấy giới thiệu",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "GGT",
-            "keywords": ["yeu cau giay to", "dang ky", "ggt"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "ggt"]
         },
         {
             "title": "Đăng ký giấy xác nhận thành tích",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "XNTT",
-            "keywords": ["yeu cau giay to", "dang ky", "xntt"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "xntt"]
         },
         {
             "title": "Đăng ký giấy xác nhận Điểm rèn luyện",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "Giấy xác nhận Điểm rèn luyện",
-            "keywords": ["yeu cau giay to", "dang ky", "drl"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "drl"]
         },
         {
             "title": "Đăng ký giấy xác nhận Ưu đãi giáo dục",
-            "sub": "Yêu cầu giấy tờ > Giấy xác nhận",
+            "sub": "Hành chính > Giấy tờ và thủ tục > Giấy xác nhận",
             "href": "/sinh-vien/giay-xac-nhan",
             "tabMatch": "Giấy xác nhận Ưu đãi giáo dục",
-            "keywords": ["yeu cau giay to", "dang ky", "uu dai giao duc"]
+            "keywords": ["hanh chinh", "giay to va thu tuc", "dang ky", "uu dai giao duc"]
         },
         {
             "title": "Đăng ký đề tài NCKH",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Học vụ > Nghiên cứu khoa học",
             "href": "/sinh-vien/de-tai-sinh-vien",
             "tabMatch": null,
-            "keywords": ["yeu cau giay to", "dang ky", "de tai", "nghien cuu khoa hoc"]
+            "keywords": ["hoc vu", "dang ky", "de tai", "nghien cuu khoa hoc"]
         },
         {
             "title": "Đăng ký bảo hiểm",
-            "sub": "Yêu cầu giấy tờ",
+            "sub": "Hành chính > Y tế và bảo hiểm",
             "href": "/sinh-vien/bao-hiem",
             "tabMatch": null,
-            "keywords": ["yeu cau giay to", "bao hiem", "y te", "tai nan", "bhyt", "bhtn", "dang ky mua"]
+            "keywords": ["hanh chinh", "y te va bao hiem", "bao hiem", "y te", "tai nan", "bhyt", "bhtn", "dang ky mua"]
         },
         {
             "title": "Đảng viên",
-            "sub": "Khác",
+            "sub": "Hành chính > Giấy tờ và thủ tục",
             "href": "/sinh-vien/dang-vien",
             "tabMatch": null,
-            "keywords": "khac"
+            "keywords": ["hanh chinh", "giay to va thu tuc"]
+        },
+        {
+            "title": "Lưu lượng mạng",
+            "sub": "Tiện ích",
+            "href": "https://nms.uit.edu.vn",
+            "tabMatch": null,
+            "keywords": ["tien ich", "nms", "mang", "wifi", "internet", "quota", "data"]
         },
         {
             "title": "Yêu cầu hỗ trợ",
-            "sub": "Khác",
+            "sub": "Tiện ích",
             "href": "/sinh-vien/ho-tro",
             "tabMatch": null,
-            "keywords": ["khac", "ho tro", "helpdesk", "help", "ticket"]
+            "keywords": ["tien ich", "ho tro", "helpdesk", "help", "ticket"]
         }
     ],
     "excludeTitles": [
-        "Bảng điểm", "Thời khóa biểu", "Điểm rèn luyện", "Lịch sinh hoạt"
+        "Bảng điểm", "Kết quả học tập", "Thời khóa biểu", "Điểm rèn luyện", "Lịch sinh hoạt"
     ]
 }

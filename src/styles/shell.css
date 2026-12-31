@@ -741,7 +741,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   height: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
-  color: var(--contrast-mid) !important;
+  color: var(--contrast-low) !important;
   background-color: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
@@ -761,29 +761,106 @@ html.uit-webview-active #cd-search-toggle-btn {
   transition: color 0.15s ease, stroke 0.15s ease !important;
 }
 
-.cd-titlebar-btn:hover,
-.cd-titlebar-btn[aria-expanded="true"] {
-  color: var(--contrast-high) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+.cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+  color: var(--contrast-mid) !important;
+  background-color: var(--fill-1) !important;
+  border-color: var(--line-1) !important;
 }
 
-.cd-titlebar-btn:active {
+.cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+.cd-titlebar-btn[aria-expanded="true"],
+body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+#cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+  color: var(--contrast-mid) !important;
+  background-color: var(--fill-1) !important;
+  border-color: var(--line-2) !important;
+}
+
+.cd-titlebar-btn[aria-expanded="true"]:hover,
+body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):hover,
+#cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled):hover {
   color: var(--contrast-high) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 16%, transparent) !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-3) !important;
+}
+
+[data-theme="light"] .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+  color: var(--contrast-high) !important;
+  background-color: color-mix(in srgb, var(--fill-1) 75%, var(--fill-0)) !important;
+  border-color: var(--line-2) !important;
+}
+
+[data-theme="light"] .cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+[data-theme="light"] .cd-titlebar-btn[aria-expanded="true"],
+[data-theme="light"] body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+[data-theme="light"] #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-3) !important;
 }
 
 .cd-titlebar-btn-inert {
-  opacity: 0.7 !important;
+  opacity: 0.55 !important;
+  cursor: default !important;
 }
 
 .cd-titlebar-btn-inert:hover {
-  opacity: 1 !important;
+  opacity: 0.78 !important;
 }
 
-body.cd-sidebar-hidden #cd-toggle-sidebar-btn {
-  color: var(--accent-contrast) !important;
-  background-color: var(--accent-bg) !important;
-  border-color: var(--accent-border) !important;
+.cd-titlebar-btn:disabled,
+.cd-titlebar-btn.is-disabled {
+  color: var(--contrast-low) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  opacity: 0.36 !important;
+  cursor: not-allowed !important;
+}
+
+/* Tooltip nổi dưới các nút trên thanh tiêu đề */
+#cd-titlebar-floating-tooltip {
+  position: fixed !important;
+  top: 40px;
+  left: 0;
+  z-index: 2147483647 !important;
+  visibility: hidden;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--contrast-mid);
+  white-space: nowrap;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown, 0 8px 22px rgba(0, 0, 0, 0.38));
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="light"] #cd-titlebar-floating-tooltip {
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+}
+
+#cd-titlebar-floating-tooltip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 @media (max-width: 1080px) {
@@ -874,17 +951,33 @@ body.with-custom-shell > div.flex.min-h-screen {
   background-color: var(--fill-1) !important;
   border: 1px solid var(--line-1) !important;
   border-radius: 12px !important;
-  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.15s ease;
+  transition: left 0.38s cubic-bezier(0.16, 1, 0.3, 1), top 0.15s ease;
 }
 
-html.uit-custom-shell body.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen,
-body.with-custom-shell.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen {
+html.uit-custom-shell body.cd-subnav-open:not(.cd-sidebar-hidden):not(.cd-subnav-collapsed) > div.flex.min-h-screen,
+body.with-custom-shell.cd-subnav-open:not(.cd-sidebar-hidden):not(.cd-subnav-collapsed) > div.flex.min-h-screen {
   left: 282px !important;
 }
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
 body.with-custom-shell.cd-sidebar-hidden > div.flex.min-h-screen {
   left: 14px !important;
+}
+
+/* Dải cảm biến cạnh trái để hiện nổi thanh bên khi thu gọn toàn bộ */
+#cd-sidebar-hover-zone {
+  position: fixed;
+  top: calc(36px + var(--cd-status-banner-height, 0px));
+  bottom: 0;
+  left: 0;
+  z-index: 59;
+  display: none;
+  width: 16px;
+  background: transparent;
+}
+
+body.with-custom-shell.cd-sidebar-hidden:not(.cd-sidebar-peek):not(.cd-portal-modal-open) #cd-sidebar-hover-zone {
+  display: block;
 }
 
 /* Ẩn thanh bên, thanh điều hướng gốc và trợ lý UMA của portal */
@@ -930,13 +1023,17 @@ body:not(.is-drl) #cd-drl-view {
   box-sizing: border-box;
   font-family: var(--font-sans);
   background: transparent;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, top 0.15s ease;
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.34s ease,
+    box-shadow 0.36s ease,
+    top 0.15s ease;
   -moz-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Đường kẻ dọc phân tách toàn bộ cụm sidebar và khung main */
+/* Đường kẻ dọc phân tách toàn bộ cụm sidebar và khung main (chế độ neo cố định) */
 #cd-sidebar::after {
   content: "";
   position: absolute;
@@ -945,13 +1042,68 @@ body:not(.is-drl) #cd-drl-view {
   bottom: 0;
   width: 1px;
   background-color: var(--line-1);
+  transition: opacity 0.24s ease;
   pointer-events: none;
 }
 
+body.with-custom-shell.cd-sidebar-hidden #cd-sidebar::after,
+body.with-custom-shell.cd-subnav-collapsed #cd-sidebar::after {
+  opacity: 0;
+}
+
+/* Khối pop-up liền khối dùng nền fill-0, giữ z-index nổi cả khi hiện ra lẫn khi thu vào */
+body.with-custom-shell.cd-sidebar-hidden:not(.cd-portal-modal-open) #cd-sidebar,
+body.with-custom-shell.cd-subnav-collapsed:not(.cd-portal-modal-open) #cd-sidebar {
+  z-index: 60 !important;
+  overflow: hidden;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+}
+
 body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
+  box-shadow: var(--shadow-dropdown, 0 16px 38px rgba(0, 0, 0, 0.5));
+}
+
+body.with-custom-shell.cd-subnav-collapsed #cd-sidebar {
+  box-shadow: var(--shadow-nav, none);
+}
+
+body.with-custom-shell.cd-subnav-collapsed.cd-sidebar-peek.cd-subnav-open #cd-sidebar {
+  box-shadow: var(--shadow-dropdown, 0 16px 38px rgba(0, 0, 0, 0.5));
+}
+
+/* Chặn lớp nền toàn màn hình ::before của gói theme đè lên vùng main khi sidebar ở chế độ nổi */
+body.with-custom-shell.cd-sidebar-hidden #cd-sidebar::before,
+body.with-custom-shell.cd-subnav-collapsed #cd-sidebar::before {
+  display: none !important;
+}
+
+/* Hạ lại z-index chỉ khi thực sự có hộp thoại/modal đang hiển thị bên trong vùng main */
+body.with-custom-shell.cd-portal-modal-open #cd-sidebar {
+  z-index: 30 !important;
+}
+
+body.with-custom-shell.cd-sidebar-hidden:not(.cd-sidebar-peek) #cd-sidebar {
   opacity: 0;
   transform: translateX(calc(-100% - 26px));
   pointer-events: none;
+}
+
+body.with-custom-shell.cd-sidebar-hidden.cd-sidebar-peek #cd-sidebar {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* Gộp thanh icon liền khối vào khung #cd-sidebar khi ở chế độ thu gọn / pop-up */
+body.with-custom-shell.cd-sidebar-hidden #cd-sidebar-rail,
+body.with-custom-shell.cd-subnav-collapsed #cd-sidebar-rail {
+  width: 46px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 #cd-sidebar-rail {
@@ -1046,11 +1198,13 @@ body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   box-sizing: border-box;
   width: 0;
   margin-left: 0;
+  border-left: 1px solid transparent;
   opacity: 0;
   transition:
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.16s ease;
+    width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-left 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.32s ease,
+    opacity 0.32s ease;
   pointer-events: none;
 }
 
@@ -1059,6 +1213,42 @@ body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
   margin-left: 8px;
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Cột tab phụ trong khối pop-up liền khối: ngăn cách thanh icon bằng đường phân cách dọc */
+body.with-custom-shell.cd-subnav-collapsed #cd-sidebar-subpanel,
+body.with-custom-shell.cd-sidebar-hidden #cd-sidebar-subpanel {
+  margin-left: 0 !important;
+  background-color: transparent;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Khi chế độ chỉ thu gọn tab phụ đang bật và chưa hover vào rail */
+body.with-custom-shell.cd-subnav-collapsed:not(.cd-sidebar-peek) #cd-sidebar-subpanel {
+  width: 0 !important;
+  border-left-color: transparent !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Mở rộng cột tab phụ liền khối trên nền fill-0 khi pop-up nổi */
+body.with-custom-shell.cd-subnav-collapsed.cd-sidebar-peek.cd-subnav-open #cd-sidebar-subpanel,
+body.with-custom-shell.cd-sidebar-hidden.cd-subnav-open #cd-sidebar-subpanel {
+  width: 202px;
+  border-left: 1px solid var(--line-2);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.with-custom-shell.cd-subnav-collapsed .cd-subnav,
+body.with-custom-shell.cd-sidebar-hidden .cd-subnav {
+  width: 201px;
+  min-width: 201px;
+  padding: 10px 8px;
 }
 
 .cd-subnav {
@@ -1126,10 +1316,37 @@ body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
 }
 
 .cd-subnav-label {
+  flex: 1 1 auto;
   overflow: hidden;
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cd-subnav-ext-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  color: var(--contrast-low);
+  opacity: 0.72;
+  transition: opacity 0.15s ease, transform 0.16s ease, color 0.15s ease;
+}
+
+.cd-subnav-ext-icon svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.cd-subnav-item:hover .cd-subnav-ext-icon,
+.cd-subnav-item:focus-visible .cd-subnav-ext-icon {
+  color: var(--contrast-high);
+  opacity: 1;
+  transform: translate(1px, -1px);
 }
 
 .cd-subnav-item:hover,
@@ -1205,6 +1422,466 @@ body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
 /* Giữ lại nút chân thanh bên làm điểm gắn kết DOM */
 #cd-sidebar-footer {
   display: none !important;
+}
+
+/* Tooltip card thông tin tài khoản của nút User ở thanh bên */
+#cd-user-tooltip-card {
+  position: fixed;
+  bottom: 14px;
+  left: 68px;
+  z-index: 9600;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 248px;
+  padding: 12px;
+  font-family: var(--font-sans);
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  box-shadow: var(--shadow-dropdown, 0 14px 34px rgba(0, 0, 0, 0.45));
+  opacity: 0;
+  transform: translate(-6px, 4px) scale(0.97);
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#cd-user-tooltip-card[hidden] {
+  display: none !important;
+}
+
+#cd-user-tooltip-card.is-open {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+.cd-user-popover-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 2px 2px 4px;
+}
+
+.cd-user-popover-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 42px;
+  height: 42px;
+  color: var(--contrast-mid);
+  background-color: var(--fill-3);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line-2));
+  border-radius: 50%;
+}
+
+.cd-user-popover-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.cd-user-popover-avatar[hidden],
+.cd-user-popover-avatar-fallback[hidden] {
+  display: none !important;
+}
+
+.cd-user-popover-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-user-popover-meta {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cd-user-popover-name {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--contrast-high);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-user-popover-mssv {
+  overflow: hidden;
+  font-family: var(--font-mono) !important;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--contrast-mid);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tôn trọng chế độ làm mờ thông tin cá nhân trên card User */
+body.cd-mask-unmodified-avatar .cd-user-popover-avatar {
+  filter: blur(7px);
+  transition: filter 0.18s ease;
+}
+
+body.cd-mask-unmodified-name .cd-user-popover-name,
+body.cd-mask-unmodified-meta .cd-user-popover-mssv {
+  filter: blur(5px);
+  transition: filter 0.18s ease;
+}
+
+body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-avatar,
+body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-name,
+body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-mssv {
+  filter: none;
+}
+
+.cd-user-popover-divider {
+  height: 1px;
+  margin: 9px 0 8px;
+  background-color: var(--line-1);
+}
+
+.cd-user-popover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cd-user-popover-profile-tab,
+.cd-user-popover-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 33px;
+  padding: 0 10px;
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+  cursor: pointer;
+}
+
+.cd-user-popover-profile-tab {
+  color: var(--contrast-high);
+  background-color: var(--fill-3);
+  border-color: var(--line-1);
+}
+
+.cd-user-popover-profile-tab:hover,
+.cd-user-popover-profile-tab:focus-visible {
+  color: var(--contrast-high);
+  background-color: var(--fill-4);
+  border-color: var(--line-2);
+}
+
+.cd-user-popover-profile-tab.is-active {
+  color: var(--accent-contrast);
+  background-color: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.cd-user-popover-logout-btn {
+  color: var(--red-contrast);
+}
+
+.cd-user-popover-logout-btn:hover,
+.cd-user-popover-logout-btn:focus-visible {
+  color: var(--red-contrast);
+  background-color: color-mix(in srgb, var(--red) 14%, transparent);
+  border-color: color-mix(in srgb, var(--red) 32%, transparent);
+}
+
+.cd-user-popover-action-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+}
+
+.cd-user-popover-action-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-user-popover-action-arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--contrast-low);
+  transition: transform 0.16s ease, color 0.15s ease;
+}
+
+.cd-user-popover-profile-tab:hover .cd-user-popover-action-arrow {
+  color: currentColor;
+  transform: translateX(2px);
+}
+
+/* Thanh tiêu đề nhóm trang & bộ lọc tab trong trang (tái cấu trúc trang nhóm) */
+#cd-group-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 18px 22px 0;
+  background: transparent;
+  border-bottom: none;
+}
+
+#cd-group-filter-bar[hidden] {
+  display: none !important;
+}
+
+.cd-group-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: var(--contrast-mid);
+}
+
+.cd-group-breadcrumb-link {
+  color: var(--contrast-mid);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cd-group-breadcrumb-link:hover {
+  color: var(--contrast-high);
+}
+
+.cd-group-breadcrumb-sep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--contrast-low);
+}
+
+.cd-group-breadcrumb-cur {
+  font-weight: 500;
+  color: var(--contrast-high);
+}
+
+.cd-group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cd-group-title {
+  margin: 0 !important;
+  font-family: var(--font-heading) !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--contrast-high) !important;
+}
+
+.cd-group-subtitle {
+  margin: 0 !important;
+  font-size: 0.84rem !important;
+  line-height: 1.45 !important;
+  color: var(--contrast-mid) !important;
+}
+
+.cd-group-tablist {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  background-color: transparent;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--contrast-low) 38%, var(--line-2)) 1px,
+    transparent 1px
+  );
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cd-group-tab {
+  position: relative !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 18px 11px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.85rem !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  color: var(--contrast-low) !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease !important;
+  cursor: pointer !important;
+}
+
+.cd-group-tab:hover,
+.cd-group-tab:focus-visible {
+  color: var(--contrast-high) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom-color: color-mix(in srgb, var(--contrast-low) 55%, transparent) !important;
+}
+
+.cd-group-tab.is-active,
+.cd-group-tab[aria-selected="true"] {
+  font-weight: 600 !important;
+  color: var(--accent-contrast) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom-color: var(--accent-contrast) !important;
+}
+
+.cd-group-tab-icon {
+  display: none !important;
+}
+
+body.with-custom-shell.has-cd-group-tabs:not(.is-trang-chu) main#main-content {
+  padding-top: 14px !important;
+}
+
+body.with-custom-shell.has-cd-group-tabs main#main-content nav[aria-label="Breadcrumb"] {
+  display: none !important;
+}
+
+/* Toast thông báo nổi cho các tính năng đang phát triển */
+#cd-toast-container.cd-toast-container {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10020;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cd-shell-toast {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  max-width: 340px;
+  padding: 11px 15px;
+  font-family: var(--font-sans);
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(0, 0, 0, 0.42));
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+}
+
+.cd-shell-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.cd-shell-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+
+.cd-shell-toast-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--accent-contrast);
+  background-color: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+}
+
+.cd-shell-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cd-shell-toast-title {
+  overflow: hidden;
+  font-size: 0.81rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--contrast-high);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-shell-toast-msg {
+  font-size: 0.77rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--contrast-mid);
 }
 
 /* Lớp nền phủ cho các hộp thoại và ngăn kéo của portal */
@@ -1379,32 +2056,84 @@ body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titleba
   background-color: var(--accent) !important;
 }
 
-/* Giao diện các tab Radix UI / shadcn */
-body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tablist"]:not(#cd-tkb-view):not(#cd-tkb-view *) {
-  display: flex;
-  flex-direction: row;
-  gap: 4px !important;
+/* Giao diện đồng bộ các filter tab (gạch chân phẳng) cho toàn bộ trang con của portal */
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tablist"]:not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *) {
+  position: relative !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--contrast-low) 38%, var(--line-2)) 1px,
+    transparent 1px
+  ) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not([hidden]):not([data-cd-hidden-tab="1"]):not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *) {
+  position: relative !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 18px 11px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.85rem !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  color: var(--contrast-low) !important;
+  white-space: nowrap !important;
+  background: transparent !important;
   background-color: transparent !important;
   border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease !important;
 }
 
-body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *) {
-  box-sizing: border-box !important;
-  font-size: 0.875rem !important;
-  color: var(--contrast-mid) !important;
-  background-color: transparent !important;
-  border: 1px solid transparent !important;
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *) svg {
+  display: none !important;
 }
 
-body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *):hover {
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not([hidden]):not([data-cd-hidden-tab="1"]):not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *):hover,
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not([hidden]):not([data-cd-hidden-tab="1"]):not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *):focus-visible {
   color: var(--contrast-high) !important;
-  background-color: var(--fill-2) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom-color: color-mix(in srgb, var(--contrast-low) 55%, transparent) !important;
 }
 
-body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *)[data-state="active"],
-body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not(#cd-tkb-view):not(#cd-tkb-view *)[aria-selected="true"] {
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not([hidden]):not([data-cd-hidden-tab="1"]):not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *)[data-state="active"],
+body.with-custom-shell:not(.is-trang-chu) > div:not(#cd-sidebar):not(#cd-titlebar):not([role="status"]) [role="tab"]:not([hidden]):not([data-cd-hidden-tab="1"]):not(#cd-tkb-view):not(#cd-tkb-view *):not(#cd-group-filter-bar):not(#cd-group-filter-bar *)[aria-selected="true"] {
+  font-weight: 600 !important;
   color: var(--accent-contrast) !important;
-  background-color: var(--fill-2) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom-color: var(--accent-contrast) !important;
+  box-shadow: none !important;
 }
 
 /* Đồng bộ màu chữ */
@@ -1543,6 +2272,7 @@ body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd
 
 /* Màn hình chờ chuyển trang khi tải hồ sơ chưa có bộ đệm */
 body.cd-route-loading main#main-content,
+body.cd-route-loading #cd-group-filter-bar,
 body.cd-route-loading #cd-trang-chu-view,
 body.cd-route-loading #cd-tkb-view,
 body.cd-route-loading #cd-drl-view {

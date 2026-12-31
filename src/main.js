@@ -109,6 +109,7 @@ function readDefaultSettings() {
     appearance: {
       colorScheme: 'system',
       hideSidebar: false,
+      sidebarCollapseMode: 'subnav',
       themePack: {
         themeDir: '',
         enabled: true
@@ -136,6 +137,8 @@ function readDefaultSettings() {
 
     const rawScheme = String(parsed.appearance?.colorScheme || '').trim().toLowerCase();
     const colorScheme = ['light', 'dark', 'system'].includes(rawScheme) ? rawScheme : 'system';
+    const rawCollapseMode = String(parsed.appearance?.sidebarCollapseMode || '').trim().toLowerCase();
+    const sidebarCollapseMode = ['subnav', 'full'].includes(rawCollapseMode) ? rawCollapseMode : 'subnav';
     const rawLens = String(parsed.experimental?.funLootboxLens || '').trim().toLowerCase();
     const funLootboxLens = ['shader', 'css'].includes(rawLens) ? rawLens : 'shader';
 
@@ -148,6 +151,7 @@ function readDefaultSettings() {
       appearance: {
         colorScheme,
         hideSidebar: Boolean(parsed.appearance?.hideSidebar),
+        sidebarCollapseMode,
         themePack: {
           themeDir: typeof parsed.appearance?.themePack?.themeDir === 'string'
             ? parsed.appearance.themePack.themeDir.trim()
@@ -769,6 +773,17 @@ const LUCIDE_ICON_MAP = {
   'package-search': lucide.PackageSearch,
   'life-buoy': lucide.LifeBuoy,
   folder: lucide.Folder,
+  'users-round': lucide.UsersRound,
+  'heart-pulse': lucide.HeartPulse,
+  activity: lucide.Activity,
+  wifi: lucide.Wifi,
+  'log-out': lucide.LogOut,
+  layers: lucide.Layers,
+  'book-marked': lucide.BookMarked,
+  'hand-helping': lucide.HandHelping,
+  construction: lucide.Construction,
+  info: lucide.Info,
+  'external-link': lucide.ExternalLink,
   // Titlebar, modals & UI controls
   'chevron-left': lucide.ChevronLeft,
   'chevron-right': lucide.ChevronRight,
@@ -980,7 +995,7 @@ function getGlobalTitlebarCss() {
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
-      color: var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e)) !important;
+      color: var(--col-titlebar-btn-text, var(--contrast-low, #7d8daa)) !important;
       cursor: pointer !important;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
       -webkit-app-region: no-drag !important;
@@ -995,30 +1010,105 @@ function getGlobalTitlebarCss() {
       transition: color 0.15s ease, stroke 0.15s ease !important;
     }
 
-    .cd-titlebar-btn:hover,
-    .cd-titlebar-btn[aria-expanded="true"] {
-      background-color: var(--col-titlebar-btn-hover-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 10%, transparent)) !important;
-      border-color: color-mix(in srgb, var(--col-out-nav, #30363d) 55%, transparent) !important;
-      color: var(--col-titlebar-btn-hover-text, var(--col-head-text, #f0f6fc)) !important;
+    .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+      background-color: var(--fill-1, #070c18) !important;
+      border-color: var(--line-1, rgba(140, 155, 184, 0.16)) !important;
+      color: var(--contrast-mid, #8c9bb8) !important;
     }
 
-    .cd-titlebar-btn:active {
-      background-color: var(--col-titlebar-btn-active-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 16%, transparent)) !important;
-      color: var(--col-titlebar-btn-active-text, var(--col-hi-text, #ffffff)) !important;
+    .cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+    .cd-titlebar-btn[aria-expanded="true"],
+    body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+    #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+      background-color: var(--fill-1, #070c18) !important;
+      border-color: var(--line-2, #1c2a47) !important;
+      color: var(--contrast-mid, #8c9bb8) !important;
+    }
+
+    .cd-titlebar-btn[aria-expanded="true"]:hover,
+    body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):hover,
+    #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled):hover {
+      background-color: var(--fill-2, #0c1424) !important;
+      border-color: var(--line-3, #2f4168) !important;
+      color: var(--contrast-high, #dce4f2) !important;
+    }
+
+    [data-theme="light"] .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+      background-color: color-mix(in srgb, var(--fill-1) 75%, var(--fill-0)) !important;
+      border-color: var(--line-2) !important;
+      color: var(--contrast-high) !important;
+    }
+
+    [data-theme="light"] .cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+    [data-theme="light"] .cd-titlebar-btn[aria-expanded="true"],
+    [data-theme="light"] body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+    [data-theme="light"] #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+      background-color: var(--fill-2) !important;
+      border-color: var(--line-3) !important;
+      color: var(--contrast-high) !important;
     }
 
     .cd-titlebar-btn-inert {
-      opacity: 0.7 !important;
+      opacity: 0.55 !important;
+      cursor: default !important;
     }
 
     .cd-titlebar-btn-inert:hover {
-      opacity: 1 !important;
+      opacity: 0.78 !important;
     }
 
-    body.cd-sidebar-hidden #cd-toggle-sidebar-btn {
-      color: var(--col-titlebar-btn-toggled, var(--col-accent, #58a6ff)) !important;
-      background-color: color-mix(in srgb, var(--col-accent, #58a6ff) 12%, transparent) !important;
-      border-color: color-mix(in srgb, var(--col-accent, #58a6ff) 35%, transparent) !important;
+    .cd-titlebar-btn:disabled,
+    .cd-titlebar-btn.is-disabled {
+      opacity: 0.36 !important;
+      cursor: not-allowed !important;
+      background-color: transparent !important;
+      border-color: transparent !important;
+      color: var(--col-titlebar-btn-text, var(--contrast-low, #7d8daa)) !important;
+    }
+
+    #cd-titlebar-floating-tooltip {
+      position: fixed !important;
+      top: 40px;
+      left: 0;
+      z-index: 2147483647 !important;
+      visibility: hidden;
+      box-sizing: border-box;
+      padding: 5px 10px;
+      font-family: var(--font-sans, 'Segoe UI', system-ui, -apple-system, sans-serif);
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--contrast-mid, #8c9bb8);
+      white-space: nowrap;
+      background-color: var(--fill-0, #04070f);
+      border: 1px solid var(--line-2, #1c2a47);
+      border-radius: 8px;
+      box-shadow: var(--shadow-dropdown, 0 8px 22px rgba(0, 0, 0, 0.38));
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      transition:
+        opacity 0.13s ease,
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.15s;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    [data-theme="light"] #cd-titlebar-floating-tooltip {
+      color: var(--contrast-high, #0f1a2e);
+      background-color: var(--fill-2, #ffffff);
+      border-color: var(--line-2, #dce4f2);
+      box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+    }
+
+    #cd-titlebar-floating-tooltip.is-visible {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 0.13s ease,
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
     }
 
     @media (max-width: 1080px) {
@@ -1307,6 +1397,12 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           const defaults = window.__UIT_DEFAULT_SETTINGS__?.appearance || {};
           if (localStorage.getItem('uit_sidebar_hidden') === null && defaults.hideSidebar) {
             localStorage.setItem('uit_sidebar_hidden', '1');
+          }
+          if (
+            localStorage.getItem('uit_sidebar_collapse_mode') === null &&
+            ['subnav', 'full'].includes(defaults.sidebarCollapseMode)
+          ) {
+            localStorage.setItem('uit_sidebar_collapse_mode', defaults.sidebarCollapseMode);
           }
 
           const expDefaults = window.__UIT_DEFAULT_SETTINGS__?.experimental || {};
@@ -1620,6 +1716,85 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
         if (titlebar && window.__hydrateLucideIcons) {
           window.__hydrateLucideIcons(titlebar);
         }
+        if (titlebar) {
+          if (!window.__hideTitlebarTooltip) {
+            window.__hideTitlebarTooltip = () => {
+              const tip = document.getElementById('cd-titlebar-floating-tooltip');
+              if (tip) {
+                tip.classList.remove('is-visible');
+                delete tip.dataset.activeBtnId;
+              }
+            };
+          }
+          if (!window.__showTitlebarTooltip) {
+            window.__showTitlebarTooltip = (btn) => {
+              if (!btn || !document.documentElement) return;
+              const isDisabledNavBtn =
+                (btn.id === 'cd-webview-back-btn' || btn.id === 'cd-webview-forward-btn') &&
+                (btn.classList.contains('is-disabled') || btn.getAttribute('aria-disabled') === 'true');
+              if (btn.hidden || btn.getAttribute('aria-expanded') === 'true' || isDisabledNavBtn) {
+                window.__hideTitlebarTooltip();
+                return;
+              }
+              const text = (btn.getAttribute('data-tooltip') || btn.getAttribute('title') || '').trim();
+              if (btn.hasAttribute('title')) {
+                if (!btn.hasAttribute('data-tooltip') && text) btn.setAttribute('data-tooltip', text);
+                btn.removeAttribute('title');
+              }
+              if (!text) {
+                window.__hideTitlebarTooltip();
+                return;
+              }
+              let tip = document.getElementById('cd-titlebar-floating-tooltip');
+              if (!tip) {
+                tip = document.createElement('div');
+                tip.id = 'cd-titlebar-floating-tooltip';
+                tip.setAttribute('role', 'tooltip');
+                tip.setAttribute('aria-hidden', 'true');
+                document.documentElement.appendChild(tip);
+              }
+              const rect = btn.getBoundingClientRect();
+              if (rect.width === 0 && rect.height === 0) return;
+              tip.textContent = text;
+              if (btn.id) tip.dataset.activeBtnId = btn.id;
+              const tipRect = tip.getBoundingClientRect();
+              const clampedLeft = Math.max(8, Math.min(rect.left, window.innerWidth - tipRect.width - 8));
+              tip.style.top = Math.round(rect.bottom + 6) + 'px';
+              tip.style.left = Math.round(clampedLeft) + 'px';
+              tip.classList.add('is-visible');
+            };
+          }
+          titlebar.querySelectorAll('.cd-titlebar-btn').forEach((btn) => {
+            if (btn.hasAttribute('title')) {
+              const rawTitle = btn.getAttribute('title');
+              if (!btn.hasAttribute('data-tooltip') && rawTitle) {
+                btn.setAttribute('data-tooltip', rawTitle);
+              }
+              btn.removeAttribute('title');
+            }
+            if (btn.dataset.tooltipBound === '1') return;
+            btn.dataset.tooltipBound = '1';
+            btn.addEventListener('mouseenter', () => window.__showTitlebarTooltip(btn));
+            btn.addEventListener('mouseleave', () => window.__hideTitlebarTooltip());
+            btn.addEventListener('focus', () => window.__showTitlebarTooltip(btn));
+            btn.addEventListener('blur', () => window.__hideTitlebarTooltip());
+            btn.addEventListener('click', () => {
+              if (btn.getAttribute('aria-expanded') === 'true') {
+                window.__hideTitlebarTooltip();
+              } else if (btn.matches(':hover')) {
+                requestAnimationFrame(() => {
+                  if (btn.matches(':hover') && btn.getAttribute('aria-expanded') !== 'true') {
+                    window.__showTitlebarTooltip(btn);
+                  } else {
+                    window.__hideTitlebarTooltip();
+                  }
+                });
+              } else {
+                window.__hideTitlebarTooltip();
+              }
+            });
+          });
+        }
         const iconEl = document.getElementById('cd-titlebar-icon');
         if (iconEl) {
           if (window.__UIT_BRAND__) {
@@ -1638,6 +1813,33 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             if (window.__showBootCurtainForRefresh) window.__showBootCurtainForRefresh();
             requestAnimationFrame(() => window.location.reload());
           });
+        }
+        if (typeof window.__syncNavHistoryButtons === 'function') {
+          window.__syncNavHistoryButtons();
+        } else {
+          const syncEarlyNavBtns = () => {
+            if (typeof window.__syncNavHistoryButtons === 'function') {
+              window.__syncNavHistoryButtons();
+              return;
+            }
+            const bBtn = document.getElementById('cd-webview-back-btn');
+            const fBtn = document.getElementById('cd-webview-forward-btn');
+            const canB = Boolean(window.navigation ? window.navigation.canGoBack : false);
+            const canF = Boolean(window.navigation ? window.navigation.canGoForward : false);
+            if (bBtn) {
+              bBtn.classList.toggle('is-disabled', !canB);
+              bBtn.setAttribute('aria-disabled', canB ? 'false' : 'true');
+            }
+            if (fBtn) {
+              fBtn.classList.toggle('is-disabled', !canF);
+              fBtn.setAttribute('aria-disabled', canF ? 'false' : 'true');
+            }
+          };
+          syncEarlyNavBtns();
+          if (!window.__uitEarlyNavBound && window.navigation) {
+            window.__uitEarlyNavBound = true;
+            window.navigation.addEventListener('currententrychange', syncEarlyNavBtns);
+          }
         }
         return Boolean(titlebar);
       };
