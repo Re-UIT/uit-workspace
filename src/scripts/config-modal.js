@@ -11,7 +11,10 @@
     hideRailAvatar: 'uit_cfg_hide_rail_avatar',
     funLootbox: 'uit_cfg_fun_lootbox',
     funLootboxLens: 'uit_cfg_fun_lootbox_lens',
-    funNoClassConfetti: 'uit_cfg_fun_no_class_confetti'
+    funNoClassConfetti: 'uit_cfg_fun_no_class_confetti',
+    funBossMode: 'uit_cfg_fun_boss_mode',
+    funBossKey: 'uit_cfg_fun_boss_key',
+    funBossKeyCount: 'uit_cfg_fun_boss_key_count'
   };
 
   const getDefaultSettings = () => {
@@ -38,7 +41,12 @@
         funLootboxLens: ['shader', 'css'].includes(raw?.experimental?.funLootboxLens)
           ? raw.experimental.funLootboxLens
           : 'shader',
-        funNoClassConfetti: Boolean(raw?.experimental?.funNoClassConfetti)
+        funNoClassConfetti: Boolean(raw?.experimental?.funNoClassConfetti),
+        funBossMode: Boolean(raw?.experimental?.funBossMode),
+        funBossKey: raw?.experimental?.funBossKey || 'Escape',
+        funBossKeyCount: Number.isInteger(raw?.experimental?.funBossKeyCount) && raw.experimental.funBossKeyCount >= 2
+          ? raw.experimental.funBossKeyCount
+          : 2
       }
     };
   };
@@ -126,6 +134,45 @@
       STORAGE_KEYS.funNoClassConfetti,
       getDefaultSettings().experimental.funNoClassConfetti
     );
+
+  const isFunBossModeEnabled = () =>
+    readBoolSetting(STORAGE_KEYS.funBossMode, getDefaultSettings().experimental.funBossMode);
+
+  const isFunBossModeActive = () =>
+    readBoolSetting('uit_cfg_fun_boss_active', false);
+
+  const setFunBossModeActive = (active) => {
+    localStorage.setItem('uit_cfg_fun_boss_active', active ? '1' : '0');
+  };
+
+  const getFunBossKey = () => {
+    const stored = localStorage.getItem(STORAGE_KEYS.funBossKey);
+    return stored || getDefaultSettings().experimental.funBossKey;
+  };
+
+  const getFunBossKeyCount = () => {
+    const stored = parseInt(localStorage.getItem(STORAGE_KEYS.funBossKeyCount), 10);
+    return (Number.isInteger(stored) && stored >= 2) ? stored : getDefaultSettings().experimental.funBossKeyCount;
+  };
+
+  // Tính năng giải trí chỉ active khi được bật VÀ boss mode không đang kích hoạt
+  const isFunLootboxActive = () => isFunLootboxEnabled() && !isFunBossModeActive();
+  const isFunNoClassConfettiActive = () => isFunNoClassConfettiEnabled() && !isFunBossModeActive();
+
+  const BOSS_KEY_LABELS = {
+    Escape: 'ESC', ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', Delete: 'Del',
+    F1:'F1',F2:'F2',F3:'F3',F4:'F4',F5:'F5',F6:'F6',F7:'F7',F8:'F8',F9:'F9',F10:'F10',F11:'F11',F12:'F12'
+  };
+  const formatBossKeyLabel = (key) => BOSS_KEY_LABELS[key] || (key.length === 1 ? key.toUpperCase() : key);
+
+  const syncBossModeRestoreBtn = () => {
+    const btn = document.getElementById('cd-cfg-fun-boss-restore-btn');
+    if (!btn) return;
+    const active = isFunBossModeActive();
+    btn.disabled = !active;
+    btn.textContent = active ? 'Khôi phục chế độ giải trí' : 'Chưa kích hoạt lần nào';
+  };
   const isContentProtectionEnabled = () => {
     const stored = localStorage.getItem(STORAGE_KEYS.contentProtection);
     if (stored === null) {
@@ -225,9 +272,10 @@
     document.body.classList.toggle('cd-mask-unmodified-name', maskEnabled && !nameModified);
     document.body.classList.toggle('cd-mask-unmodified-avatar', maskEnabled && !avatarModified);
     document.body.classList.toggle('cd-mask-unmodified-meta', maskEnabled && !metaModified);
-    document.body.classList.toggle('cd-fun-lootbox-enabled', isFunLootboxEnabled());
-    document.body.classList.toggle('cd-fun-confetti-enabled', isFunNoClassConfettiEnabled());
+    document.body.classList.toggle('cd-fun-lootbox-enabled', isFunLootboxActive());
+    document.body.classList.toggle('cd-fun-confetti-enabled', isFunNoClassConfettiActive());
     document.body.classList.toggle('cd-hide-rail-avatar', isHideRailAvatarEnabled());
+    document.body.classList.toggle('cd-fun-boss-active', isFunBossModeActive());
   };
 
   // Hook navigator.mediaDevices.getDisplayMedia in renderer
@@ -848,6 +896,54 @@
       window.__syncNoClassConfettiSetting?.(enabled, origin);
     });
 
+    // Boss Key bindings
+    const bossModeInput = document.getElementById('cd-cfg-fun-boss-mode');
+    const bossKeyBtn = document.getElementById('cd-cfg-fun-boss-key-btn');
+    const bossKeyCountSelect = document.getElementById('cd-cfg-fun-boss-key-count');
+    const bossRestoreBtn = document.getElementById('cd-cfg-fun-boss-restore-btn');
+
+    bossModeInput?.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEYS.funBossMode, bossModeInput.checked ? '1' : '0');
+      const bossKeyBox = document.getElementById('cd-cfg-fun-boss-key-box');
+      if (bossKeyBox) bossKeyBox.hidden = !bossModeInput.checked;
+      syncBodyPrivacyClasses();
+      window.__syncBossKeyListener?.();
+      recomputeSectionOffsets();
+    });
+
+    bossKeyBtn?.addEventListener('click', () => {
+      bossKeyBtn.textContent = 'Nhấn phím bất kỳ...';
+      bossKeyBtn.classList.add('is-recording');
+      bossKeyBtn.dataset.recording = '1';
+      const onKey = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = e.key;
+        // Bỏ qua modifier đơn thuần
+        if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) return;
+        localStorage.setItem(STORAGE_KEYS.funBossKey, key);
+        bossKeyBtn.textContent = formatBossKeyLabel(key);
+        bossKeyBtn.classList.remove('is-recording');
+        delete bossKeyBtn.dataset.recording;
+        window.removeEventListener('keydown', onKey, true);
+        window.__syncBossKeyListener?.();
+      };
+      window.addEventListener('keydown', onKey, true);
+    });
+
+    bossKeyCountSelect?.addEventListener('change', () => {
+      const count = parseInt(bossKeyCountSelect.value, 10);
+      if (count >= 2) localStorage.setItem(STORAGE_KEYS.funBossKeyCount, String(count));
+    });
+
+    bossRestoreBtn?.addEventListener('click', () => {
+      setFunBossModeActive(false);
+      syncBodyPrivacyClasses();
+      window.__syncGradeLootboxButton?.();
+      window.__syncNoClassConfettiSetting?.(isFunNoClassConfettiEnabled());
+      syncBossModeRestoreBtn();
+    });
+
     let programmaticTargetId = '';
     let programmaticTimer = null;
 
@@ -1298,6 +1394,17 @@
     if (lootboxLensBox) lootboxLensBox.hidden = !funLootboxEnabled;
     if (funLootboxLensSelect) funLootboxLensSelect.value = getFunLootboxLens();
     if (funConfettiInput) funConfettiInput.checked = isFunNoClassConfettiEnabled();
+
+    const bossModeInput = document.getElementById('cd-cfg-fun-boss-mode');
+    const bossKeyBox = document.getElementById('cd-cfg-fun-boss-key-box');
+    const bossKeyBtn = document.getElementById('cd-cfg-fun-boss-key-btn');
+    const bossKeyCountSelect = document.getElementById('cd-cfg-fun-boss-key-count');
+    const bossModeEnabled = isFunBossModeEnabled();
+    if (bossModeInput) bossModeInput.checked = bossModeEnabled;
+    if (bossKeyBox) bossKeyBox.hidden = !bossModeEnabled;
+    if (bossKeyBtn) bossKeyBtn.textContent = formatBossKeyLabel(getFunBossKey());
+    if (bossKeyCountSelect) bossKeyCountSelect.value = String(getFunBossKeyCount());
+    syncBossModeRestoreBtn();
     syncAnonLockState();
 
     const collapseRailInput = document.getElementById('cd-cfg-collapse-rail');
@@ -1403,6 +1510,14 @@
     bindTrangChuAnonEditor,
     syncBodyPrivacyClasses,
     syncThemeWidget,
+    isFunLootboxActive,
+    isFunNoClassConfettiActive,
+    isFunBossModeEnabled,
+    isFunBossModeActive,
+    setFunBossModeActive,
+    getFunBossKey,
+    getFunBossKeyCount,
+    syncBossModeRestoreBtn,
     setCaptureDetected: (capturing) => {
       hasNativeCaptureBridge = true;
       externalCaptureDetected = Boolean(capturing);

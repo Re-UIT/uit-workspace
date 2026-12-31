@@ -23,6 +23,9 @@
   "experimental": {
     "funLootbox": false,
     "funLootboxLens": "shader",
-    "funNoClassConfetti": false
+    "funNoClassConfetti": false,
+    "funBossMode": false,
+    "funBossKey": "Escape",
+    "funBossKeyCount": 2
   }
 }
