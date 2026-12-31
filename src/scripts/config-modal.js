@@ -20,7 +20,10 @@
         colorScheme: ['light', 'dark', 'system'].includes(raw?.appearance?.colorScheme)
           ? raw.appearance.colorScheme
           : 'system',
-        hideSidebar: Boolean(raw?.appearance?.hideSidebar)
+        hideSidebar: Boolean(raw?.appearance?.hideSidebar),
+        sidebarCollapseMode: ['subnav', 'full'].includes(raw?.appearance?.sidebarCollapseMode)
+          ? raw.appearance.sidebarCollapseMode
+          : 'subnav'
       },
       privacy: {
         semiAnon: Boolean(raw?.privacy?.semiAnon),
@@ -946,6 +949,9 @@
       if (typeof window.__bindTrangChuControls === 'function') {
         window.__bindTrangChuControls();
       }
+      if (typeof window.__syncUserTooltipCardProfile === 'function') {
+        window.__syncUserTooltipCardProfile();
+      }
     };
 
     semiAnonInput?.addEventListener('change', () => {
@@ -1029,9 +1035,14 @@
       await syncThemeWidget();
     });
 
-    const hideSidebarInput = document.getElementById('cd-cfg-hide-sidebar');
-    hideSidebarInput?.addEventListener('change', () => {
-      document.getElementById('cd-toggle-sidebar-btn')?.click();
+    const collapseRailInput = document.getElementById('cd-cfg-collapse-rail');
+    collapseRailInput?.addEventListener('change', () => {
+      const mode = collapseRailInput.checked ? 'full' : 'subnav';
+      if (typeof window.__setSidebarCollapseMode === 'function') {
+        window.__setSidebarCollapseMode(mode);
+      } else {
+        localStorage.setItem('uit_sidebar_collapse_mode', mode);
+      }
     });
 
     const applyUpdatedThemePackState = async (nextState) => {
@@ -1183,10 +1194,12 @@
         Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
         localStorage.removeItem('uit_theme_mode');
         localStorage.removeItem('uit_sidebar_hidden');
+        localStorage.removeItem('uit_sidebar_collapse_mode');
 
         if (defaults.appearance.hideSidebar) {
           localStorage.setItem('uit_sidebar_hidden', '1');
         }
+        localStorage.setItem('uit_sidebar_collapse_mode', defaults.appearance.sidebarCollapseMode);
 
         if (typeof window.__setThemeColorScheme === 'function') {
           await window.__setThemeColorScheme(defaults.appearance.colorScheme);
@@ -1205,10 +1218,17 @@
           }
         }
 
-        const currentlyHidden = document.body?.classList.contains('cd-sidebar-hidden') ||
-          document.documentElement?.classList.contains('cd-sidebar-hidden');
-        if (typeof currentlyHidden === 'boolean' && currentlyHidden !== defaults.appearance.hideSidebar) {
-          document.getElementById('cd-toggle-sidebar-btn')?.click();
+        if (typeof window.__setSidebarCollapseMode === 'function') {
+          window.__setSidebarCollapseMode(defaults.appearance.sidebarCollapseMode);
+        }
+        if (typeof window.__setSidebarCollapsed === 'function') {
+          window.__setSidebarCollapsed(defaults.appearance.hideSidebar);
+        } else {
+          const currentlyHidden = document.body?.classList.contains('cd-sidebar-hidden') ||
+            document.documentElement?.classList.contains('cd-sidebar-hidden');
+          if (typeof currentlyHidden === 'boolean' && currentlyHidden !== defaults.appearance.hideSidebar) {
+            document.getElementById('cd-toggle-sidebar-btn')?.click();
+          }
         }
 
         syncNativeContentProtection(isContentProtectionEnabled());
@@ -1264,12 +1284,13 @@
     if (funConfettiInput) funConfettiInput.checked = isFunNoClassConfettiEnabled();
     syncAnonLockState();
 
-    const hideSidebarInput = document.getElementById('cd-cfg-hide-sidebar');
-    if (hideSidebarInput) {
-      hideSidebarInput.checked = readBoolSetting(
-        'uit_sidebar_hidden',
-        getDefaultSettings().appearance.hideSidebar
-      );
+    const collapseRailInput = document.getElementById('cd-cfg-collapse-rail');
+    if (collapseRailInput) {
+      const storedCollapseMode = localStorage.getItem('uit_sidebar_collapse_mode');
+      const effectiveMode = ['subnav', 'full'].includes(storedCollapseMode)
+        ? storedCollapseMode
+        : getDefaultSettings().appearance.sidebarCollapseMode;
+      collapseRailInput.checked = effectiveMode === 'full';
     }
 
     await syncThemeWidget();

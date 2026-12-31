@@ -109,6 +109,7 @@ function readDefaultSettings() {
     appearance: {
       colorScheme: 'system',
       hideSidebar: false,
+      sidebarCollapseMode: 'subnav',
       themePack: {
         themeDir: '',
         enabled: true
@@ -136,6 +137,8 @@ function readDefaultSettings() {
 
     const rawScheme = String(parsed.appearance?.colorScheme || '').trim().toLowerCase();
     const colorScheme = ['light', 'dark', 'system'].includes(rawScheme) ? rawScheme : 'system';
+    const rawCollapseMode = String(parsed.appearance?.sidebarCollapseMode || '').trim().toLowerCase();
+    const sidebarCollapseMode = ['subnav', 'full'].includes(rawCollapseMode) ? rawCollapseMode : 'subnav';
     const rawLens = String(parsed.experimental?.funLootboxLens || '').trim().toLowerCase();
     const funLootboxLens = ['shader', 'css'].includes(rawLens) ? rawLens : 'shader';
 
@@ -148,6 +151,7 @@ function readDefaultSettings() {
       appearance: {
         colorScheme,
         hideSidebar: Boolean(parsed.appearance?.hideSidebar),
+        sidebarCollapseMode,
         themePack: {
           themeDir: typeof parsed.appearance?.themePack?.themeDir === 'string'
             ? parsed.appearance.themePack.themeDir.trim()
@@ -769,6 +773,17 @@ const LUCIDE_ICON_MAP = {
   'package-search': lucide.PackageSearch,
   'life-buoy': lucide.LifeBuoy,
   folder: lucide.Folder,
+  'users-round': lucide.UsersRound,
+  'heart-pulse': lucide.HeartPulse,
+  activity: lucide.Activity,
+  wifi: lucide.Wifi,
+  'log-out': lucide.LogOut,
+  layers: lucide.Layers,
+  'book-marked': lucide.BookMarked,
+  'hand-helping': lucide.HandHelping,
+  construction: lucide.Construction,
+  info: lucide.Info,
+  'external-link': lucide.ExternalLink,
   // Titlebar, modals & UI controls
   'chevron-left': lucide.ChevronLeft,
   'chevron-right': lucide.ChevronRight,
@@ -1015,10 +1030,20 @@ function getGlobalTitlebarCss() {
       opacity: 1 !important;
     }
 
-    body.cd-sidebar-hidden #cd-toggle-sidebar-btn {
+    body.cd-sidebar-hidden #cd-toggle-sidebar-btn,
+    #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
       color: var(--col-titlebar-btn-toggled, var(--col-accent, #58a6ff)) !important;
       background-color: color-mix(in srgb, var(--col-accent, #58a6ff) 12%, transparent) !important;
       border-color: color-mix(in srgb, var(--col-accent, #58a6ff) 35%, transparent) !important;
+    }
+
+    .cd-titlebar-btn:disabled,
+    .cd-titlebar-btn.is-disabled {
+      opacity: 0.36 !important;
+      cursor: not-allowed !important;
+      background-color: transparent !important;
+      border-color: transparent !important;
+      color: var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e)) !important;
     }
 
     @media (max-width: 1080px) {
@@ -1307,6 +1332,12 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           const defaults = window.__UIT_DEFAULT_SETTINGS__?.appearance || {};
           if (localStorage.getItem('uit_sidebar_hidden') === null && defaults.hideSidebar) {
             localStorage.setItem('uit_sidebar_hidden', '1');
+          }
+          if (
+            localStorage.getItem('uit_sidebar_collapse_mode') === null &&
+            ['subnav', 'full'].includes(defaults.sidebarCollapseMode)
+          ) {
+            localStorage.setItem('uit_sidebar_collapse_mode', defaults.sidebarCollapseMode);
           }
 
           const expDefaults = window.__UIT_DEFAULT_SETTINGS__?.experimental || {};
