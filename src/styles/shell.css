@@ -1398,7 +1398,6 @@ body.cd-route-loading #cd-drl-view {
 }
 
 /* Ghi đè bóng và nền cho thẻ và lối tắt ở trang chủ */
-#cd-trang-chu-view #cd-user-card,
 #cd-trang-chu-view .cd-stat-card,
 #cd-trang-chu-view .cd-widget {
   box-shadow: var(--shadow-card, none);

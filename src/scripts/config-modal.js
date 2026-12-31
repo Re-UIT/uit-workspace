@@ -568,9 +568,214 @@
     overlay.dataset.bound = '1';
 
     const scrollEl = document.getElementById('cd-config-main') || document.getElementById('cd-config-content');
+    const workspaceEl = overlay.querySelector('.cd-config-workspace');
+    const contentEl = document.getElementById('cd-config-content');
     const navEl = document.getElementById('cd-config-nav');
     const tabs = Array.from(overlay.querySelectorAll('.cd-config-tab'));
     const sections = Array.from(overlay.querySelectorAll('.cd-config-section'));
+
+    if (scrollEl && workspaceEl) {
+      scrollEl.dataset.cdOverlayScroll = 'true';
+      const insetY = 6;
+      const track = document.createElement('div');
+      track.className = 'cd-config-ov-scroll';
+      track.setAttribute('aria-hidden', 'true');
+
+      const thumb = document.createElement('div');
+      thumb.className = 'cd-config-ov-scroll-thumb';
+      track.appendChild(thumb);
+      workspaceEl.appendChild(track);
+
+      let overHost = false;
+      let overTrack = false;
+      let dragging = false;
+      let hasOverflow = false;
+      let leaveTimer = null;
+      let scrollTimer = null;
+      let scrollUpdateRaf = 0;
+
+      const syncScrollbarVisibility = () => {
+        if (!hasOverflow || overlay.hidden) {
+          track.classList.remove('is-visible');
+          return;
+        }
+        const active = overHost || overTrack || dragging || Boolean(scrollTimer);
+        track.classList.toggle('is-visible', active);
+      };
+
+      const updateScrollbar = () => {
+        if (overlay.hidden) {
+          track.classList.remove('is-visible');
+          return;
+        }
+        const hostH = scrollEl.clientHeight;
+        const trackH = Math.max(0, hostH - insetY * 2);
+        const overflow = scrollEl.scrollHeight - hostH > 1 && scrollEl.clientWidth > 0 && trackH > 0;
+        hasOverflow = overflow;
+        if (!overflow) {
+          track.classList.remove('is-visible');
+          return;
+        }
+
+        const rightGap = Math.max(
+          0,
+          workspaceEl.clientWidth - (scrollEl.offsetLeft + scrollEl.offsetWidth)
+        );
+        track.style.top = `${scrollEl.offsetTop + 1 + insetY}px`;
+        track.style.right = `${rightGap + 3}px`;
+        track.style.height = `${trackH}px`;
+
+        const ratio = hostH / scrollEl.scrollHeight;
+        const thumbH = Math.max(28, Math.min(trackH, Math.round(trackH * ratio)));
+        const maxScroll = Math.max(1, scrollEl.scrollHeight - hostH);
+        const maxTop = Math.max(0, trackH - thumbH);
+        const thumbTop = Math.round((scrollEl.scrollTop / maxScroll) * maxTop);
+
+        thumb.style.height = `${thumbH}px`;
+        thumb.style.transform = `translateY(${thumbTop}px)`;
+        syncScrollbarVisibility();
+      };
+
+      const scheduleScrollbarUpdate = () => {
+        if (scrollUpdateRaf) return;
+        scrollUpdateRaf = requestAnimationFrame(() => {
+          scrollUpdateRaf = 0;
+          updateScrollbar();
+        });
+      };
+
+      const scheduleScrollbarLeave = () => {
+        clearTimeout(leaveTimer);
+        leaveTimer = setTimeout(() => {
+          leaveTimer = null;
+          if (!dragging) {
+            try {
+              if (!scrollEl.matches(':hover')) overHost = false;
+              if (!track.matches(':hover')) overTrack = false;
+            } catch {}
+          }
+          syncScrollbarVisibility();
+        }, 60);
+      };
+
+      scrollEl.addEventListener('mouseenter', () => {
+        clearTimeout(leaveTimer);
+        overHost = true;
+        updateScrollbar();
+      });
+
+      scrollEl.addEventListener('mouseleave', (e) => {
+        overHost = false;
+        if (e.relatedTarget && track.contains(e.relatedTarget)) {
+          overTrack = true;
+        }
+        scheduleScrollbarLeave();
+      });
+
+      track.addEventListener('mouseenter', () => {
+        clearTimeout(leaveTimer);
+        overTrack = true;
+        updateScrollbar();
+      });
+
+      track.addEventListener('mouseleave', (e) => {
+        overTrack = false;
+        if (e.relatedTarget && scrollEl.contains(e.relatedTarget)) {
+          overHost = true;
+        }
+        scheduleScrollbarLeave();
+      });
+
+      scrollEl.addEventListener('scroll', () => {
+        updateScrollbar();
+        if (!overHost && !overTrack && !dragging) {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            scrollTimer = null;
+            syncScrollbarVisibility();
+          }, 800);
+          syncScrollbarVisibility();
+        }
+      }, { passive: true });
+
+      track.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !hasOverflow) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (e.target === thumb) {
+          dragging = true;
+          track.classList.add('is-dragging');
+          const startY = e.clientY;
+          const startScroll = scrollEl.scrollTop;
+
+          const onMove = (ev) => {
+            const trH = Math.max(1, track.getBoundingClientRect().height);
+            const thH = thumb.getBoundingClientRect().height;
+            const maxTop = Math.max(1, trH - thH);
+            const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+            scrollEl.scrollTop = startScroll + ((ev.clientY - startY) / maxTop) * maxScroll;
+          };
+
+          const onUp = () => {
+            dragging = false;
+            track.classList.remove('is-dragging');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            try {
+              overHost = scrollEl.matches(':hover');
+              overTrack = track.matches(':hover');
+            } catch {
+              overHost = false;
+              overTrack = false;
+            }
+            syncScrollbarVisibility();
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        } else {
+          const tr = track.getBoundingClientRect();
+          const thH = thumb.getBoundingClientRect().height;
+          const maxTop = Math.max(1, tr.height - thH);
+          const targetTop = Math.max(0, Math.min(maxTop, e.clientY - tr.top - thH / 2));
+          const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+          scrollEl.scrollTo({ top: (targetTop / maxTop) * maxScroll, behavior: 'smooth' });
+        }
+      });
+
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(scheduleScrollbarUpdate);
+        ro.observe(scrollEl);
+        if (contentEl && contentEl !== scrollEl) ro.observe(contentEl);
+      }
+
+      if (typeof MutationObserver === 'function') {
+        const mo = new MutationObserver(scheduleScrollbarUpdate);
+        mo.observe(contentEl || scrollEl, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['hidden']
+        });
+      }
+
+      overlay.__updateConfigScrollbar = () => {
+        try {
+          overHost = scrollEl.matches(':hover');
+          overTrack = track.matches(':hover');
+        } catch {}
+        updateScrollbar();
+      };
+      overlay.__hideConfigScrollbar = () => {
+        clearTimeout(leaveTimer);
+        clearTimeout(scrollTimer);
+        scrollTimer = null;
+        overHost = false;
+        overTrack = false;
+        track.classList.remove('is-visible', 'is-dragging');
+      };
+    }
 
     const setActiveTab = (targetId) => {
       tabs.forEach((tab) => {
@@ -712,6 +917,7 @@
       if (!overlay.hidden) {
         recomputeSectionOffsets();
         syncActiveTabFromScroll();
+        overlay.__updateConfigScrollbar?.();
       }
     });
 
@@ -1128,6 +1334,7 @@
     requestAnimationFrame(() => {
       overlay.__recomputeSectionOffsets?.();
       overlay.__syncActiveTabFromScroll?.();
+      overlay.__updateConfigScrollbar?.();
 
       const modal = document.getElementById('cd-config-modal');
       const initialTarget =
@@ -1138,7 +1345,10 @@
 
   const closeConfigModal = () => {
     const overlay = document.getElementById('cd-config-modal-overlay');
-    if (overlay) overlay.hidden = true;
+    if (overlay) {
+      overlay.__hideConfigScrollbar?.();
+      overlay.hidden = true;
+    }
     document.documentElement?.classList.remove('uit-config-modal-open');
 
     if (lastFocusedElement && document.contains(lastFocusedElement)) {

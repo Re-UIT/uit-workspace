@@ -1,13 +1,13 @@
 #cd-trang-chu-view {
-  padding: 18px 20px 22px;
+  padding: 24px;
   font-family: var(--font-sans);
-  background-color: var(--fill-1);
+  background: transparent;
   -moz-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Thẻ hồ sơ sinh viên và tổng quan ở đầu trang */
+/* Khối hồ sơ sinh viên và tổng quan ở đầu trang (phẳng trên nền main) */
 #cd-user-card {
   position: relative;
   display: flex;
@@ -15,26 +15,13 @@
   gap: 22px;
   overflow: visible;
   margin-bottom: 24px;
-  padding: 26px;
-  background-color: var(--fill-2);
-  background-image:
-    radial-gradient(circle, color-mix(in srgb, var(--contrast-high) 10%, transparent) 1px, transparent 1.25px),
-    radial-gradient(ellipse 55% 100% at 0% 100%, color-mix(in srgb, var(--cyan) 18%, transparent), transparent 100%),
-    radial-gradient(ellipse 55% 100% at 100% 100%, color-mix(in srgb, var(--indigo) 22%, transparent), transparent 100%),
-    radial-gradient(ellipse 60% 100% at 0% 0%, color-mix(in srgb, var(--blue) 30%, transparent), transparent 100%);
-  background-size:
-    20px 20px,
-    100% 100%,
-    100% 100%,
-    100% 100%;
-  background-repeat:
-    repeat,
-    no-repeat,
-    no-repeat,
-    no-repeat;
-  border: 1px solid color-mix(in srgb, var(--line-2) 82%, var(--accent) 18%);
-  border-radius: 16px;
-  box-shadow: var(--shadow-widget, none);
+  padding: 6px 0 26px;
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-bottom: 1px solid var(--line-1);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 #cd-user-card:has(.cd-user-stat-card-wrap.is-menu-open) {
@@ -61,7 +48,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -180,6 +167,14 @@
   outline: none;
   box-shadow: none;
   perspective: 920px;
+}
+
+[data-theme="light"] .cd-user-stat-card.cd-folder-card {
+  --folder-bg-top: #ffffff;
+  --folder-bg-bot: #edf2fb;
+  --folder-bg-seam: #f5f8fd;
+  --folder-border: var(--line-3);
+  --folder-border-hover: var(--accent-border);
 }
 
 .cd-user-stat-card.cd-folder-card.is-link {
@@ -2650,7 +2645,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.025em;
-  background: linear-gradient(90deg, #DCE4F2 0%, #8CB4FF 100%);
+  background: linear-gradient(90deg, var(--contrast-high) 0%, var(--accent-contrast) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2742,7 +2737,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   gap: 6px;
   padding: 5px 12px !important;
   font-family: var(--font-mono) !important;
-  color: #DCE4F2 !important;
+  color: var(--contrast-high) !important;
   background: transparent !important;
   background-image: none !important;
   border: 1px solid currentColor !important;
@@ -2762,9 +2757,9 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #cd-user-card .cd-user-meta > :nth-child(2):hover {
-  color: #0B1324 !important;
-  background: #DCE4F2 !important;
-  border-color: #DCE4F2 !important;
+  color: var(--contrast-inverse-high) !important;
+  background: var(--fill-inverse) !important;
+  border-color: var(--fill-inverse) !important;
 }
 #cd-user-card .cd-user-meta > :nth-child(2):hover .cd-class-pill-arrow {
   transform: translate(1px, -1px);
@@ -2801,16 +2796,16 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-user-card [class*="greeting"],
 #cd-user-card .cd-user-greeting,
 #cd-user-card p:first-child:not(.cd-folder-note) {
-  color: #DCE4F2 !important;
+  color: var(--contrast-high) !important;
 }
 
 /* Màu chữ MSSV ở trạng thái mặc định và khi di chuột */
 #cd-user-card .cd-user-meta > :nth-child(1):not(:hover):not([data-copied="true"]):not(.is-copied):not(.copied),
 #cd-user-card .cd-user-meta > :nth-child(1):not(:hover):not([data-copied="true"]):not(.is-copied):not(.copied) * {
-  color: #8C9BB8 !important;
+  color: var(--contrast-low) !important;
 }
 #cd-user-card .cd-user-meta > :nth-child(1):hover:not([data-copied="true"]):not(.is-copied):not(.copied) {
-  color: #DCE4F2 !important;
+  color: var(--contrast-high) !important;
 }
 
 /* Kích thước khung ảnh đại diện sinh viên */

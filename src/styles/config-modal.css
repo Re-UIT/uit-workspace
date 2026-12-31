@@ -17,7 +17,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   display: none !important;
 }
 
-/* Lớp nền mờ phía sau modal cấu hình */
+/* Lớp nền làm tối và làm mờ xung quanh phía sau modal cấu hình */
 .cd-config-overlay {
   position: fixed !important;
   top: 36px !important;
@@ -32,36 +32,20 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   box-sizing: border-box !important;
   padding: 24px !important;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
-  background-color: var(--col-pri-bg) !important;
+  background-color: rgba(4, 7, 15, 0.54) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
 }
 
-.cd-config-overlay::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: -16px !important;
-  z-index: 0 !important;
-  background-image: var(--bg-url, none) !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  filter: blur(var(--blur-size, 6px)) !important;
-  pointer-events: none !important;
-}
-
-.cd-config-overlay::after {
-  content: "" !important;
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  background-color: color-mix(in srgb, var(--col-pri-bg) 38%, transparent) !important;
-  pointer-events: none !important;
+[data-theme="light"] .cd-config-overlay {
+  background-color: rgba(15, 26, 46, 0.34) !important;
 }
 
 .cd-config-overlay[hidden] {
   display: none !important;
 }
 
-/* Khung chính của modal cấu hình */
+/* Khung chính của modal cấu hình (mô phỏng khung cửa sổ portal: nền shell --fill-0) */
 .cd-config-modal {
   position: relative !important;
   z-index: 1 !important;
@@ -71,17 +55,21 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   contain: layout paint !important;
   width: min(880px, 100%) !important;
   height: min(620px, calc(100vh - 84px)) !important;
-  color: var(--col-pri-text) !important;
-  background-color: var(--col-pri-box) !important;
-  border: 1px solid var(--col-out-box) !important;
-  border-radius: 10px !important;
-  box-shadow: var(--shadow-dropdown, 0 10px 28px rgba(0, 0, 0, 0.45)) !important;
+  color: var(--contrast-high, var(--col-pri-text, #dce4f2)) !important;
+  background-color: var(--fill-0, var(--col-titlebar-bg, #04070f)) !important;
+  border: 1px solid var(--line-2, var(--col-out-box, #1c2a47)) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-dropdown, 0 20px 52px rgba(0, 0, 0, 0.52)) !important;
   -moz-user-select: none !important;
   user-select: none !important;
   -webkit-user-drag: none !important;
 }
 
-/* Thanh tiêu đề màu nhấn của modal */
+[data-theme="light"] .cd-config-modal {
+  box-shadow: var(--shadow-dropdown, 0 18px 44px rgba(15, 26, 46, 0.2)) !important;
+}
+
+/* Thanh tiêu đề của modal đồng bộ màu với #cd-titlebar của cửa sổ gốc */
 .cd-config-header {
   display: flex !important;
   flex-shrink: 0 !important;
@@ -89,11 +77,11 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   justify-content: space-between !important;
   gap: 12px !important;
   box-sizing: border-box !important;
-  height: 38px !important;
-  padding: 0 0 0 14px !important;
-  color: var(--col-pri-bg) !important;
-  background-color: var(--col-accent) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--col-pri-bg) 16%, var(--col-accent)) !important;
+  height: 36px !important;
+  padding: 0 6px 0 14px !important;
+  color: var(--contrast-high, var(--col-titlebar-text, #dce4f2)) !important;
+  background-color: var(--fill-0, var(--col-titlebar-bg, #04070f)) !important;
+  border-bottom: none !important;
 }
 
 .cd-config-header-left {
@@ -105,18 +93,18 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-header-icon {
   flex-shrink: 0 !important;
-  width: 16px !important;
-  height: 16px !important;
-  color: var(--col-pri-bg) !important;
+  width: 15px !important;
+  height: 15px !important;
+  color: var(--contrast-mid, var(--col-titlebar-btn-text, #a0aec8)) !important;
 }
 
 .cd-config-title {
   overflow: hidden !important;
   margin: 0 !important;
-  font-size: 0.84rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.3px !important;
-  color: var(--col-pri-bg) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--contrast-high, var(--col-titlebar-text, #dce4f2)) !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
@@ -124,8 +112,8 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-config-header-actions {
   display: flex !important;
   flex-shrink: 0 !important;
-  align-items: stretch !important;
-  gap: 0 !important;
+  align-items: center !important;
+  gap: 2px !important;
   height: 100% !important;
 }
 
@@ -133,27 +121,29 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 42px !important;
-  height: 100% !important;
+  width: 30px !important;
+  height: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
-  color: var(--col-pri-bg) !important;
+  color: var(--contrast-mid, var(--col-titlebar-btn-text, #a0aec8)) !important;
   background-color: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
   outline: none !important;
   box-shadow: none !important;
-  transition: background-color 0.14s ease, opacity 0.14s ease !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
   cursor: pointer !important;
 }
 
 .cd-config-header-btn:hover {
-  color: var(--col-pri-bg) !important;
-  background-color: color-mix(in srgb, var(--col-pri-bg) 14%, transparent) !important;
+  color: var(--contrast-high, var(--col-titlebar-btn-hover-text, #dce4f2)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 10%, transparent) !important;
+  border-color: var(--line-1, transparent) !important;
 }
 
 .cd-config-header-btn:active {
-  background-color: color-mix(in srgb, var(--col-pri-bg) 22%, transparent) !important;
+  color: var(--contrast-high, #ffffff) !important;
+  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 16%, transparent) !important;
 }
 
 .cd-config-header-btn svg {
@@ -167,80 +157,133 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 /* Bố cục chia hai cột của modal */
 .cd-config-workspace {
+  position: relative !important;
   display: flex !important;
   flex: 1 1 auto !important;
   overflow: hidden !important;
   min-height: 0 !important;
 }
 
-/* Cột danh mục bên trái */
+/* Cột danh mục bên trái đồng bộ màu với #cd-sidebar của cửa sổ gốc */
 .cd-config-sidebar {
   display: flex !important;
   flex-direction: column !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
   width: 216px !important;
-  padding: 16px 12px !important;
-  background-color: var(--col-pri-box) !important;
-  border-right: 1px solid var(--col-out-box) !important;
+  padding: 8px 10px 12px !important;
+  background-color: var(--fill-0, var(--col-pri-nav, #04070f)) !important;
+  border-right: none !important;
   user-select: none !important;
 }
 
 .cd-config-sidebar-header {
-  padding: 0 10px 10px 10px !important;
+  padding: 3px 10px 6px !important;
 }
 
 .cd-config-sidebar-title {
-  font-size: 0.72rem !important;
+  font-size: 0.64rem !important;
   font-weight: 700 !important;
-  letter-spacing: 0.45px !important;
-  color: var(--col-sec-text) !important;
+  letter-spacing: 0.12em !important;
+  color: var(--contrast-mid, var(--col-sec-text, #a0aec8)) !important;
   text-transform: uppercase !important;
+  opacity: 0.95 !important;
 }
 
 .cd-config-nav {
   display: flex !important;
   flex-direction: column !important;
-  gap: 4px !important;
+  gap: 2px !important;
 }
 
 .cd-config-tab {
   width: 100% !important;
-  padding: 8px 12px !important;
-  font-size: 0.85rem !important;
+  padding: 8px 10px !important;
+  font-size: 0.855rem !important;
   font-weight: 500 !important;
-  color: var(--col-sec-text) !important;
+  line-height: 1.3 !important;
+  color: var(--contrast-high, var(--col-pri-text, #dce4f2)) !important;
   text-align: left !important;
   background: transparent !important;
   border: 1px solid transparent !important;
-  border-radius: 6px !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  border-radius: 9px !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
   cursor: pointer !important;
 }
 
 .cd-config-tab:hover {
-  color: var(--col-head-text) !important;
-  background-color: var(--col-sec-box) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 35%, var(--col-out-box)) !important;
+  color: var(--contrast-high, var(--col-head-text, #dce4f2)) !important;
+  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 7%, transparent) !important;
+  border-color: transparent !important;
 }
 
 .cd-config-tab.is-active {
   font-weight: 600 !important;
-  color: var(--col-head-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 13%, var(--col-sec-box)) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 44%, var(--col-out-box)) !important;
+  color: var(--accent-contrast, var(--col-accent, #8cb4ff)) !important;
+  background-color: var(--accent-bg, color-mix(in srgb, var(--col-accent, #4d8dff) 16%, transparent)) !important;
+  border-color: var(--accent-border, color-mix(in srgb, var(--col-accent, #4d8dff) 45%, transparent)) !important;
 }
 
-/* Vùng nội dung cuộn bên phải */
+/* Vùng nội dung chính bên phải đồng bộ khung bo góc --fill-1 của main trên cửa sổ gốc */
 .cd-config-main {
   flex: 1 1 auto !important;
+  align-self: stretch !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
+  box-sizing: border-box !important;
   contain: layout paint !important;
   min-width: 0 !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0 !important;
-  background-color: var(--col-pri-bg) !important;
+  margin: 0 10px 10px 0 !important;
+  background-color: var(--fill-1, var(--col-pri-bg, #070c18)) !important;
+  border: 1px solid var(--line-1, var(--col-out-box, rgba(140, 155, 184, 0.14))) !important;
+  border-radius: 11px !important;
+  scrollbar-width: none !important;
+}
+
+.cd-config-main::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Thanh cuộn nổi của cửa sổ cài đặt (đồng bộ hiệu ứng với main và sidebar) */
+.cd-config-ov-scroll {
+  position: absolute !important;
+  top: 7px;
+  right: 13px;
+  z-index: 6 !important;
+  visibility: hidden !important;
+  width: 10px !important;
+  opacity: 0 !important;
+  transition: opacity 360ms ease, visibility 0s linear 360ms !important;
+  pointer-events: none !important;
+}
+
+.cd-config-ov-scroll.is-visible {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: opacity 200ms ease, visibility 0s linear 0s !important;
+  pointer-events: auto !important;
+}
+
+.cd-config-ov-scroll-thumb {
+  position: absolute !important;
+  top: 0 !important;
+  right: 2px !important;
+  left: 2px !important;
+  min-height: 28px !important;
+  background-color: var(--line-3, var(--col-accent-scroll, rgba(140, 155, 184, 0.28))) !important;
+  border-radius: 999px !important;
+  transition: background-color 160ms ease, left 120ms ease, right 120ms ease !important;
+}
+
+.cd-config-ov-scroll.is-visible:hover .cd-config-ov-scroll-thumb,
+.cd-config-ov-scroll.is-dragging .cd-config-ov-scroll-thumb {
+  right: 1px !important;
+  left: 1px !important;
+  background-color: var(--contrast-low, var(--col-sec-text, rgba(140, 155, 184, 0.52))) !important;
 }
 
 .cd-config-content {
@@ -859,9 +902,12 @@ body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-meta #cd-us
   }
   .cd-config-sidebar {
     width: 100% !important;
-    padding: 12px !important;
+    padding: 6px 10px 10px !important;
     border-right: none !important;
-    border-bottom: 1px solid var(--col-out-box) !important;
+    border-bottom: none !important;
+  }
+  .cd-config-main {
+    margin: 0 10px 10px !important;
   }
   .cd-config-nav {
     flex-direction: row !important;
