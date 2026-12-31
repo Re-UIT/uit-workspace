@@ -85,6 +85,28 @@ Reference local images and fonts inside `theme.css` using paths relative to the 
 
 This is an unofficial, community-developed project and is not affiliated with or endorsed by UIT.
 
+## Custom Subject Colors (Schedule Page)
+
+Edit `src/config/subject-colors.json` to control the colors used by event cards, the subject list, and the mini-calendar dots.
+
+- `palette`: the list of colors. Each color has `id` and `light`/`dark` variants (`bg`, `border`, `accent`, `text`). Add as many entries as you want; they are assigned to subjects automatically.
+- `subjects`: pin a subject code to a specific color. The key is the subject part of the class code (`IT001.N11` → `IT001`). The value can be:
+  - a palette index: `"IT001": 0`
+  - a palette id: `"IT002": "teal"`
+  - a custom hex color: `"IT003": "#ff8800"` (applies to both light and dark themes)
+
+```json
+{
+  "subjects": {
+    "IT001": 0,
+    "IT002": "violet",
+    "IT003": "#ff8800"
+  }
+}
+```
+
+Restart the app after editing the file.
+
 ## License
 
 This project is licensed under the MIT License.

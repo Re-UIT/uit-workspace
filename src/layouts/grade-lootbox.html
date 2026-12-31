@@ -1,0 +1,145 @@
+<div id="cd-lootbox-modal-overlay" class="cd-lb-overlay" hidden>
+  <div class="cd-lb-modal" role="dialog" aria-modal="true" aria-labelledby="cd-lb-modal-title">
+    <div class="cd-lb-header">
+      <div class="cd-lb-header-left">
+        <i data-lucide="package" class="cd-lb-header-icon" width="16" height="16" stroke-width="2.1"></i>
+        <h2 id="cd-lb-modal-title" class="cd-lb-title">Mở hộp điểm</h2>
+      </div>
+      <div class="cd-lb-header-actions">
+        <button
+          type="button"
+          id="cd-lb-sound-btn"
+          class="cd-lb-header-btn"
+          aria-pressed="true"
+          title="Âm thanh: Bật"
+        >
+          <i id="cd-lb-sound-on-icon" data-lucide="volume-2" width="15" height="15" stroke-width="2.1"></i>
+          <i id="cd-lb-sound-off-icon" data-lucide="volume-x" width="15" height="15" stroke-width="2.1" hidden></i>
+        </button>
+        <button
+          type="button"
+          id="cd-lb-close-btn"
+          class="cd-lb-header-btn cd-lb-header-close-btn"
+          title="Đóng"
+          aria-label="Đóng"
+        >
+          <i data-lucide="x" width="15" height="15" stroke-width="2.2"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="cd-lb-select-view" class="cd-lb-body">
+      <div class="cd-lb-rarity-strip" aria-label="Tỷ lệ phân hạng điểm">
+        <span class="cd-lb-rarity-chip cd-lb-rarity-blue"><i class="cd-lb-rarity-dot"></i>Mil-Spec (5.0+)</span>
+        <span class="cd-lb-rarity-chip cd-lb-rarity-purple"><i class="cd-lb-rarity-dot"></i>Restricted (5.5+)</span>
+        <span class="cd-lb-rarity-chip cd-lb-rarity-pink"><i class="cd-lb-rarity-dot"></i>Classified (7.0+)</span>
+        <span class="cd-lb-rarity-chip cd-lb-rarity-red"><i class="cd-lb-rarity-dot"></i>Covert (8.0+)</span>
+        <span class="cd-lb-rarity-chip cd-lb-rarity-gold"><i class="cd-lb-rarity-dot"></i>Rare Special (9.0+)</span>
+      </div>
+
+      <div class="cd-lb-toolbar">
+        <div class="cd-lb-filters">
+          <div class="cd-lb-filter-group">
+            <label for="cd-lb-semester-select">Học kỳ</label>
+            <select id="cd-lb-semester-select" class="cd-lb-select"></select>
+          </div>
+          <div class="cd-lb-filter-group">
+            <label for="cd-lb-grade-type-select">Loại điểm</label>
+            <select id="cd-lb-grade-type-select" class="cd-lb-select">
+              <option value="all">Tất cả</option>
+              <option value="midterm">Giữa kỳ</option>
+              <option value="final">Cuối kỳ</option>
+            </select>
+          </div>
+        </div>
+        <div class="cd-lb-bulk-actions">
+          <button
+            type="button"
+            id="cd-lb-refresh-api-btn"
+            class="cd-lb-btn cd-lb-tool-icon-btn"
+            title="Làm mới dữ liệu"
+            aria-label="Làm mới dữ liệu"
+          >
+            <i data-lucide="refresh-ccw" width="16" height="16" stroke-width="2"></i>
+          </button>
+          <button type="button" id="cd-lb-select-all-btn" class="cd-lb-btn">Chọn tất cả</button>
+          <button type="button" id="cd-lb-clear-select-btn" class="cd-lb-btn">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div id="cd-lb-subject-list" class="cd-lb-subject-list"></div>
+
+      <div class="cd-lb-footer">
+        <span id="cd-lb-selected-count" class="cd-lb-selected-count">Đã chọn: 0 môn</span>
+        <button type="button" id="cd-lb-start-btn" class="cd-lb-btn cd-lb-btn-primary" disabled>
+          Bắt đầu mở hộp (0)
+        </button>
+      </div>
+    </div>
+
+    <div id="cd-lb-stage-view" class="cd-lb-stage-body" hidden>
+      <div id="cd-lb-unlock-banner" class="cd-lb-unlock-banner" hidden>
+        <i data-lucide="key-round" class="cd-lb-unlock-icon" width="15" height="15" stroke-width="2.2"></i>
+        <span>Đang mở khóa hộp...</span>
+      </div>
+
+      <div id="cd-lb-reel-viewport" class="cd-lb-reel-viewport">
+        <div id="cd-lb-reel-needle" class="cd-lb-reel-needle"></div>
+        <div id="cd-lb-reel-stage" class="cd-lb-reel-stage">
+          <div id="cd-lb-reel-track" class="cd-lb-reel-track"></div>
+        </div>
+        <div id="cd-lb-lens-glass" class="cd-lb-lens-glass" aria-hidden="true"></div>
+      </div>
+
+      <div id="cd-lb-inspect-card" class="cd-lb-inspect-card" hidden>
+        <div class="cd-lb-inspect-banner">
+          <span id="cd-lb-inspect-tier" class="cd-lb-inspect-tier">Mil-Spec</span>
+          <span id="cd-lb-inspect-wear" class="cd-lb-inspect-wear">Well-Worn</span>
+        </div>
+        <div class="cd-lb-inspect-main">
+          <div id="cd-lb-inspect-score" class="cd-lb-inspect-score">0.0</div>
+          <div class="cd-lb-inspect-details">
+            <div id="cd-lb-inspect-subject" class="cd-lb-inspect-subject"></div>
+            <div id="cd-lb-inspect-meta" class="cd-lb-inspect-meta"></div>
+          </div>
+        </div>
+        <div class="cd-lb-float-section">
+          <div class="cd-lb-float-header">
+            <span>Thang điểm</span>
+            <span id="cd-lb-float-readout" class="cd-lb-float-readout">0.00 / 10.00</span>
+          </div>
+          <div class="cd-lb-float-track">
+            <div class="cd-lb-float-seg cd-lb-float-gray" style="width: 50%"></div>
+            <div class="cd-lb-float-seg cd-lb-float-blue" style="width: 5%"></div>
+            <div class="cd-lb-float-seg cd-lb-float-purple" style="width: 15%"></div>
+            <div class="cd-lb-float-seg cd-lb-float-pink" style="width: 10%"></div>
+            <div class="cd-lb-float-seg cd-lb-float-red" style="width: 10%"></div>
+            <div class="cd-lb-float-seg cd-lb-float-gold" style="width: 10%"></div>
+            <div id="cd-lb-float-marker" class="cd-lb-float-marker" style="left: 0%"></div>
+          </div>
+          <div class="cd-lb-float-ticks">
+            <span style="left: 0%">0.0</span>
+            <span style="left: 50%">5.0</span>
+            <span style="left: 80%">8.0</span>
+            <span style="left: 90%">9.0</span>
+            <span style="left: 100%">10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cd-lb-stage-actions">
+        <button type="button" id="cd-lb-skip-btn" class="cd-lb-ghost-btn">Bỏ qua</button>
+        <button type="button" id="cd-lb-back-to-list-btn" class="cd-lb-ghost-btn" hidden>Quay lại danh sách</button>
+        <button type="button" id="cd-lb-next-btn" class="cd-lb-ghost-btn cd-lb-ghost-btn-accent" hidden>Tiếp theo</button>
+      </div>
+    </div>
+
+    <div id="cd-lb-summary-view" class="cd-lb-summary-body" hidden>
+      <div id="cd-lb-summary-grid" class="cd-lb-summary-grid"></div>
+      <div class="cd-lb-stage-actions">
+        <button type="button" id="cd-lb-summary-back-btn" class="cd-lb-ghost-btn">Quay lại danh sách</button>
+        <button type="button" id="cd-lb-reroll-btn" class="cd-lb-ghost-btn cd-lb-ghost-btn-accent">Mở lại tất cả</button>
+      </div>
+    </div>
+  </div>
+</div>

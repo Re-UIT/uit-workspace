@@ -1,106 +1,360 @@
-:root,
-[data-theme="dark"] {
-  /* Base colors */
-  --col-pri-bg: #0d1117;
-  --col-pri-box: #161b22;
-  --col-sec-box: #21262d;
-  --col-out-box: #30363d;
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
 
-  /* Navigation & Header */
-  --col-pri-nav: var(--col-pri-box);
-  --col-sec-nav: var(--col-sec-box);
-  --col-out-nav: var(--col-out-box);
+/* ============================================================
+   DARK THEME
+   Quy ước: fill = màu nền, line = viền/đường kẻ,
+   contrast = màu chữ/icon, accent = màu thương hiệu (xanh dương)
+   ============================================================ */
+:root[data-theme="dark"] {
 
-  /* Shortcut Widgets */
-  --col-pri-widget: var(--col-sec-box);
-  --col-sec-widget: var(--col-out-box);
+  /* ---------- FILL: nền theo tầng, tầng càng cao càng sáng ---------- */
+  --fill-0: #04070F;  /* Tầng thấp nhất: TitleBar, vùng chìm sâu hơn nền app */
+  --fill-1: #070C18;  /* Nền app/Main (base của gradient), nền sidebar */
+  --fill-2: #0C1424;  /* Nền thẻ (card) cấp 1, popover, dropdown */
+  --fill-3: #111B30;  /* Thẻ lồng trong thẻ, ô input, hàng hover của bảng */
+  --fill-4: #17233E;  /* Hover/selected của item trong thẻ, tooltip, chip nền */
+  --fill-glass: rgba(12, 20, 36, 0.65);  /* Thẻ kính mờ: đặt trên gradient/dot grid, kèm backdrop-blur */
+  --fill-track: rgba(140, 155, 184, 0.20); /* Phần nền chưa lấp của progress bar, track slider, thanh cuộn */
+  --fill-inverse: #DCE4F2;        /* Nền sáng trong dark theme: nút phụ sáng, chip đảo màu, badge */
+  --fill-inverse-hover: #F0F4FA;  /* Hover của nền đảo màu */
 
-  /* Typography */
-  --col-pri-text: #c9d1d9;
-  --col-sec-text: #8b949e;
-  --col-head-text: #f0f6fc;
-  --col-hi-text: #ffffff;
+  /* ---------- LINE: viền và đường kẻ ---------- */
+  --line-1: rgba(140, 155, 184, 0.14); /* Viền mảnh mặc định của thẻ, divider nhẹ trong thẻ */
+  --line-2: #1C2A47;  /* Viền input, viền nút phụ, divider rõ hơn (giữa các khối lớn) */
+  --line-3: #2F4168;  /* Viền hover/focus nhẹ, viền thẻ được chọn, divider nhấn mạnh */
+  --line-inverse: rgba(7, 12, 24, 0.16); /* Viền/divider nằm TRÊN nền fill-inverse */
 
-  /* Accents */
-  --col-accent: #58a6ff;
-  --col--accent: var(--col-accent);
-  --col-accent-soft: rgba(88, 166, 255, 0.15);
-  --col-danger: #f85149;
+  /* ---------- CONTRAST: chữ và icon ---------- */
+  --contrast-high: #DCE4F2;      /* Chữ chính: tiêu đề, giá trị lớn, nội dung quan trọng */
+  --contrast-mid: #A0AEC8;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
+  --contrast-low: #7D8DAA;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover), trạng thái vô hiệu hóa */
 
-  /* Notification / Announcement Card */
-  --col-pri-notification: rgba(245, 158, 11, 0.12);
-  --col-out-notification: rgba(245, 158, 11, 0.4);
-  --col-accent-notification: #fbbf24;
-  --col-text-notification: var(--col-pri-text);
+  /* Chữ nằm trên nền fill-inverse (nền sáng) */
+  --contrast-inverse-high: #070C18; /* Chữ chính trên nền đảo màu */
+  --contrast-inverse-mid: #3B4A68;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #4F5F7D;  /* Chữ mờ trên nền đảo màu */
 
-  /* Drop Shadows */
-  --shadow-dropdown: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --shadow-theme-dropdown: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --shadow-widget: 0 2px 8px rgba(0, 0, 0, 0.18);
-  --shadow-card: none;
-  --shadow-nav: none;
+  --on-hue: #070C18; /* Chữ/icon nằm trên nền đặc của các màu highlight (badge vàng, xanh lá...). Riêng indigo dùng #FFFFFF */
 
-  /* Scrollbar */
-  --col-accent-scroll: var(--col-out-nav);
+  /* ---------- ACCENT: màu thương hiệu, tương tác chính ---------- */
+  --accent: #4D8DFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ, điểm nhấn */
+  --accent-hover: #6AA6FF;    /* Hover của nút chính */
+  --accent-pressed: #3D7BFF;  /* Trạng thái nhấn (pressed) */
+  --accent-contrast: #8CB4FF; /* Chữ/icon màu accent trên nền tối: link, icon đang chọn, vòng focus */
+  --accent-bright: #A8C6FF;   /* Accent sáng nhất: icon nhấn trên nền accent-bg, highlight nhỏ */
+  --on-accent: #070C18;       /* Chữ/icon trên nền accent đặc (chữ trong nút chính) */
+  --accent-bg: rgba(77, 141, 255, 0.16);     /* Nền mờ accent: mục sidebar đang chọn, chip accent, hàng được chọn */
+  --accent-border: rgba(77, 141, 255, 0.45); /* Viền thẻ/chip accent, viền input khi focus */
+  --accent-glow: rgba(77, 141, 255, 0.40);   /* Bóng sáng (box-shadow glow) quanh nút chính, thẻ nổi bật */
+
+  /* ---------- HUE: 9 màu highlight, mỗi màu 2 bản ----------
+     {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
+     {hue}-contrast = bản sáng hơn, dùng làm chữ/icon trên nền tối
+     Mỗi màu còn có thể tạo nền/viền mờ: {hue} 16% làm nền, {hue} 40% làm viền
+
+     Ngữ nghĩa: success = green, warning = yellow, danger = red, info = cyan
+     Orange, indigo, violet, pink chỉ dùng cho phân loại (môn học, danh mục...)
+     Thứ tự màu chuỗi biểu đồ: blue, green, yellow, violet, orange, cyan, pink, indigo, red */
+  --red: #EF6B6B;     --red-contrast: #FF9494;     /* Lỗi, nguy hiểm, nợ môn, quá hạn, nút xóa */
+  --orange: #F58A4B;  --orange-contrast: #FFAB7A;  /* Phân loại, chuỗi biểu đồ (vd: GPA học kỳ) */
+  --yellow: #FFC93C;  --yellow-contrast: #FFE08A;  /* Cảnh báo, sắp đến hạn, cần chú ý */
+  --green: #2DC38E;   --green-contrast: #5EDDB0;   /* Thành công, đạt, tăng (▲), hoàn thành, đã nộp */
+  --cyan: #26C6DA;    --cyan-contrast: #6FE3F0;    /* Thông tin, thông báo, ghi chú trung tính */
+  --blue: #4D8DFF;    --blue-contrast: #8CB4FF;    /* Dữ liệu chính trong biểu đồ (trùng accent) */
+  --indigo: #6A5CF5;  --indigo-contrast: #9488FF;  /* Phân loại, chuỗi biểu đồ */
+  --violet: #B06BFF;  --violet-contrast: #CB96FF;  /* Phân loại, chuỗi biểu đồ */
+  --pink: #EC6AA8;    --pink-contrast: #FF9DCB;    /* Phân loại, điểm nhấn trang trí */
 }
 
-[data-theme="light"] {
-  /* Base colors */
-  --col-pri-bg: #e4ebf1;
-  --col-pri-box: #ffffff;
-  --col-sec-box: #e3e9f4;
-  --col-out-box: #cbd5e2;
+/* ============================================================
+   LIGHT THEME
+   Cùng tên token, chỉ khác giá trị. Công dụng giống dark theme,
+   ngoại trừ những ghi chú riêng bên dưới.
+   ============================================================ */
+:root[data-theme="light"] {
 
-  /* Navigation & Header */
-  --col-pri-nav: var(--col-pri-box);
-  --col-sec-nav: var(--col-sec-box);
-  --col-out-nav: var(--col-out-box);
+  /* ---------- FILL ---------- */
+  --fill-0: #E9EFF8;  /* Tầng thấp nhất: TitleBar, vùng chìm */
+  --fill-1: #F4F7FC;  /* Nền app/Main (base của gradient), sidebar */
+  --fill-2: #FFFFFF;  /* Nền thẻ cấp 1, popover, dropdown */
+  --fill-3: #F8FAFD;  /* Thẻ lồng, ô input, hover hàng bảng */
+  --fill-4: #EBF1FB;  /* Hover/selected trong thẻ, chip nền */
+  --fill-glass: rgba(255, 255, 255, 0.70); /* Thẻ kính mờ trên gradient, kèm backdrop-blur */
+  --fill-track: rgba(15, 26, 46, 0.10);    /* Phần nền chưa lấp của progress bar, track slider */
+  --fill-inverse: #0F1A2E;        /* Nền tối trong light theme: nút phụ tối, chip đảo màu */
+  --fill-inverse-hover: #1E2D4A;  /* Hover của nền đảo màu */
 
-  /* Shortcut Widgets */
-  --col-pri-widget: var(--col-sec-box);
-  --col-sec-widget: var(--col-out-box);
+  /* ---------- LINE ---------- */
+  --line-1: rgba(15, 26, 46, 0.10); /* Viền mảnh mặc định của thẻ, divider nhẹ */
+  --line-2: #DCE4F2;  /* Viền input, nút phụ, divider rõ hơn */
+  --line-3: #C5D2E8;  /* Viền hover/focus nhẹ, thẻ được chọn, divider nhấn mạnh */
+  --line-inverse: rgba(255, 255, 255, 0.20); /* Viền/divider nằm TRÊN nền fill-inverse */
 
-  /* Typography */
-  --col-pri-text: #0f1729;
-  --col-sec-text: #65758b;
-  --col-head-text: #0f1729;
-  --col-hi-text: #2E6BFF;
+  /* ---------- CONTRAST ---------- */
+  --contrast-high: #0F1A2E;      /* Chữ chính */
+  --contrast-mid: #475775;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ */
+  --contrast-low: #6B7A96;       /* Chữ mờ, icon mặc định, trạng thái vô hiệu hóa */
 
-  /* Accents */
-  --col-accent: #2f6bff;
-  --col--accent: var(--col-accent);
-  --col-accent-soft: #f0f0f0; /* used for highlights */
-  --col-danger: #ff4848;
+  --contrast-inverse-high: #FFFFFF; /* Chữ chính trên nền fill-inverse (nền tối) */
+  --contrast-inverse-mid: #B4C0D6;  /* Chữ phụ trên nền đảo màu */
+  --contrast-inverse-low: #9AA8C2;  /* Chữ mờ trên nền đảo màu */
 
-  /* Notification / Announcement Card */
-  --col-pri-notification: rgba(217, 194, 43, 0.245);
-  --col-out-notification: rgba(228, 149, 40, 0.627);
-  --col-accent-notification: #bb8013;
-  --col-text-notification: var(--col-pri-text);
+  --on-hue: #0F1A2E; /* Chữ trên nền đặc của màu highlight. Riêng indigo dùng #FFFFFF */
 
-  /* Drop Shadows */
-  --shadow-dropdown: 0 10px 28px rgba(15, 23, 41, 0.14);
-  --shadow-theme-dropdown: 0 10px 28px rgba(15, 23, 41, 0.12);
-  --shadow-widget: 0 2px 8px rgba(15, 23, 41, 0.08);
-  --shadow-card: none;
-  --shadow-nav: none;
+  /* ---------- ACCENT ---------- */
+  --accent: #2F6BFF;          /* Nút chính, link, tab đang chọn, thanh tiến độ */
+  --accent-hover: #2563EB;    /* Hover của nút chính */
+  --accent-pressed: #1A44BD;  /* Trạng thái nhấn */
+  --accent-contrast: #1F4FD6; /* Chữ/icon accent trên nền sáng: link, icon đang chọn */
+  --accent-bright: #5A8AFF;   /* Accent sáng: vòng focus, icon nhấn */
+  --on-accent: #FFFFFF;       /* Chữ/icon trên nền accent đặc (ở light theme là chữ trắng, khác dark) */
+  --accent-bg: rgba(47, 107, 255, 0.12);     /* Nền mờ accent: mục sidebar đang chọn, chip accent */
+  --accent-border: rgba(47, 107, 255, 0.40); /* Viền chip accent, viền input focus */
+  --accent-glow: rgba(47, 107, 255, 0.30);   /* Bóng sáng quanh nút chính */
 
-  /* Scrollbar */
-  --col-accent-scroll: var(--col-out-box);
+  /* ---------- HUE (light) ----------
+     {hue}          = màu đặc: nền badge, đường/cột biểu đồ, chấm trạng thái
+     {hue}-contrast = bản ĐẬM hơn, dùng làm chữ/icon trên nền sáng (ngược chiều với dark)
+     Nền/viền mờ: {hue} 12% làm nền, {hue} 35% làm viền
+     Ngữ nghĩa và thứ tự biểu đồ giống dark theme */
+  --red: #EE5D5D;     --red-contrast: #D81717;     /* Lỗi, nguy hiểm, quá hạn */
+  --orange: #F0610D;  --orange-contrast: #B64A0A;  /* Phân loại, chuỗi biểu đồ */
+  --yellow: #B78316;  --yellow-contrast: #8E6611;  /* Cảnh báo, sắp đến hạn (vàng phải tối hơn mới đủ tương phản trên nền sáng) */
+  --green: #25A276;   --green-contrast: #1C7858;   /* Thành công, đạt, tăng, hoàn thành */
+  --cyan: #1D9BAB;    --cyan-contrast: #167784;    /* Thông tin, thông báo */
+  --blue: #2F6BFF;    --blue-contrast: #1F4FD6;    /* Dữ liệu chính trong biểu đồ (trùng accent) */
+  --indigo: #6A5CF5;  --indigo-contrast: #6152F4;  /* Phân loại */
+  --violet: #B06BFF;  --violet-contrast: #8F2EFF;  /* Phân loại */
+  --pink: #EA589D;    --pink-contrast: #CC1A6F;    /* Phân loại, trang trí */
 }
 
-/*
-for loading custom images without changing html structures
+/* ============================================================
+   3. ALIAS TẠM CHO BIẾN CŨ (xóa dần khi refactor từng file CSS)
+   ============================================================ */
+:root {
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Space Grotesk", "Be Vietnam Pro", "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  /* Màu nền cơ bản */
+  --col-bg: var(--fill-1);
+  --col-pri-bg: var(--fill-1);
+  --col-pri-box: var(--fill-2);
+  --col-sec-box: var(--fill-3);
+  --col-out-box: var(--line-1);
 
--moz-box-sizing: border-box;
-box-sizing: border-box;
-background: url(insert_url) no-repeat;
-width: 220px;
-height: 220px;
-padding-left: 220px; /* same as width
-*/
+  /* Điều hướng và header */
+  --col-pri-nav: var(--fill-1);
+  --col-sec-nav: var(--fill-3);
+  --col-out-nav: var(--line-1);
 
-/* Titlebar icon */
-[data-theme="light"] #cd-titlebar-icon {
-  filter: invert(100%);
+  /* Thanh tiêu đề cửa sổ */
+  --col-titlebar-bg: var(--fill-0);
+  --col-titlebar-border: var(--line-1);
+  --shadow-titlebar: var(--shadow-nav);
+  --col-titlebar-text: var(--contrast-high);
+
+  /* Nút thanh tiêu đề và điều khiển cửa sổ */
+  --col-titlebar-btn-bg: transparent;
+  --col-titlebar-btn-text: var(--contrast-mid);
+  --col-titlebar-btn-hover-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 10%,
+    transparent
+  );
+  --col-titlebar-btn-hover-text: var(--contrast-high);
+  --col-titlebar-btn-active-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 16%,
+    transparent
+  );
+  --col-titlebar-btn-active-text: var(--contrast-high);
+  --col-titlebar-btn-toggled: var(--accent);
+  --col-titlebar-overlay-symbol: var(--contrast-mid);
+
+  /* Thanh tìm kiếm trên thanh tiêu đề */
+  --col-titlebar-search-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 7%,
+    transparent
+  );
+  --col-titlebar-search-hover-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 10%,
+    transparent
+  );
+  --col-titlebar-search-focus-bg: var(--fill-2);
+  --col-titlebar-search-text: var(--contrast-mid);
+  --col-titlebar-search-hover-text: var(--contrast-high);
+  --col-titlebar-search-focus-text: var(--contrast-high);
+  --col-titlebar-search-placeholder: var(--contrast-mid);
+  --col-titlebar-search-icon: var(--contrast-low);
+  --col-titlebar-search-focus-accent: var(--accent-border);
+
+  /* Menu thả xuống trên thanh tiêu đề */
+  --col-titlebar-menu-bg: var(--fill-2);
+  --col-titlebar-menu-sec-bg: var(--fill-3);
+  --col-titlebar-menu-border: var(--line-2);
+  --shadow-titlebar-menu: var(--shadow-dropdown);
+  --col-titlebar-menu-text: var(--contrast-mid);
+  --col-titlebar-menu-hi-text: var(--contrast-high);
+  --col-titlebar-menu-hover-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 8%,
+    transparent
+  );
+  --col-titlebar-menu-hover-text: var(--contrast-high);
+  --col-titlebar-menu-active-bg: color-mix(
+    in srgb,
+    var(--contrast-high) 14%,
+    transparent
+  );
+  --col-titlebar-menu-active-text: var(--contrast-high);
+  --col-titlebar-menu-accent: var(--accent);
+  --col-titlebar-menu-danger: var(--red-contrast);
+  --col-titlebar-menu-danger-hover-bg: color-mix(
+    in srgb,
+    var(--red) var(--hue-bg-pct),
+    transparent
+  );
+  --col-titlebar-menu-danger-active-bg: color-mix(
+    in srgb,
+    var(--red) calc(var(--hue-bg-pct) + 6%),
+    transparent
+  );
+
+  /* Khối lối tắt */
+  --col-pri-widget: var(--fill-3);
+  --col-sec-widget: var(--fill-4);
+
+  /* Màu chữ */
+  --col-pri-text: var(--contrast-high);
+  --col-sec-text: var(--contrast-mid);
+  --col-head-text: var(--contrast-high);
+  --col-hi-text: var(--contrast-high);
+
+  /* Màu nhấn */
+  --col-accent: var(--accent);
+  --col--accent: var(--accent);
+  --col-accent-soft: var(--accent-bg);
+  --col-danger: var(--red);
+
+  /* Thẻ thông báo */
+  --col-pri-notification: color-mix(
+    in srgb,
+    var(--yellow) var(--hue-bg-pct),
+    transparent
+  );
+  --col-out-notification: color-mix(
+    in srgb,
+    var(--yellow) var(--hue-border-pct),
+    transparent
+  );
+  --col-accent-notification: var(--yellow);
+  --col-text-notification: var(--yellow-contrast);
+
+  /* Thanh cuộn và chấm trạng thái lịch học */
+  --col-accent-scroll: var(--line-3);
+  --dot-ongoing: var(--green);
+  --dot-completed: var(--red);
+  --dot-upcoming: var(--contrast-mid);
+}
+
+/* Biểu tượng trên thanh tiêu đề */
+#cd-titlebar-icon {
+  filter: var(--filter-titlebar-icon, none);
+}
+
+/* Vai trò phông chữ */
+body {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.cd-heading,
+#cd-user-card .cd-user-name {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* Áp dụng phông tiêu đề và mono cho các thành phần hiển thị trên cổng thông tin */
+#cd-user-name,
+#cd-user-card .cd-user-name,
+.cd-user-name,
+#cd-tkb-title,
+.cd-section-title,
+.cd-widget-title,
+.cd-card-title,
+.cd-brand-title,
+#cd-sidebar-brand-title,
+#cd-sidebar .cd-nav-group-title {
+  font-family: var(--font-heading) !important;
+}
+
+#cd-user-mssv,
+.cd-mssv-pill,
+.cd-stat-value,
+.cd-gpa-value,
+.cd-credit-value {
+  font-family: var(--font-mono) !important;
+}
+
+/* Khai báo vai trò phông chữ mở rộng */
+:root {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+body {
+  font-family: var(--font-sans);
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.cd-heading,
+#cd-user-name,
+.cd-user-name,
+.cd-section-title,
+.cd-widget-title,
+.cd-card-title {
+  font-family: var(--font-heading);
+}
+code,
+pre,
+kbd,
+samp,
+.font-mono,
+.cd-mono,
+#cd-user-mssv,
+.cd-mssv-pill,
+.cd-stat-value,
+.cd-gpa-value,
+.cd-credit-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Số liệu thống kê và MSSV dùng phông mono dạng số đều cột */
+.cd-user-stat-value,
+.cd-gpa-value-row .cd-user-stat-value,
+#cd-user-mssv,
+.cd-mssv-pill {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }

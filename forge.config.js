@@ -1,11 +1,23 @@
 const fs = require('fs');
 const path = require('path');
 
+const configDir = fs.existsSync(path.join(__dirname, 'src/config'))
+  ? path.join(__dirname, 'src/config')
+  : path.join(__dirname, 'config');
+
+const defaultSettingsResource = path.join(configDir, 'default-settings.json');
+const subjectColorsResource = path.join(configDir, 'subject-colors.json');
+
 module.exports = {
   packagerConfig: {
     asar: true,
     prune: true,
     icon: path.join(__dirname, 'build/icon'),
+    extraResource: [
+      path.join(__dirname, 'build/icon.ico'),
+      ...(fs.existsSync(defaultSettingsResource) ? [defaultSettingsResource] : []),
+      ...(fs.existsSync(subjectColorsResource) ? [subjectColorsResource] : [])
+    ],
     ignore: [
       /^\/\.git/,
       /^\/\.vscode/,

@@ -8,6 +8,20 @@
         <div id="cd-user-meta" class="cd-user-meta"></div>
       </div>
     </div>
+
+    <div id="cd-user-top-actions">
+      <button
+        type="button"
+        id="cd-grade-lootbox-trigger-btn"
+        class="cd-card-btn cd-fun-lootbox-btn"
+        title="Mở hộp điểm"
+        aria-label="Mở hộp điểm"
+        hidden
+      >
+        <i data-lucide="package" width="17" height="17" stroke-width="2"></i>
+        <span id="cd-grade-lootbox-badge" class="cd-fun-lootbox-badge" hidden></span>
+      </button>
+    </div>
   </div>
 
   <div id="cd-user-stats" class="cd-user-stats"></div>
@@ -18,65 +32,96 @@
 <section
   class="cd-widget"
   id="cd-widget-schedule"
-  role="button"
-  tabindex="0"
-  data-href="/sinh-vien/tkb"
-  data-tab-match="Lịch tuần"
   aria-label="Thời khóa biểu hôm nay"
 >
   <div id="cd-schedule-overview">
     <div class="cd-schedule-header-group">
       <h3 class="cd-schedule-title">
         <span class="cd-link-title-text">THỜI KHÓA BIỂU HÔM NAY</span>
-        <svg class="cd-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14"/>
-          <path d="m12 5 7 7-7 7"/>
-        </svg>
       </h3>
       <p id="cd-schedule-date"></p>
     </div>
-    <div id="cd-schedule-legend" aria-label="Chú thích trạng thái môn học">
-      <span class="cd-tkb-legend-item" data-status="ongoing">
-        <span class="cd-tkb-status-dot" data-status="ongoing"></span>
-        <span>Đang học</span>
-      </span>
-      <span class="cd-tkb-legend-item" data-status="completed">
-        <span class="cd-tkb-status-dot" data-status="completed"></span>
-        <span>Đã học</span>
-      </span>
-      <span class="cd-tkb-legend-item" data-status="upcoming">
-        <span class="cd-tkb-status-dot" data-status="upcoming"></span>
-        <span>Chưa học</span>
-      </span>
+    <div class="cd-schedule-header-actions">
+      <div id="cd-tkb-cancel-wrap" class="cd-tkb-cancel-wrap" hidden>
+        <button
+          type="button"
+          id="cd-tkb-cancel-badge-btn"
+          class="cd-tkb-cancel-badge-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="cd-tkb-cancel-dropdown"
+          aria-label="Thông báo nghỉ lớp"
+        >
+          <i data-lucide="circle-alert" class="cd-tkb-cancel-badge-icon" width="13" height="13" stroke-width="2.3"></i>
+          <span id="cd-tkb-cancel-badge-count" class="cd-tkb-cancel-badge-count">0</span>
+        </button>
+        <div
+          id="cd-tkb-cancel-dropdown"
+          class="cd-tkb-cancel-dropdown"
+          role="region"
+          aria-label="Danh sách lớp được nghỉ"
+        >
+          <ul id="cd-tkb-cancel-list" class="cd-tkb-cancel-list"></ul>
+          <div class="cd-tkb-cancel-legend" aria-label="Chú thích trạng thái lịch học bù">
+            <span class="cd-tkb-cancel-legend-item">
+              <span class="cd-tkb-cancel-legend-dot is-pending" aria-hidden="true"></span>
+              <span>Chưa có lịch học bù</span>
+            </span>
+            <span class="cd-tkb-cancel-legend-item">
+              <span class="cd-tkb-cancel-legend-dot is-scheduled" aria-hidden="true"></span>
+              <span>Đã có lịch học bù</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="cd-schedule-week-btn"
+        class="cd-tkb-week-btn"
+        data-href="/sinh-vien/tkb"
+        data-tab-match="Lịch tuần"
+        aria-label="Xem thời khóa biểu tuần"
+      >
+        <span class="cd-tkb-week-btn-label">Lịch tuần</span>
+        <span class="cd-tkb-week-btn-badge" aria-hidden="true">
+          <i data-lucide="arrow-up-right" class="cd-tkb-week-btn-arrow" width="13" height="13" stroke-width="2.4"></i>
+        </span>
+      </button>
     </div>
   </div>
   <div id="cd-schedule-content" class="cd-widget-body"></div>
 </section>
 
-<section id="cd-widgets-grid">
-  <div class="cd-widget" id="cd-widget-announcements">
-    <h3>Thông báo chung</h3>
-    <div id="cd-announcements-content" class="cd-widget-body"></div>
-  </div>
-  <div class="cd-widget" id="cd-widget-shortcuts">
-    <h3>Lối tắt trang web</h3>
-    <div id="cd-shortcuts-content" class="cd-widget-body"></div>
-  </div>
-</section>
-
 <template id="cd-user-stat-card-template">
-  <a class="cd-user-stat-card">
-    <h4 class="cd-user-stat-label">
-      <span class="cd-user-stat-label-text"></span>
-      <svg class="cd-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h14"/>
-        <path d="m12 5 7 7-7 7"/>
-      </svg>
-    </h4>
-    <div class="cd-user-stat-value"></div>
-    <p class="cd-user-stat-desc"></p>
-    <div class="cd-user-stat-progress">
-      <div class="cd-user-stat-progress-bar"></div>
+  <a class="cd-user-stat-card cd-folder-card">
+    <div class="cd-folder-sheet">
+      <div class="cd-folder-sheet-head">
+        <span class="cd-folder-sheet-kicker"></span>
+      </div>
+      <div class="cd-user-stat-value"></div>
+      <p class="cd-user-stat-desc"></p>
+      <div class="cd-user-stat-progress">
+        <div class="cd-user-stat-progress-bar"></div>
+      </div>
+    </div>
+    <div class="cd-folder-front">
+      <div class="cd-folder-tab">
+        <h4 class="cd-user-stat-label">
+          <span class="cd-user-stat-label-text"></span>
+        </h4>
+      </div>
+      <div class="cd-folder-fillet" aria-hidden="true">
+        <svg viewBox="0 0 13 12" width="13" height="12" focusable="false">
+          <path class="cd-folder-fillet-fill" d="M0 0 H1 C1 6.5 5.5 11 13 11 V12 H0 Z" />
+          <path class="cd-folder-fillet-stroke" d="M0.5 0 C0.5 6.5 5.5 11.5 13 11.5" fill="none" stroke-width="1" />
+        </svg>
+      </div>
+      <div class="cd-folder-bridge" aria-hidden="true"></div>
+      <div class="cd-folder-shoulder" aria-hidden="true"></div>
+      <div class="cd-folder-body">
+        <p class="cd-folder-note"></p>
+        <span class="cd-folder-link-hint"></span>
+      </div>
     </div>
   </a>
 </template>
@@ -93,49 +138,71 @@
   <p class="cd-tkb-empty"></p>
 </template>
 
-<template id="cd-tkb-item-template">
-  <li class="cd-tkb-item">
-    <div class="cd-tkb-item-time">
-      <div class="cd-tkb-time-range">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="cd-tkb-time-text"></span>
-      </div>
-      <div class="cd-tkb-period-text"></div>
-    </div>
-    <div class="cd-tkb-item-main">
-      <div class="cd-tkb-item-title-row">
-        <span class="cd-tkb-subject-name"></span>
-        <span class="cd-tkb-class-code"></span>
-      </div>
-      <div class="cd-tkb-item-meta-row">
-        <span class="cd-tkb-method-badge"></span>
-        <span class="cd-tkb-meta-item cd-tkb-meta-room">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          <span class="cd-tkb-meta-text"></span>
-        </span>
-        <span class="cd-tkb-meta-item cd-tkb-meta-lecturer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          <span class="cd-tkb-meta-text"></span>
-        </span>
+<template id="cd-tkb-empty-day-template">
+  <div class="cd-tkb-empty-day">
+    <p class="cd-tkb-empty-headline">
+      <span class="cd-tkb-empty-day-prefix">Hôm nay</span>
+      <span> bạn </span>
+      <span class="cd-tkb-empty-highlight">không có</span>
+      <span> lịch học</span>
+    </p>
+    <p class="cd-tkb-empty-sub">Chúc bạn tự ôn tập hoặc nghỉ ngơi thật tốt</p>
+  </div>
+</template>
+
+<template id="cd-tkb-cancel-item-template">
+  <li class="cd-tkb-cancel-item">
+    <button type="button" class="cd-tkb-cancel-dot-btn" data-makeup-state="pending">
+      <i data-lucide="arrow-up-right" class="cd-tkb-cancel-dot-arrow" width="11" height="11" stroke-width="2.5"></i>
+    </button>
+    <div class="cd-tkb-cancel-item-body">
+      <span class="cd-tkb-cancel-item-subject"></span>
+      <div class="cd-tkb-cancel-item-meta">
+        <span class="cd-tkb-cancel-item-code"></span>
+        <span class="cd-tkb-cancel-item-method"></span>
       </div>
     </div>
   </li>
 </template>
 
-<template id="cd-shortcut-item-template">
-  <a class="cd-shortcut-item">
-    <div class="cd-shortcut-icon-box">
-      <img class="cd-shortcut-icon" alt="" draggable="false" />
+<template id="cd-tkb-item-template">
+  <li class="cd-tkb-item cd-tkb-tl-item">
+    <div class="cd-tkb-tl-time-row">
+      <div class="cd-tkb-tl-time-stack">
+        <span class="cd-tkb-period-text"></span>
+        <span class="cd-tkb-tl-time cd-tkb-time-text"></span>
+      </div>
     </div>
-    <span class="cd-shortcut-name"></span>
-  </a>
+    <div class="cd-tkb-tl-card">
+      <span class="cd-tkb-status-dot cd-tkb-tl-dot" aria-hidden="true"></span>
+      <div class="cd-tkb-tl-header">
+        <span class="cd-tkb-subject-name cd-tkb-tl-subject"></span>
+        <div class="cd-tkb-tl-code-row">
+          <span class="cd-tkb-class-code cd-tkb-tl-code"></span>
+          <div class="cd-tkb-tl-badges">
+            <span class="cd-tkb-method-badge"></span>
+          </div>
+        </div>
+        <div class="cd-tkb-tl-makeup-row" hidden>
+          <span class="cd-tkb-makeup-status-chip"></span>
+        </div>
+      </div>
+      <div class="cd-tkb-tl-body">
+        <div class="cd-tkb-tl-col cd-tkb-tl-col-room cd-tkb-meta-room">
+          <span class="cd-tkb-tl-row-label">Phòng học</span>
+          <span class="cd-tkb-tl-row-value cd-tkb-meta-text"></span>
+        </div>
+        <div class="cd-tkb-tl-divider" aria-hidden="true"></div>
+        <div class="cd-tkb-tl-col cd-tkb-tl-col-lecturer">
+          <div class="cd-tkb-tl-lecturer-info cd-tkb-meta-lecturer">
+            <span class="cd-tkb-tl-row-label">Giảng viên</span>
+            <span class="cd-tkb-tl-row-value cd-tkb-meta-text"></span>
+          </div>
+          <button type="button" class="cd-tkb-contact-btn" aria-label="Liên hệ giảng viên" title="Liên hệ giảng viên">
+            <i data-lucide="mail-send" width="17" height="17" stroke-width="1.9"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </li>
 </template>

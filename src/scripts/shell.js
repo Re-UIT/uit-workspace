@@ -44,12 +44,31 @@
     fallbackTimer: null
   };
 
+  const scheduleHoSoBackgroundPreload = () => {
+    if (!isPortalHost || isExcludedPage(window.location.pathname)) return;
+    if (normalizePath(window.location.pathname) === '/sinh-vien/ho-so') return;
+    if (typeof window.__preloadHoSoRsc !== 'function') return;
+
+    const trigger = () => {
+      if (normalizePath(window.location.pathname) === '/sinh-vien/ho-so') return;
+      window.__preloadHoSoRsc(null, window.location.pathname || '/trang-chu');
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(trigger, { timeout: 1200 });
+    } else {
+      setTimeout(trigger, 250);
+    }
+  };
+
   const dismissBootCurtainNow = () => {
     curtainState.finished = true;
     clearTimeout(curtainState.settleTimer);
     clearTimeout(curtainState.fallbackTimer);
     curtainState.settleTimer = null;
     curtainState.fallbackTimer = null;
+
+    scheduleHoSoBackgroundPreload();
 
     const curtain = document.getElementById('cd-boot-curtain');
     if (!curtain || curtain.dataset.dismissed === '1') return;
@@ -84,6 +103,12 @@
     if (normalizePath(pathname) === '/trang-chu') {
       const userStatsEl = document.getElementById('cd-user-stats');
       if (!window.__trangChuPopulated || !userStatsEl) return false;
+    } else if (normalizePath(pathname) === '/sinh-vien/tkb') {
+      const tkbViewEl = document.getElementById('cd-tkb-view');
+      if (!window.__tkbPopulated || !tkbViewEl) return false;
+    } else if (normalizePath(pathname) === '/sinh-vien/diem-ren-luyen') {
+      const drlViewEl = document.getElementById('cd-drl-view');
+      if (!window.__drlPopulated || !drlViewEl) return false;
     } else {
       const mainContent = document.querySelector('main#main-content') || document.querySelector('main');
       if (!mainContent || mainContent.textContent.trim().length === 0) return false;
@@ -189,7 +214,7 @@
       probe.id = 'cd-overlay-color-probe';
       probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText =
-        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-sec-text, #8b949e) !important;';
+        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-titlebar-overlay-symbol, var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e))) !important;';
       titlebar.appendChild(probe);
     }
 
@@ -232,6 +257,11 @@
       schemeBtn.textContent = THEME_MODE_LABELS[mode] || THEME_MODE_LABELS.system;
     }
 
+    const cfgSchemeSelect = document.getElementById('cd-cfg-color-scheme');
+    if (cfgSchemeSelect && cfgSchemeSelect.value !== mode) {
+      cfgSchemeSelect.value = mode;
+    }
+
     syncTitlebarOverlayColor();
   };
 
@@ -257,8 +287,12 @@
       return;
     }
 
+    // Fixed status toasts (e.g. pwd_status) are not the top status banner; they
+    // position themselves and must not affect the shell's banner offset.
     const banner = Array.from(document.body.children).find(
-      (el) => el instanceof HTMLElement && el.getAttribute('role') === 'status'
+      (el) => el instanceof HTMLElement
+        && el.getAttribute('role') === 'status'
+        && !el.classList.contains('fixed')
     );
 
     if (!banner || banner.hidden || banner.getAttribute('aria-hidden') === 'true') {
@@ -299,14 +333,247 @@
   let routeLoaderSafetyTimer = null;
   let routeLoaderHideTimer = null;
 
-  const syncSidebarActiveLinks = (activeHref) => {
-    document.querySelectorAll('#cd-sidebar .cd-nav a').forEach(link => {
-      const isDisabled = link.classList.contains('cd-nav-disabled');
-      const isActive = !isDisabled && normalizePath(link.getAttribute('href')) === activeHref;
+  const SIDEBAR_SECTION_TABS = {
+    'hoc-vu': [
+      {
+        key: 'tkb',
+        label: 'Thời khóa biểu',
+        icon: 'calendar-days',
+        href: '/sinh-vien/tkb',
+        matches: ['/sinh-vien/tkb']
+      },
+      {
+        key: 'lich-sinh-hoat',
+        label: 'Lớp sinh hoạt',
+        icon: 'users',
+        href: '/sinh-vien/lich-sinh-hoat',
+        matches: ['/sinh-vien/lich-sinh-hoat']
+      },
+      {
+        key: 'bang-diem',
+        label: 'Kết quả học tập',
+        icon: 'bar-chart-3',
+        href: '/sinh-vien/bang-diem',
+        matches: ['/sinh-vien/bang-diem']
+      },
+      {
+        key: 'diem-ren-luyen',
+        label: 'Điểm rèn luyện',
+        icon: 'award',
+        href: '/sinh-vien/diem-ren-luyen',
+        matches: ['/sinh-vien/diem-ren-luyen']
+      },
+      {
+        key: 'thi-cu',
+        label: 'Thi cử',
+        icon: 'calendar-check',
+        href: '/sinh-vien/lich-thi',
+        matches: [
+          '/sinh-vien/lich-thi',
+          '/sinh-vien/hoan-thi',
+          '/sinh-vien/phuc-khao',
+          '/sinh-vien/lich-coi-thi'
+        ]
+      },
+      {
+        key: 'tot-nghiep',
+        label: 'Tốt nghiệp',
+        icon: 'graduation-cap',
+        href: '/sinh-vien/tot-nghiep',
+        matches: ['/sinh-vien/tot-nghiep', '/sinh-vien/khoa-luan']
+      },
+      {
+        key: 'nckh',
+        label: 'Nghiên cứu khoa học',
+        icon: 'flask-conical',
+        href: '/sinh-vien/de-tai-sinh-vien',
+        matches: ['/sinh-vien/de-tai-sinh-vien', '/sinh-vien/bai-bao-khoa-hoc']
+      }
+    ]
+  };
+
+  let openSubnavSection = '';
+  let renderedSubnavSection = '';
+  let lastSyncedSubnavPath = '';
+
+  const hideRailFloatingTooltip = () => {
+    const tip = document.getElementById('cd-rail-floating-tooltip');
+    tip?.classList.remove('is-visible');
+  };
+
+  const showRailFloatingTooltip = (targetEl) => {
+    if (!targetEl || !document.body) return;
+    if (document.body.classList.contains('cd-sidebar-hidden')) return;
+    const text = (targetEl.getAttribute('data-tooltip') || '').trim();
+    if (!text) return;
+
+    let tip = document.getElementById('cd-rail-floating-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'cd-rail-floating-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tip);
+    }
+
+    const rect = targetEl.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+
+    tip.textContent = text;
+    tip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+    tip.style.left = `${Math.round(rect.right + 12)}px`;
+    tip.classList.add('is-visible');
+  };
+
+  const resolveSidebarSectionForHref = (href) => {
+    const p = normalizePath(href);
+    if (p === '/trang-chu') return 'trang-chu';
+    if (p === '/sinh-vien/ho-so') return 'tai-khoan';
+    if (
+      p === '/sinh-vien/tkb' ||
+      p === '/sinh-vien/lich-sinh-hoat' ||
+      p === '/sinh-vien/bang-diem' ||
+      p === '/sinh-vien/diem-ren-luyen' ||
+      p === '/sinh-vien/lich-thi' ||
+      p === '/sinh-vien/hoan-thi' ||
+      p === '/sinh-vien/phuc-khao' ||
+      p === '/sinh-vien/lich-coi-thi' ||
+      p === '/sinh-vien/khoa-luan' ||
+      p === '/sinh-vien/tot-nghiep' ||
+      p === '/sinh-vien/de-tai-sinh-vien' ||
+      p === '/sinh-vien/bai-bao-khoa-hoc'
+    ) {
+      return 'hoc-vu';
+    }
+    if (
+      p === '/sinh-vien/hoc-phi' ||
+      p === '/sinh-vien/gia-han-hoc-phi' ||
+      p === '/sinh-vien/hoc-bong' ||
+      p === '/sinh-vien/giay-xac-nhan' ||
+      p === '/sinh-vien/xac-nhan-chung-chi' ||
+      p === '/sinh-vien/xin-bang-diem' ||
+      p === '/sinh-vien/gui-xe' ||
+      p === '/sinh-vien/ngoai-tru' ||
+      p === '/sinh-vien/kham-suc-khoe' ||
+      p === '/sinh-vien/thoi-hoc-bao-luu' ||
+      p === '/sinh-vien/bao-hiem' ||
+      p === '/sinh-vien/dang-vien'
+    ) {
+      return 'hanh-chinh';
+    }
+    if (
+      p === '/khao-sat' ||
+      p === '/sinh-vien/do-that-lac' ||
+      p === '/sinh-vien/ho-tro'
+    ) {
+      return 'tien-ich';
+    }
+    return '';
+  };
+
+  const renderSubnavItems = (sectionKey, activeHref) => {
+    const subnav = document.getElementById('cd-sidebar-subnav');
+    if (!subnav) return;
+
+    const tabs = SIDEBAR_SECTION_TABS[sectionKey];
+    if (!Array.isArray(tabs) || tabs.length === 0) {
+      subnav.replaceChildren();
+      renderedSubnavSection = '';
+      document.body?.classList.remove('cd-subnav-open');
+      return;
+    }
+
+    if (renderedSubnavSection !== sectionKey || subnav.children.length === 0) {
+      subnav.replaceChildren();
+      tabs.forEach((tab) => {
+        const link = document.createElement('a');
+        link.href = tab.href;
+        link.className = 'cd-subnav-item';
+        link.dataset.subnavKey = tab.key;
+        link.dataset.match = (tab.matches || [tab.href]).join(',');
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'cd-subnav-icon';
+        iconWrap.dataset.icon = tab.icon;
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'cd-subnav-label';
+        labelSpan.textContent = tab.label;
+
+        link.append(iconWrap, labelSpan);
+
+        link.addEventListener('mouseenter', () => {
+          const targetHref = normalizePath(tab.href);
+          if (targetHref === normalizePath(window.location.pathname)) return;
+          const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${targetHref}"]`);
+          nextLink?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+        });
+
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const targetHref = normalizePath(tab.href);
+          if (targetHref === normalizePath(window.location.pathname)) return;
+          navigateAndSelectTab(targetHref, null);
+        });
+
+        subnav.appendChild(link);
+      });
+
+      renderedSubnavSection = sectionKey;
+      renderSidebarIcons();
+    }
+
+    subnav.querySelectorAll('.cd-subnav-item').forEach((link) => {
+      const matches = String(link.dataset.match || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => normalizePath(s));
+      const isActive = matches.includes(activeHref);
       link.classList.toggle('active', isActive);
       link.setAttribute('aria-current', isActive ? 'page' : 'false');
-      link.setAttribute('aria-disabled', isActive || isDisabled ? 'true' : 'false');
-      link.tabIndex = isActive || isDisabled ? -1 : 0;
+    });
+
+    document.body?.classList.add('cd-subnav-open');
+  };
+
+  const syncSidebarActiveLinks = (activeHref) => {
+    const routeSection = resolveSidebarSectionForHref(activeHref);
+
+    if (activeHref !== lastSyncedSubnavPath) {
+      lastSyncedSubnavPath = activeHref;
+      if (routeSection && Array.isArray(SIDEBAR_SECTION_TABS[routeSection])) {
+        openSubnavSection = routeSection;
+      } else {
+        openSubnavSection = '';
+      }
+    }
+
+    if (openSubnavSection && Array.isArray(SIDEBAR_SECTION_TABS[openSubnavSection])) {
+      renderSubnavItems(openSubnavSection, activeHref);
+    } else {
+      document.body?.classList.remove('cd-subnav-open');
+    }
+
+    const highlightedSection = openSubnavSection || routeSection;
+
+    document.querySelectorAll('#cd-sidebar .cd-rail-btn').forEach((item) => {
+      const isDisabled = item.classList.contains('cd-nav-disabled');
+      const section = item.getAttribute('data-section') || '';
+      const rawHref = item.getAttribute('href');
+      const href = rawHref ? normalizePath(rawHref) : '';
+      const isExact = Boolean(href && href === activeHref);
+      const isActive =
+        !isDisabled &&
+        Boolean(section && section === highlightedSection);
+      item.classList.toggle('active', isActive);
+      item.setAttribute('aria-current', isExact ? 'page' : 'false');
+      if (section && Array.isArray(SIDEBAR_SECTION_TABS[section])) {
+        item.setAttribute('aria-expanded', openSubnavSection === section ? 'true' : 'false');
+      }
+      item.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
     });
   };
 
@@ -389,10 +656,10 @@
         return;
       }
 
-      routeLoaderHideTimer = setTimeout(checkAndHide, 50);
+      routeLoaderHideTimer = setTimeout(checkAndHide, 25);
     };
 
-    routeLoaderHideTimer = setTimeout(checkAndHide, 80);
+    checkAndHide();
   };
 
   // 4. Titlebar Search, Tab Activation, and Student Year Checks
@@ -441,41 +708,126 @@
     if (!nav) return;
 
     const disableGraduation = isFirstYearStudent();
-    const groups = Array.from(nav.querySelectorAll('.nav-group'));
-    const totNghiepGroup = groups.find(
-      (g) => normalizeText(g.textContent.trim()) === 'tot nghiep'
-    );
-
-    if (!totNghiepGroup) return;
-
-    totNghiepGroup.classList.toggle('cd-nav-disabled', disableGraduation);
-    totNghiepGroup.hidden = disableGraduation;
-    if (disableGraduation) {
-      totNghiepGroup.setAttribute('aria-disabled', 'true');
-    } else {
-      totNghiepGroup.removeAttribute('aria-disabled');
-    }
-
-    const followingTabs = [];
-    let nextEl = totNghiepGroup.nextElementSibling;
-    while (nextEl && followingTabs.length < 2) {
-      if (nextEl.tagName === 'A') {
-        followingTabs.push(nextEl);
-      } else if (nextEl.classList.contains('nav-group')) {
-        break;
-      }
-      nextEl = nextEl.nextElementSibling;
-    }
-
-    followingTabs.forEach((link) => {
+    nav.querySelectorAll('a[data-first-year-disabled="1"]').forEach((link) => {
       link.classList.toggle('cd-nav-disabled', disableGraduation);
       link.hidden = disableGraduation;
       if (disableGraduation) {
         link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('aria-current', 'false');
         link.tabIndex = -1;
-      } else if (!link.classList.contains('active')) {
-        link.setAttribute('aria-disabled', 'false');
-        link.tabIndex = 0;
+      } else {
+        link.removeAttribute('aria-disabled');
+        if (!link.classList.contains('active')) link.tabIndex = 0;
+      }
+    });
+
+    // Hide a group heading when every link in that group is disabled.
+    nav.querySelectorAll('.nav-group').forEach((group) => {
+      let sibling = group.nextElementSibling;
+      let hasVisibleLink = false;
+      while (sibling && !sibling.classList.contains('nav-group')) {
+        if (
+          sibling.tagName === 'A' &&
+          !sibling.classList.contains('cd-nav-disabled') &&
+          !sibling.hidden
+        ) {
+          hasVisibleLink = true;
+          break;
+        }
+        sibling = sibling.nextElementSibling;
+      }
+      group.classList.toggle('cd-nav-disabled', !hasVisibleLink);
+    });
+  };
+
+  const FALLBACK_RAIL_ICON_NODES = {
+    'portal-hub': [
+      ['circle', { cx: '12', cy: '12.4', r: '2.4' }],
+      ['circle', { cx: '12', cy: '4.6', r: '1.65' }],
+      ['circle', { cx: '19.42', cy: '9.99', r: '1.65' }],
+      ['circle', { cx: '16.58', cy: '18.71', r: '1.65' }],
+      ['circle', { cx: '7.42', cy: '18.71', r: '1.65' }],
+      ['circle', { cx: '4.58', cy: '9.99', r: '1.65' }],
+      ['path', { d: 'M12 10V6.25' }],
+      ['path', { d: 'm14.28 11.66 3.57-1.16' }],
+      ['path', { d: 'm13.41 14.34 2.2 3.03' }],
+      ['path', { d: 'm10.59 14.34-2.2 3.03' }],
+      ['path', { d: 'm9.72 11.66-3.57-1.16' }]
+    ],
+    'scroll-doc': [
+      ['path', { d: 'M8 3h10a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h11v1a2 2 0 0 0 2 2' }],
+      ['path', { d: 'M7 18V4a1 1 0 0 1 1-1' }],
+      ['path', { d: 'M11 8h4.5' }],
+      ['path', { d: 'M11 12h4.5' }]
+    ],
+    widgets: [
+      ['rect', { x: '3', y: '3', width: '7', height: '7', rx: '1' }],
+      ['rect', { x: '3', y: '14', width: '7', height: '7', rx: '1' }],
+      ['rect', { x: '14', y: '14', width: '7', height: '7', rx: '1' }],
+      ['path', { d: 'M16.8 2.3a1 1 0 0 1 1.4 0l3.5 3.5a1 1 0 0 1 0 1.4l-3.5 3.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 0 1 0-1.4Z' }]
+    ],
+    'circle-user': [
+      ['circle', { cx: '12', cy: '12', r: '10' }],
+      ['circle', { cx: '12', cy: '10', r: '3' }],
+      ['path', { d: 'M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662' }]
+    ],
+    'calendar-days': [
+      ['path', { d: 'M8 2v3' }],
+      ['path', { d: 'M16 2v3' }],
+      ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '2' }],
+      ['path', { d: 'M3 9h18' }],
+      ['path', { d: 'M8 13h.01' }],
+      ['path', { d: 'M12 13h.01' }],
+      ['path', { d: 'M16 13h.01' }],
+      ['path', { d: 'M8 17h.01' }],
+      ['path', { d: 'M12 17h.01' }],
+      ['path', { d: 'M16 17h.01' }]
+    ]
+  };
+
+  const buildFallbackRailSvg = (nodes, size = 20, strokeWidth = 1.75) => {
+    if (!Array.isArray(nodes)) return null;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('xmlns', svgNS);
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', String(strokeWidth));
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    nodes.forEach(([tag, attrs]) => {
+      const child = document.createElementNS(svgNS, tag);
+      Object.entries(attrs || {}).forEach(([k, v]) => child.setAttribute(k, String(v)));
+      svg.appendChild(child);
+    });
+    return svg;
+  };
+
+  const renderSidebarIcons = () => {
+    const icons = window.__UIT_NAV_ICONS__ || {};
+    document.querySelectorAll('#cd-sidebar [data-icon]').forEach((slot) => {
+      const key = slot.getAttribute('data-icon');
+      const isSubnav = slot.classList.contains('cd-subnav-icon');
+      const size = isSubnav ? 14 : 20;
+      const strokeWidth = isSubnav ? 1.85 : 1.75;
+      const stamp = `lucide:${key}:${size}`;
+      if (slot.dataset.iconRendered === stamp) return;
+      const svg = (typeof window.__createLucideIcon === 'function'
+        ? window.__createLucideIcon(key, { width: size, height: size, 'stroke-width': strokeWidth })
+        : null) || buildFallbackRailSvg(FALLBACK_RAIL_ICON_NODES[key], size, strokeWidth);
+      if (svg) {
+        slot.replaceChildren(svg);
+        slot.dataset.iconRendered = stamp;
+        return;
+      }
+      const markup = icons[key];
+      if (markup) {
+        slot.innerHTML = markup;
+        slot.dataset.iconRendered = stamp;
       }
     });
   };
@@ -523,12 +875,11 @@
           <a class="hover:text-foreground transition-colors" href="/sinh-vien">Cổng Sinh viên</a>
         </span>
         <span class="flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right mx-1 h-3 w-3" aria-hidden="true">
-            <path d="m9 18 6-6-6-6"></path>
-          </svg>
+          <i data-lucide="chevron-right" class="mx-1 h-3 w-3"></i>
           <span aria-current="page" class="text-foreground">Hồ sơ cá nhân</span>
         </span>
       `;
+      window.__hydrateLucideIcons?.(breadcrumbNav);
     }
 
     let headerRow = headerEl.querySelector('#cd-hoso-header-row');
@@ -622,6 +973,20 @@
     const targetNorm = normalizeText(tabLabel);
 
     const tryClickTab = () => {
+      if (normalizePath(window.location.pathname) === '/sinh-vien/tkb') {
+        const customTabs = Array.from(document.querySelectorAll('#cd-tkb-view [role="tab"]'))
+          .filter((t) => !t.hidden);
+        const customMatch = customTabs.find((t) => normalizeText(t.textContent).includes(targetNorm));
+        if (customMatch) {
+          if (typeof window.__setTkbActiveTab === 'function') {
+            window.__setTkbActiveTab(tabLabel);
+          } else {
+            customMatch.click();
+          }
+          return true;
+        }
+      }
+
       const tabs = Array.from(document.querySelectorAll('main [role="tab"]'))
         .filter((t) => !t.hidden && t.dataset.cdHiddenTab !== '1');
       const match = tabs.find((t) => normalizeText(t.textContent).includes(targetNorm));
@@ -664,6 +1029,14 @@
     if (sidebarLink) {
       sidebarLink.click();
     } else {
+      const hasHoSoCache = typeof window.__hasHoSoRscCache === 'function'
+        ? window.__hasHoSoRscCache()
+        : Boolean(window.__uitHoSoRscCache);
+      if (targetPath === '/sinh-vien/ho-so' && !hasHoSoCache) {
+        window.__showHoSoRouteLoader?.('/sinh-vien/ho-so');
+      } else if (pendingRouteHref) {
+        window.__hideHoSoRouteLoader?.(false);
+      }
       const nativeLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${targetPath}"]`);
       if (nativeLink) nativeLink.click();
       else window.location.href = targetPath;
@@ -676,49 +1049,60 @@
 
   window.__navigateAndSelectTab = navigateAndSelectTab;
 
-  const escapeHtml = (str) =>
-    String(str ?? '')
-      .replace(/&/g, '&amp')
-      .replace(/</g, '&lt')
-      .replace(/>/g, '&gt')
-      .replace(/"/g, '&quot')
-      .replace(/'/g, '&#39;');
-
   const formatNavGroupTitle = (rawText) => {
     const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
     if (!cleaned) return '';
     return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
   };
 
+  const PORTAL_NAV_CATALOG = [
+    { href: '/trang-chu', groupTitle: 'Tổng quan', pageTitle: 'Trang chủ' },
+    { href: '/sinh-vien/ho-so', groupTitle: 'Tài khoản', pageTitle: 'Hồ sơ cá nhân' },
+    { href: '/sinh-vien/tkb', groupTitle: 'Học vụ', pageTitle: 'Thời khóa biểu' },
+    { href: '/sinh-vien/lich-sinh-hoat', groupTitle: 'Học vụ', pageTitle: 'Lịch sinh hoạt' },
+    { href: '/sinh-vien/bang-diem', groupTitle: 'Học vụ', pageTitle: 'Bảng điểm' },
+    { href: '/sinh-vien/diem-ren-luyen', groupTitle: 'Học vụ', pageTitle: 'Điểm rèn luyện' },
+    { href: '/sinh-vien/lich-thi', groupTitle: 'Thi cử', pageTitle: 'Lịch thi' },
+    { href: '/sinh-vien/hoan-thi', groupTitle: 'Thi cử', pageTitle: 'Hoãn thi & Thi lại' },
+    { href: '/sinh-vien/phuc-khao', groupTitle: 'Thi cử', pageTitle: 'Phúc khảo điểm' },
+    { href: '/sinh-vien/lich-coi-thi', groupTitle: 'Thi cử', pageTitle: 'Lịch coi thi' },
+    { href: '/sinh-vien/hoc-phi', groupTitle: 'Tài chính', pageTitle: 'Học phí' },
+    { href: '/sinh-vien/gia-han-hoc-phi', groupTitle: 'Tài chính', pageTitle: 'Gia hạn học phí' },
+    { href: '/sinh-vien/hoc-bong', groupTitle: 'Tài chính', pageTitle: 'Học bổng' },
+    { href: '/sinh-vien/khoa-luan', groupTitle: 'Tốt nghiệp', pageTitle: 'Khóa luận tốt nghiệp' },
+    { href: '/sinh-vien/tot-nghiep', groupTitle: 'Tốt nghiệp', pageTitle: 'Đăng ký xét tốt nghiệp' },
+    { href: '/sinh-vien/giay-xac-nhan', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Giấy xác nhận' },
+    { href: '/sinh-vien/xac-nhan-chung-chi', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Chứng chỉ' },
+    { href: '/sinh-vien/xin-bang-diem', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Bảng điểm' },
+    { href: '/sinh-vien/gui-xe', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Gửi xe' },
+    { href: '/sinh-vien/ngoai-tru', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Ngoại trú & tạm trú' },
+    { href: '/sinh-vien/kham-suc-khoe', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Khám sức khỏe' },
+    { href: '/sinh-vien/thoi-hoc-bao-luu', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Thôi học / Bảo lưu' },
+    { href: '/sinh-vien/bao-hiem', groupTitle: 'Yêu cầu giấy tờ', pageTitle: 'Bảo hiểm' },
+    { href: '/sinh-vien/de-tai-sinh-vien', groupTitle: 'Nghiên cứu khoa học', pageTitle: 'Đề tài sinh viên' },
+    { href: '/sinh-vien/bai-bao-khoa-hoc', groupTitle: 'Nghiên cứu khoa học', pageTitle: 'Bài báo khoa học' },
+    { href: '/khao-sat', groupTitle: 'Tiện ích', pageTitle: 'Khảo sát' },
+    { href: '/sinh-vien/dang-vien', groupTitle: 'Hành chính', pageTitle: 'Đảng viên' },
+    { href: '/sinh-vien/do-that-lac', groupTitle: 'Tiện ích', pageTitle: 'Đồ thất lạc' },
+    { href: '/sinh-vien/ho-tro', groupTitle: 'Tiện ích', pageTitle: 'Hỗ trợ' }
+  ];
+
   const collectSidebarHierarchy = () => {
     const byHref = new Map();
     const entries = [];
-    const nav = document.querySelector('#cd-sidebar .cd-nav');
-    if (!nav) return { byHref, entries };
+    const firstYear = isFirstYearStudent();
 
-    let currentGroup = '';
-    Array.from(nav.children).forEach((el) => {
-      if (el.classList.contains('nav-group')) {
-        currentGroup = formatNavGroupTitle(el.textContent);
-        return;
-      }
-      if (el.tagName === 'A') {
-        const rawHref = el.getAttribute('href') || '';
-        const href = normalizePath(rawHref);
-        const pageTitle = el.textContent.trim();
-        const disabled =
-          el.classList.contains('cd-nav-disabled') ||
-          el.getAttribute('aria-disabled') === 'true';
-        const info = {
-          href,
-          rawHref,
-          groupTitle: currentGroup,
-          pageTitle,
-          disabled
-        };
-        byHref.set(href, info);
-        entries.push(info);
-      }
+    PORTAL_NAV_CATALOG.forEach((item) => {
+      const href = normalizePath(item.href);
+      const info = {
+        href,
+        rawHref: item.href,
+        groupTitle: item.groupTitle,
+        pageTitle: item.pageTitle,
+        disabled: firstYear && FIRST_YEAR_DISABLED_HREFS.has(href)
+      };
+      byHref.set(href, info);
+      entries.push(info);
     });
 
     return { byHref, entries };
@@ -794,7 +1178,6 @@
 
   const bindTitlebarSearch = () => {
     const titlebar = document.getElementById('cd-titlebar');
-    const searchWrap = document.getElementById('cd-search-wrap');
     const searchInput = document.getElementById('cd-search-input');
     const searchResults = document.getElementById('cd-search-results');
     const searchToggleBtn = document.getElementById('cd-search-toggle-btn');
@@ -965,7 +1348,7 @@
     if (!window.__cdSearchShortcutBound) {
       window.__cdSearchShortcutBound = true;
       window.addEventListener('resize', () => {
-        if (window.innerWidth > 480) {
+        if (window.innerWidth > 780) {
           document.getElementById('cd-titlebar')?.classList.remove('is-compact-search-open');
           document.getElementById('cd-search-toggle-btn')?.setAttribute('aria-expanded', 'false');
         }
@@ -990,9 +1373,10 @@
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           if (!document.documentElement.classList.contains('uit-custom-shell')) return;
           if (document.documentElement.classList.contains('uit-webview-active')) return;
+          if (document.documentElement.classList.contains('uit-config-modal-open')) return;
           e.preventDefault();
           const tb = document.getElementById('cd-titlebar');
-          if (tb && window.innerWidth <= 480) {
+          if (tb && window.innerWidth <= 780) {
             tb.classList.add('is-compact-search-open');
             document.getElementById('cd-search-toggle-btn')?.setAttribute('aria-expanded', 'true');
           }
@@ -1010,11 +1394,11 @@
     if (importBtn) importBtn.setAttribute('aria-expanded', 'false');
   };
 
-  const closeAccountDropdown = () => {
-    const accountDropdown = document.getElementById('cd-account-dropdown');
-    const accountBtn = document.getElementById('cd-account-menu-btn');
-    if (accountDropdown) accountDropdown.hidden = true;
-    if (accountBtn) accountBtn.setAttribute('aria-expanded', 'false');
+  const closeMoreDropdown = () => {
+    const moreDropdown = document.getElementById('cd-more-dropdown');
+    const moreBtn = document.getElementById('cd-more-menu-btn');
+    if (moreDropdown) moreDropdown.hidden = true;
+    if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
   };
 
   const themeSupportsMode = (state, mode) => {
@@ -1129,7 +1513,6 @@
           }
         }
 
-        // pack version warning
         if (packWarnEl) {
           if (currentThemeState.compatibility && !currentThemeState.compatibility.compatible) {
             packWarnEl.textContent = `Yêu cầu phiên bản ${currentThemeState.compatibility.requiredVersion}`;
@@ -1165,9 +1548,31 @@
     }
 
     applyColorScheme(getSavedThemeMode());
+    window.__uitConfig?.syncThemeWidget?.();
   };
 
+  const setThemeColorScheme = async (nextMode) => {
+    const validMode = THEME_MODES.includes(nextMode) ? nextMode : 'system';
+    localStorage.setItem('uit_theme_mode', validMode);
+
+    // Pause an active theme pack if it does not support the chosen color scheme
+    if (currentThemeState.hasTheme && currentThemeState.enabled && !themeSupportsMode(currentThemeState, validMode)) {
+      if (window.uitTheme && typeof window.uitTheme.setEnabled === 'function') {
+        const updated = await window.uitTheme.setEnabled(false);
+        if (updated) {
+          applyThemeState(updated);
+          return;
+        }
+      }
+    }
+
+    applyColorScheme(validMode);
+  };
+
+  window.__getThemeState = () => currentThemeState;
+  window.__applyThemeState = (nextState) => applyThemeState(nextState);
   window.__applySavedCustomTheme = () => applyThemeState(currentThemeState);
+  window.__setThemeColorScheme = (nextMode) => setThemeColorScheme(nextMode);
 
   const bindTitlebarThemeMenu = () => {
     const importBtn = document.getElementById('cd-import-theme-btn');
@@ -1185,7 +1590,7 @@
         const willOpen = themeDropdown.hidden;
         themeDropdown.hidden = !willOpen;
         importBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) closeAccountDropdown();
+        if (willOpen) closeMoreDropdown();
       });
     }
 
@@ -1195,20 +1600,7 @@
         e.stopPropagation();
         const currentMode = getSavedThemeMode();
         const nextMode = THEME_MODES[(THEME_MODES.indexOf(currentMode) + 1) % THEME_MODES.length];
-        localStorage.setItem('uit_theme_mode', nextMode);
-
-        // Pause an active theme pack if it does not support the chosen color scheme
-        if (currentThemeState.hasTheme && currentThemeState.enabled && !themeSupportsMode(currentThemeState, nextMode)) {
-          if (window.uitTheme && typeof window.uitTheme.setEnabled === 'function') {
-            const updated = await window.uitTheme.setEnabled(false);
-            if (updated) {
-              applyThemeState(updated);
-              return;
-            }
-          }
-        }
-
-        applyColorScheme(nextMode);
+        await setThemeColorScheme(nextMode);
       });
     }
 
@@ -1268,20 +1660,30 @@
     }
   };
 
-  const bindTitlebarAccountMenu = () => {
-    const accountBtn = document.getElementById('cd-account-menu-btn');
-    const accountDropdown = document.getElementById('cd-account-dropdown');
+  const bindTitlebarMoreMenu = () => {
+    const moreBtn = document.getElementById('cd-more-menu-btn');
+    const moreDropdown = document.getElementById('cd-more-dropdown');
+    const openConfigBtn = document.getElementById('cd-open-config-btn');
     const changePwdBtn = document.getElementById('cd-change-password-btn');
     const logoutBtn = document.getElementById('cd-logout-btn');
 
-    if (accountBtn && accountDropdown && accountBtn.dataset.bound !== '1') {
-      accountBtn.dataset.bound = '1';
-      accountBtn.addEventListener('click', (e) => {
+    if (moreBtn && moreDropdown && moreBtn.dataset.bound !== '1') {
+      moreBtn.dataset.bound = '1';
+      moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const willOpen = accountDropdown.hidden;
-        accountDropdown.hidden = !willOpen;
-        accountBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        const willOpen = moreDropdown.hidden;
+        moreDropdown.hidden = !willOpen;
+        moreBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         if (willOpen) closeThemeDropdown();
+      });
+    }
+
+    if (openConfigBtn && openConfigBtn.dataset.bound !== '1') {
+      openConfigBtn.dataset.bound = '1';
+      openConfigBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeMoreDropdown();
+        window.__uitConfig?.openModal?.();
       });
     }
 
@@ -1289,7 +1691,7 @@
       changePwdBtn.dataset.bound = '1';
       changePwdBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        closeAccountDropdown();
+        closeMoreDropdown();
         window.location.href = 'https://portal.uit.edu.vn/api/auth/change-password';
       });
     }
@@ -1298,43 +1700,48 @@
       logoutBtn.dataset.bound = '1';
       logoutBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        closeAccountDropdown();
+        closeMoreDropdown();
         window.location.href = '/api/auth/logout';
       });
     }
   };
 
+  const isWebviewActive = () =>
+    document.documentElement.classList.contains('uit-webview-active');
+
+  const getExternalWebview = () => document.getElementById('cd-external-webview');
+
   const bindWebviewNavControls = () => {
     const backBtn = document.getElementById('cd-webview-back-btn');
-    const reloadBtn = document.getElementById('cd-webview-reload-btn');
-    const homeBtn = document.getElementById('cd-webview-home-btn');
+    const forwardBtn = document.getElementById('cd-webview-forward-btn');
 
     if (backBtn && backBtn.dataset.bound !== '1') {
       backBtn.dataset.bound = '1';
       backBtn.addEventListener('click', () => {
-        const wv = document.getElementById('cd-external-webview');
-        if (wv && typeof wv.canGoBack === 'function' && wv.canGoBack()) {
-          wv.goBack();
-        } else {
-          window.__closeExternalWebview();
+        if (isWebviewActive()) {
+          const wv = getExternalWebview();
+          if (wv && typeof wv.canGoBack === 'function' && wv.canGoBack()) {
+            wv.goBack();
+          } else {
+            window.__closeExternalWebview?.();
+          }
+          return;
         }
+        if (window.history.length > 1) window.history.back();
       });
     }
 
-    if (reloadBtn && reloadBtn.dataset.bound !== '1') {
-      reloadBtn.dataset.bound = '1';
-      reloadBtn.addEventListener('click', () => {
-        const wv = document.getElementById('cd-external-webview');
-        if (wv && typeof wv.reload === 'function') {
-          wv.reload();
+    if (forwardBtn && forwardBtn.dataset.bound !== '1') {
+      forwardBtn.dataset.bound = '1';
+      forwardBtn.addEventListener('click', () => {
+        if (isWebviewActive()) {
+          const wv = getExternalWebview();
+          if (wv && typeof wv.canGoForward === 'function' && wv.canGoForward()) {
+            wv.goForward();
+          }
+          return;
         }
-      });
-    }
-
-    if (homeBtn && homeBtn.dataset.bound !== '1') {
-      homeBtn.dataset.bound = '1';
-      homeBtn.addEventListener('click', () => {
-        window.__closeExternalWebview();
+        window.history.forward();
       });
     }
   };
@@ -1353,6 +1760,8 @@
 
     if (!titlebar) return;
 
+    window.__hydrateLucideIcons?.(titlebar);
+
     if (titlebar.dataset.bound !== '1') {
       titlebar.dataset.bound = '1';
 
@@ -1361,6 +1770,11 @@
       if (refreshBtn && refreshBtn.dataset.refreshBound !== '1') {
         refreshBtn.dataset.refreshBound = '1';
         refreshBtn.addEventListener('click', () => {
+          if (isWebviewActive()) {
+            const wv = getExternalWebview();
+            if (wv && typeof wv.reload === 'function') wv.reload();
+            return;
+          }
           if (window.__clearHoSoRscCache) window.__clearHoSoRscCache();
           showBootCurtain(true);
           requestAnimationFrame(() => window.location.reload());
@@ -1370,13 +1784,27 @@
       document.getElementById('cd-toggle-sidebar-btn')?.addEventListener('click', () => {
         isSidebarHidden = !isSidebarHidden;
         localStorage.setItem('uit_sidebar_hidden', isSidebarHidden ? '1' : '0');
+        hideRailFloatingTooltip();
         syncShellToggles();
       });
+
+      const helpBtn = document.getElementById('cd-help-btn');
+      if (helpBtn && helpBtn.dataset.bound !== '1') {
+        helpBtn.dataset.bound = '1';
+        helpBtn.addEventListener('click', () => {
+          if (isWebviewActive()) window.__closeExternalWebview?.();
+          if (typeof window.__navigateAndSelectTab === 'function') {
+            window.__navigateAndSelectTab('/sinh-vien/ho-tro', null);
+          } else {
+            window.location.href = '/sinh-vien/ho-tro';
+          }
+        });
+      }
     }
 
     bindWebviewNavControls();
     bindTitlebarThemeMenu();
-    bindTitlebarAccountMenu();
+    bindTitlebarMoreMenu();
     bindTitlebarSearch();
 
     const iconEl = document.getElementById('cd-titlebar-icon');
@@ -1612,8 +2040,13 @@
     const versionEl = document.getElementById('cd-version-info');
     if (!versionEl) return;
     const portalVer = detectPortalVersion();
-    const appVer = window.__UIT_APP_VERSION__ ? `v${window.__UIT_APP_VERSION__}` : 'v1.0.0';
-    versionEl.textContent = portalVer ? `UIT Portal ${portalVer} | Wrapper ${appVer}` : `Wrapper ${appVer}`;
+    const rawAppVer = window.__UIT_APP_VERSION__ || '1.0.0';
+    const appVer = String(rawAppVer).replace(/^v/i, '');
+    const versionText = `Phiên bản ${appVer}`;
+    versionEl.textContent = versionText;
+    versionEl.title = portalVer
+      ? `Phiên bản ${appVer} • Cổng thông tin ${portalVer}`
+      : versionText;
   };
 
   // 8. Profile state & /trang-chu card controls
@@ -1644,14 +2077,18 @@
     cachedProfile = profile;
     profileFetchSettled = true;
     if (!isExcludedPage(window.location.pathname)) {
+      const effective = window.__uitConfig?.getEffectiveProfile
+        ? window.__uitConfig.getEffectiveProfile(profile)
+        : profile;
       const greetingEl = document.getElementById('cd-user-greeting');
       const nameEl = document.getElementById('cd-user-name');
       const avatarEl = document.getElementById('cd-user-avatar');
       const metaEl = document.getElementById('cd-user-meta');
-      if (greetingEl) greetingEl.textContent = getGreetingByHour();
-      if (nameEl && profile.name) nameEl.textContent = profile.name;
-      if (avatarEl && profile.avatar) avatarEl.src = profile.avatar;
-      if (metaEl && profile.meta) renderProfileMetaPills(metaEl, profile.meta);
+      if (greetingEl) greetingEl.textContent = effective.greeting || getGreetingByHour();
+      if (nameEl && effective.name) nameEl.textContent = effective.name;
+      if (avatarEl && effective.avatar) avatarEl.src = effective.avatar;
+      if (metaEl && typeof effective.meta === 'string') renderProfileMetaPills(metaEl, effective.meta);
+      window.__uitConfig?.bindTrangChuAnonEditor?.();
       updateFirstYearNavState();
     }
     window.__scheduleBootCurtainCheck();
@@ -1675,9 +2112,9 @@
   if (!window.__cdMenuDismissBound) {
     window.__cdMenuDismissBound = true;
     document.addEventListener('click', (e) => {
-      const accountWrap = document.getElementById('cd-account-menu-wrap');
+      const accountWrap = document.getElementById('cd-more-menu-wrap');
       if (accountWrap && !accountWrap.contains(e.target)) {
-        closeAccountDropdown();
+        closeMoreDropdown();
       }
 
       const themeWrap = document.getElementById('cd-theme-menu-wrap');
@@ -1687,7 +2124,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeAccountDropdown();
+        closeMoreDropdown();
         closeThemeDropdown();
       }
     });
@@ -1701,45 +2138,75 @@
       document.getElementById('cd-sidebar')?.remove();
       document.body.insertAdjacentHTML('afterbegin', window.__UIT_SHELL_HTML__);
 
-      document.querySelectorAll('#cd-sidebar .cd-nav a').forEach(link => {
-        const href = normalizePath(link.getAttribute('href'));
+      renderedSubnavSection = '';
+      document.querySelectorAll('#cd-sidebar .cd-rail-btn').forEach((btn) => {
+        btn.addEventListener('mouseenter', () => showRailFloatingTooltip(btn));
+        btn.addEventListener('mouseleave', hideRailFloatingTooltip);
+        btn.addEventListener('focus', () => showRailFloatingTooltip(btn));
+        btn.addEventListener('blur', hideRailFloatingTooltip);
 
-        link.addEventListener('mouseenter', () => {
-          if (link.classList.contains('active') || link.classList.contains('cd-nav-disabled')) return;
-          const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
-          nextLink?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
-        });
+        const section = btn.getAttribute('data-section') || '';
+        const rawHref = btn.getAttribute('href');
+        const href = rawHref ? normalizePath(rawHref) : '';
 
-        link.addEventListener('click', (e) => {
-          if (
-            href === normalizePath(window.location.pathname) ||
-            link.classList.contains('active') ||
-            link.classList.contains('cd-nav-disabled')
-          ) {
+        if (href) {
+          btn.addEventListener('mouseenter', () => {
+            if (href === normalizePath(window.location.pathname) || btn.classList.contains('cd-nav-disabled')) return;
+            const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
+            nextLink?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+          });
+        }
+
+        btn.addEventListener('click', (e) => {
+          hideRailFloatingTooltip();
+
+          if (Array.isArray(SIDEBAR_SECTION_TABS[section])) {
             e.preventDefault();
             e.stopPropagation();
+            openSubnavSection = openSubnavSection === section ? '' : section;
+            syncSidebarActiveLinks(pendingRouteHref || normalizePath(window.location.pathname));
             return;
           }
 
-          if (href === '/sinh-vien/ho-so' && !window.__uitHoSoRscCache) {
-            window.__showHoSoRouteLoader('/sinh-vien/ho-so');
-          } else if (pendingRouteHref) {
-            window.__hideHoSoRouteLoader(false);
-          }
+          if (href) {
+            openSubnavSection = '';
+            const curPath = normalizePath(window.location.pathname);
+            if (href === curPath || btn.classList.contains('cd-nav-disabled')) {
+              e.preventDefault();
+              e.stopPropagation();
+              syncSidebarActiveLinks(curPath);
+              return;
+            }
 
-          const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
-          if (nextLink) {
-            e.preventDefault();
-            nextLink.click();
+            if (pendingRouteHref) {
+              window.__hideHoSoRouteLoader(false);
+            }
+
+            syncSidebarActiveLinks(href);
+            const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
+            if (nextLink) {
+              e.preventDefault();
+              nextLink.click();
+            }
           }
         });
       });
+
+      const sidebarLogo = document.getElementById('cd-sidebar-logo');
+      if (sidebarLogo) {
+        if (window.__UIT_BRAND__) {
+          sidebarLogo.src = window.__UIT_BRAND__;
+        } else {
+          sidebarLogo.style.display = 'none';
+        }
+      }
 
       applyThemeState(currentThemeState);
       if (cachedProfile) applyProfile(cachedProfile);
       updateFirstYearNavState();
     }
 
+    renderSidebarIcons();
     updateSidebarVersionDisplay();
     syncShellToggles();
   };
@@ -1789,6 +2256,8 @@
     const excluded = isExcludedPage(currentPath);
     const normalizedPath = normalizePath(currentPath);
     const isTrangChu = isPortalHost && normalizedPath === '/trang-chu';
+    const isTkb = isPortalHost && normalizedPath === '/sinh-vien/tkb';
+    const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     document.documentElement?.classList.toggle('uit-custom-shell', !excluded);
     mountTitlebar();
@@ -1803,7 +2272,8 @@
       document.documentElement?.removeAttribute('data-theme');
       document.getElementById('cd-custom-theme-style')?.remove();
       if (sidebar) sidebar.style.display = 'none';
-      document.body.classList.remove('with-custom-shell', 'is-trang-chu', 'cd-sidebar-hidden');
+      document.body.classList.remove('with-custom-shell', 'is-trang-chu', 'is-tkb', 'is-drl', 'cd-sidebar-hidden', 'cd-subnav-open');
+      hideRailFloatingTooltip();
       document.body.style.removeProperty('--cd-status-banner-height');
       Array.from(document.body.classList).forEach(cls => {
         if (cls.startsWith('route-')) document.body.classList.remove(cls);
@@ -1813,6 +2283,8 @@
 
       document.body.classList.add('with-custom-shell');
       document.body.classList.toggle('is-trang-chu', isTrangChu);
+      document.body.classList.toggle('is-tkb', isTkb);
+      document.body.classList.toggle('is-drl', isDrl);
       syncShellToggles();
       updateSidebarVersionDisplay();
       updateFirstYearNavState();
@@ -1838,6 +2310,14 @@
 
       if (isTrangChu && window.__renderTrangChuView) {
         window.__renderTrangChuView();
+      }
+
+      if (isTkb && window.__renderTkbView) {
+        window.__renderTkbView();
+      }
+
+      if (isDrl && window.__renderDrlView) {
+        window.__renderDrlView();
       }
     }
 
@@ -1874,6 +2354,8 @@
     const excluded = isExcludedPage(currentPath);
     const normalizedPath = normalizePath(currentPath);
     const isTrangChu = isPortalHost && normalizedPath === '/trang-chu';
+    const isTkb = isPortalHost && normalizedPath === '/sinh-vien/tkb';
+    const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     if (document.documentElement) {
       document.documentElement.classList.toggle('uit-custom-shell', !excluded);
@@ -1894,6 +2376,12 @@
       if (isTrangChu && !document.body.classList.contains('is-trang-chu')) {
         document.body.classList.add('is-trang-chu');
       }
+      if (isTkb && !document.body.classList.contains('is-tkb')) {
+        document.body.classList.add('is-tkb');
+      }
+      if (isDrl && !document.body.classList.contains('is-drl')) {
+        document.body.classList.add('is-drl');
+      }
       const expectedSlug = currentPath.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'trang-chu';
       const expectedRouteClass = `route-${expectedSlug}`;
       if (!document.body.classList.contains(expectedRouteClass)) {
@@ -1908,13 +2396,28 @@
       if (isTrangChu && !document.getElementById('cd-trang-chu-view') && window.__renderTrangChuView) {
         window.__renderTrangChuView();
       }
+      if (isTkb && !document.getElementById('cd-tkb-view') && window.__renderTkbView) {
+        window.__renderTkbView();
+      }
+      if (isDrl && !document.getElementById('cd-drl-view') && window.__renderDrlView) {
+        window.__renderDrlView();
+      }
       updateFirstYearNavState();
       syncShellToggles();
       if (!cachedPortalVersion) {
         updateSidebarVersionDisplay();
       }
       if (hasCustomTheme && !document.getElementById('cd-custom-theme-style')) {
-        applyThemeState(currentThemeState);
+        const sidebarLogo = document.getElementById('cd-sidebar-logo');
+      if (sidebarLogo) {
+        if (window.__UIT_BRAND__) {
+          sidebarLogo.src = window.__UIT_BRAND__;
+        } else {
+          sidebarLogo.style.display = 'none';
+        }
+      }
+
+      applyThemeState(currentThemeState);
       }
       if (!document.documentElement.getAttribute('data-theme')) {
         applyColorScheme(getSavedThemeMode());
@@ -1936,6 +2439,9 @@
           if (pendingRouteHref === '/sinh-vien/ho-so') {
             window.__scheduleHideHoSoRouteLoader();
           }
+        }
+        if (isTkb && typeof window.__syncTkbFromNativeDom === 'function') {
+          window.__syncTkbFromNativeDom();
         }
         window.__scheduleBootCurtainCheck();
       }
@@ -2067,4 +2573,281 @@
   };
 
   installModalViewportManager();
+})();
+
+/* Custom overlay scrollbar (fade-in/fade-out muot cho main & sidebar) */
+(() => {
+  if (window.__cdOverlayScrollInitialized) return;
+  window.__cdOverlayScrollInitialized = true;
+
+  const TARGETS = [
+    { key: 'main', selector: 'body > div.flex.min-h-screen', insetY: 10, insetRight: 3, borderRight: 1 }
+  ];
+
+  const instances = new Map();
+  let rafSync = 0;
+  let slideRaf = 0;
+
+  const createInstance = (el, cfg) => {
+    el.dataset.cdOverlayScroll = 'true';
+
+    const track = document.createElement('div');
+    track.className = 'cd-ov-scroll';
+    track.dataset.for = cfg.key;
+    track.setAttribute('aria-hidden', 'true');
+
+    const thumb = document.createElement('div');
+    thumb.className = 'cd-ov-scroll-thumb';
+    track.appendChild(thumb);
+    document.body.appendChild(track);
+
+    let overHost = false;
+    let overTrack = false;
+    let dragging = false;
+    let hasOverflow = false;
+    let leaveTimer = null;
+    let scrollTimer = null;
+    let childRaf = 0;
+
+    const syncVisibility = () => {
+      if (!hasOverflow) { track.classList.remove('is-visible'); return; }
+      const active = overHost || overTrack || dragging || Boolean(scrollTimer);
+      track.classList.toggle('is-visible', active);
+    };
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      const trackH = Math.max(0, rect.height - cfg.insetY * 2);
+      const overflow = el.scrollHeight - el.clientHeight > 1 && rect.width > 0 && trackH > 0;
+      hasOverflow = overflow;
+      if (!overflow) {
+        track.classList.remove('is-visible');
+        return;
+      }
+
+      track.style.top = `${rect.top + cfg.insetY}px`;
+      track.style.left = `${rect.right - cfg.borderRight - cfg.insetRight - 10}px`;
+      track.style.height = `${trackH}px`;
+
+      const ratio = el.clientHeight / el.scrollHeight;
+      const thumbH = Math.max(28, Math.min(trackH, Math.round(trackH * ratio)));
+      const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+      const maxTop = Math.max(0, trackH - thumbH);
+      const thumbTop = Math.round((el.scrollTop / maxScroll) * maxTop);
+
+      thumb.style.height = `${thumbH}px`;
+      thumb.style.transform = `translateY(${thumbTop}px)`;
+      syncVisibility();
+    };
+
+    const scheduleUpdate = () => {
+      if (childRaf) return;
+      childRaf = requestAnimationFrame(() => {
+        childRaf = 0;
+        update();
+      });
+    };
+
+    const scheduleLeave = () => {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        leaveTimer = null;
+        if (!dragging) {
+          try {
+            if (!el.matches(':hover')) overHost = false;
+            if (!track.matches(':hover')) overTrack = false;
+          } catch {}
+        }
+        syncVisibility();
+      }, 60);
+    };
+
+    const onHostEnter = () => {
+      clearTimeout(leaveTimer);
+      overHost = true;
+      update();
+    };
+
+    const onHostLeave = (e) => {
+      overHost = false;
+      if (e.relatedTarget && track.contains(e.relatedTarget)) {
+        overTrack = true;
+      }
+      scheduleLeave();
+    };
+
+    const onTrackEnter = () => {
+      clearTimeout(leaveTimer);
+      overTrack = true;
+      update();
+    };
+
+    const onTrackLeave = (e) => {
+      overTrack = false;
+      if (e.relatedTarget && el.contains(e.relatedTarget)) {
+        overHost = true;
+      }
+      scheduleLeave();
+    };
+
+    const onScroll = () => {
+      update();
+      if (!overHost && !overTrack && !dragging) {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          scrollTimer = null;
+          syncVisibility();
+        }, 800);
+        syncVisibility();
+      }
+    };
+
+    const onTrackDown = (e) => {
+      if (e.button !== 0 || !hasOverflow) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.target === thumb) {
+        dragging = true;
+        track.classList.add('is-dragging');
+        const startY = e.clientY;
+        const startScroll = el.scrollTop;
+
+        const onMove = (ev) => {
+          const trH = Math.max(1, track.getBoundingClientRect().height);
+          const thH = thumb.getBoundingClientRect().height;
+          const maxTop = Math.max(1, trH - thH);
+          const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+          el.scrollTop = startScroll + ((ev.clientY - startY) / maxTop) * maxScroll;
+        };
+
+        const onUp = () => {
+          dragging = false;
+          track.classList.remove('is-dragging');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          overHost = el.matches(':hover');
+          overTrack = track.matches(':hover');
+          syncVisibility();
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      } else {
+        const tr = track.getBoundingClientRect();
+        const thH = thumb.getBoundingClientRect().height;
+        const maxTop = Math.max(1, tr.height - thH);
+        const targetTop = Math.max(0, Math.min(maxTop, e.clientY - tr.top - thH / 2));
+        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+        el.scrollTo({ top: (targetTop / maxTop) * maxScroll, behavior: 'smooth' });
+      }
+    };
+
+    el.addEventListener('mouseenter', onHostEnter);
+    el.addEventListener('mouseleave', onHostLeave);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    track.addEventListener('mouseenter', onTrackEnter);
+    track.addEventListener('mouseleave', onTrackLeave);
+    track.addEventListener('pointerdown', onTrackDown);
+
+    const ro = new ResizeObserver(scheduleUpdate);
+    ro.observe(el);
+
+    const mo = new MutationObserver(scheduleUpdate);
+    mo.observe(el, { childList: true, subtree: true });
+
+    overHost = false;
+    try { overHost = el.matches(':hover'); } catch {}
+    update();
+
+    return {
+      el,
+      update,
+      hideAll() {
+        overHost = false;
+        overTrack = false;
+        if (!dragging) syncVisibility();
+      },
+      destroy() {
+        clearTimeout(leaveTimer);
+        clearTimeout(scrollTimer);
+        cancelAnimationFrame(childRaf);
+        ro.disconnect();
+        mo.disconnect();
+        el.removeEventListener('mouseenter', onHostEnter);
+        el.removeEventListener('mouseleave', onHostLeave);
+        el.removeEventListener('scroll', onScroll);
+        track.removeEventListener('mouseenter', onTrackEnter);
+        track.removeEventListener('mouseleave', onTrackLeave);
+        track.removeEventListener('pointerdown', onTrackDown);
+        track.remove();
+      }
+    };
+  };
+
+  const syncAll = () => {
+    for (const [el, inst] of instances.entries()) {
+      if (!el.isConnected) {
+        inst.destroy();
+        instances.delete(el);
+      } else {
+        inst.update();
+      }
+    }
+
+    for (const cfg of TARGETS) {
+      const el = document.querySelector(cfg.selector);
+      if (el && !instances.has(el)) {
+        instances.set(el, createInstance(el, cfg));
+      }
+    }
+  };
+
+  const scheduleSync = () => {
+    if (rafSync) return;
+    rafSync = requestAnimationFrame(() => {
+      rafSync = 0;
+      syncAll();
+    });
+  };
+
+  const trackPositionBriefly = () => {
+    cancelAnimationFrame(slideRaf);
+    const endAt = performance.now() + 280;
+    const tick = () => {
+      syncAll();
+      if (performance.now() < endAt) {
+        slideRaf = requestAnimationFrame(tick);
+      }
+    };
+    slideRaf = requestAnimationFrame(tick);
+  };
+
+  const init = () => {
+    syncAll();
+    window.addEventListener('resize', scheduleSync);
+    document.documentElement.addEventListener('mouseleave', () => {
+      for (const inst of instances.values()) inst.hideAll();
+    });
+
+    const domMo = new MutationObserver(scheduleSync);
+    domMo.observe(document.body, { childList: true, subtree: true });
+
+    const bodyClassMo = new MutationObserver(trackPositionBriefly);
+    bodyClassMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+
+(() => {
+  if (document.getElementById("cd-google-fonts-link")) return;
+  const pre1 = document.createElement("link"); pre1.rel = "preconnect"; pre1.href = "https://fonts.googleapis.com";
+  const pre2 = document.createElement("link"); pre2.rel = "preconnect"; pre2.href = "https://fonts.gstatic.com"; pre2.crossOrigin = "anonymous";
+  const link = document.createElement("link"); link.id = "cd-google-fonts-link"; link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
+  (document.head || document.documentElement).append(pre1, pre2, link);
 })();

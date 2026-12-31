@@ -1,6 +1,8 @@
-const { app, BrowserWindow, session, ipcMain, dialog, protocol } = require('electron');
+const { app, BrowserWindow, session, ipcMain, dialog, protocol, Tray, Menu } = require('electron');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const { registerDrlService } = require('./services/drl-service');
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -17,11 +19,21 @@ protocol.registerSchemesAsPrivileged([
 function resolveAssetFullPath(relativePath) {
   if (!relativePath) return '';
   const normalized = String(relativePath).replace(/^[\/]+/, '');
-  const candidates = [
+  const candidates = [];
+
+  if (app.isPackaged && process.resourcesPath) {
+    candidates.push(
+      path.join(process.resourcesPath, normalized),
+      path.join(process.resourcesPath, path.basename(normalized))
+    );
+  }
+
+  candidates.push(
     path.join(__dirname, normalized),
     path.join(__dirname, 'src', normalized),
     path.join(__dirname, '..', normalized)
-  ];
+  );
+
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
   }
@@ -46,10 +58,11 @@ function readAssetFromCandidates(relativePaths) {
 }
 
 function readJsonAsset(relativePath, fallback = { items: [], excludeTitles: [] }) {
-  const raw = readAsset(relativePath);
-  if (!raw) return fallback;
+  const normalized = String(relativePath || '').replace(/^[\/]+/, '');
+  const fullPath = path.join(__dirname, normalized);
+  if (!fs.existsSync(fullPath)) return fallback;
   try {
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
     if (Array.isArray(parsed)) {
       return { items: parsed, excludeTitles: [] };
     }
@@ -65,6 +78,102 @@ function readJsonAsset(relativePath, fallback = { items: [], excludeTitles: [] }
     return fallback;
   }
 }
+
+function readSubjectColorConfig() {
+  const fallback = { palette: [], subjects: {} };
+  const raw = readAsset('config/subject-colors.json');
+  if (!raw) return fallback;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+    return {
+      palette: Array.isArray(parsed.palette) ? parsed.palette : [],
+      subjects: parsed.subjects && typeof parsed.subjects === 'object' && !Array.isArray(parsed.subjects)
+        ? parsed.subjects
+        : {}
+    };
+  } catch (err) {
+    console.error('[UIT Wrapper] Failed to parse config/subject-colors.json:', err);
+    return fallback;
+  }
+}
+
+function readDefaultSettings() {
+  const fallback = {
+    system: {
+      openAtLogin: false,
+      minimizeToTray: false,
+      hardwareAcceleration: false
+    },
+    appearance: {
+      colorScheme: 'system',
+      hideSidebar: false,
+      themePack: {
+        themeDir: '',
+        enabled: true
+      }
+    },
+    privacy: {
+      semiAnon: false,
+      anonLocked: false,
+      maskStats: false,
+      contentProtection: false
+    },
+    experimental: {
+      funLootbox: false,
+      funLootboxLens: 'shader',
+      funNoClassConfetti: false
+    }
+  };
+
+  const raw = readAsset('config/default-settings.json');
+  if (!raw) return fallback;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+
+    const rawScheme = String(parsed.appearance?.colorScheme || '').trim().toLowerCase();
+    const colorScheme = ['light', 'dark', 'system'].includes(rawScheme) ? rawScheme : 'system';
+    const rawLens = String(parsed.experimental?.funLootboxLens || '').trim().toLowerCase();
+    const funLootboxLens = ['shader', 'css'].includes(rawLens) ? rawLens : 'shader';
+
+    return {
+      system: {
+        openAtLogin: Boolean(parsed.system?.openAtLogin),
+        minimizeToTray: Boolean(parsed.system?.minimizeToTray),
+        hardwareAcceleration: Boolean(parsed.system?.hardwareAcceleration)
+      },
+      appearance: {
+        colorScheme,
+        hideSidebar: Boolean(parsed.appearance?.hideSidebar),
+        themePack: {
+          themeDir: typeof parsed.appearance?.themePack?.themeDir === 'string'
+            ? parsed.appearance.themePack.themeDir.trim()
+            : '',
+          enabled: parsed.appearance?.themePack?.enabled !== false
+        }
+      },
+      privacy: {
+        semiAnon: Boolean(parsed.privacy?.semiAnon),
+        anonLocked: Boolean(parsed.privacy?.anonLocked),
+        maskStats: Boolean(parsed.privacy?.maskStats),
+        contentProtection: Boolean(parsed.privacy?.contentProtection)
+      },
+      experimental: {
+        funLootbox: Boolean(parsed.experimental?.funLootbox),
+        funLootboxLens,
+        funNoClassConfetti: Boolean(parsed.experimental?.funNoClassConfetti)
+      }
+    };
+  } catch (err) {
+    console.error('[UIT Wrapper] Failed to parse config/default-settings.json:', err);
+    return fallback;
+  }
+}
+
+let DEFAULT_SETTINGS = readDefaultSettings();
 
 const MIME_BY_EXT = {
   '.png': 'image/png',
@@ -184,18 +293,31 @@ function getThemeConfigPath() {
   return path.join(app.getPath('userData'), 'uit-theme-pack.json');
 }
 
+function resolveDefaultThemeDir(rawDir) {
+  const trimmed = String(rawDir || '').trim();
+  if (!trimmed) return '';
+  if (path.isAbsolute(trimmed)) return trimmed;
+  const baseDir = app.isPackaged && process.resourcesPath ? process.resourcesPath : __dirname;
+  return path.resolve(baseDir, trimmed);
+}
+
 function readPersistedThemeConfig() {
+  const fallbackTheme = {
+    themeDir: resolveDefaultThemeDir(DEFAULT_SETTINGS.appearance.themePack.themeDir),
+    enabled: Boolean(DEFAULT_SETTINGS.appearance.themePack.enabled)
+  };
+
   try {
     const cfgPath = getThemeConfigPath();
-    if (!fs.existsSync(cfgPath)) return { themeDir: '', enabled: true };
+    if (!fs.existsSync(cfgPath)) return fallbackTheme;
     const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    if (!parsed || typeof parsed !== 'object') return { themeDir: '', enabled: true };
+    if (!parsed || typeof parsed !== 'object') return fallbackTheme;
     return {
-      themeDir: typeof parsed.themeDir === 'string' ? parsed.themeDir : '',
+      themeDir: typeof parsed.themeDir === 'string' ? parsed.themeDir : fallbackTheme.themeDir,
       enabled: parsed.enabled !== false
     };
   } catch {
-    return { themeDir: '', enabled: true };
+    return fallbackTheme;
   }
 }
 
@@ -223,7 +345,6 @@ function writePersistedThemeConfig(config) {
 function buildThemeAssetUrl(themeDir, targetFullPath, cacheBustToken, suffix = '') {
   const rel = path.relative(themeDir, targetFullPath).split(path.sep).join('/');
   const encodedPath = rel.split('/').map((seg) => encodeURIComponent(seg)).join('/');
-  const queryPrefix = suffix && suffix.startsWith('?') ? `${suffix}&` : '?';
   const hashPart = suffix && suffix.includes('#') ? suffix.slice(suffix.indexOf('#')) : '';
   const cleanQuery = suffix && suffix.startsWith('?')
     ? suffix.slice(1, suffix.includes('#') ? suffix.indexOf('#') : undefined)
@@ -584,13 +705,166 @@ function getNativePopupWindowOptions(parentWindow) {
   };
 }
 
-const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo-white.png');
+const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo.svg');
+
+const lucide = require('lucide');
+
+const LUCIDE_ICON_MAP = {
+  // Sidebar navigation
+  house: lucide.House,
+  'portal-hub': [
+    ['circle', { cx: '12', cy: '12.4', r: '2.4' }],
+    ['circle', { cx: '12', cy: '4.6', r: '1.65' }],
+    ['circle', { cx: '19.42', cy: '9.99', r: '1.65' }],
+    ['circle', { cx: '16.58', cy: '18.71', r: '1.65' }],
+    ['circle', { cx: '7.42', cy: '18.71', r: '1.65' }],
+    ['circle', { cx: '4.58', cy: '9.99', r: '1.65' }],
+    ['path', { d: 'M12 10V6.25' }],
+    ['path', { d: 'm14.28 11.66 3.57-1.16' }],
+    ['path', { d: 'm13.41 14.34 2.2 3.03' }],
+    ['path', { d: 'm10.59 14.34-2.2 3.03' }],
+    ['path', { d: 'm9.72 11.66-3.57-1.16' }]
+  ],
+  'scroll-doc': [
+    ['path', { d: 'M8 3h10a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h11v1a2 2 0 0 0 2 2' }],
+    ['path', { d: 'M7 18V4a1 1 0 0 1 1-1' }],
+    ['path', { d: 'M11 8h4.5' }],
+    ['path', { d: 'M11 12h4.5' }]
+  ],
+  widgets: [
+    ['rect', { x: '3', y: '3', width: '7', height: '7', rx: '1' }],
+    ['rect', { x: '3', y: '14', width: '7', height: '7', rx: '1' }],
+    ['rect', { x: '14', y: '14', width: '7', height: '7', rx: '1' }],
+    ['path', { d: 'M16.8 2.3a1 1 0 0 1 1.4 0l3.5 3.5a1 1 0 0 1 0 1.4l-3.5 3.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 0 1 0-1.4Z' }]
+  ],
+  'circle-user': lucide.CircleUser,
+  user: lucide.User,
+  calendar: lucide.Calendar,
+  'calendar-days': lucide.CalendarDays,
+  users: lucide.Users,
+  'bar-chart-3': lucide.ChartColumn,
+  award: lucide.Award,
+  'calendar-check': lucide.CalendarCheck,
+  'calendar-clock': lucide.CalendarClock,
+  'file-search': lucide.FileSearch,
+  eye: lucide.Eye,
+  wallet: lucide.Wallet,
+  clock: lucide.Clock,
+  gift: lucide.Gift,
+  'book-open': lucide.BookOpen,
+  'graduation-cap': lucide.GraduationCap,
+  'file-text': lucide.FileText,
+  'badge-check': lucide.BadgeCheck,
+  'file-spreadsheet': lucide.FileSpreadsheet,
+  car: lucide.Car,
+  'map-pin': lucide.MapPin,
+  stethoscope: lucide.Stethoscope,
+  'circle-pause': lucide.CirclePause,
+  'shield-check': lucide.ShieldCheck,
+  'flask-conical': lucide.FlaskConical,
+  newspaper: lucide.Newspaper,
+  'clipboard-list': lucide.ClipboardList,
+  'clipboard-check': lucide.ClipboardCheck,
+  flag: lucide.Flag,
+  'package-search': lucide.PackageSearch,
+  'life-buoy': lucide.LifeBuoy,
+  folder: lucide.Folder,
+  // Titlebar, modals & UI controls
+  'chevron-left': lucide.ChevronLeft,
+  'chevron-right': lucide.ChevronRight,
+  'chevron-down': lucide.ChevronDown,
+  'refresh-cw': lucide.RefreshCw,
+  'refresh-ccw': lucide.RefreshCcw,
+  'rotate-cw': lucide.RotateCw,
+  'panel-left': lucide.PanelLeft,
+  search: lucide.Search,
+  languages: lucide.Languages,
+  palette: lucide.Palette,
+  'circle-help': lucide.CircleQuestionMark,
+  'ellipsis-vertical': lucide.EllipsisVertical,
+  settings: lucide.Settings,
+  x: lucide.X,
+  lock: lucide.Lock,
+  'lock-open': lucide.LockOpen,
+  package: lucide.Package,
+  'circle-alert': lucide.CircleAlert,
+  'exclamation-mark': lucide.ExclamationMark,
+  'arrow-up-right': lucide.ArrowUpRight,
+  'arrow-right': lucide.ArrowRight,
+  'arrow-left-right': lucide.ArrowLeftRight,
+  'mail-send': lucide.MailSend,
+  'volume-2': lucide.Volume2,
+  'volume-x': lucide.VolumeX,
+  'key-round': lucide.KeyRound,
+  copy: lucide.Copy,
+  check: lucide.Check,
+  globe: lucide.Globe,
+  star: lucide.Star,
+  'table-2': lucide.Table2
+};
+
+function serializeLucideNode(iconNode, extraAttrs = {}) {
+  const attrs = {
+    xmlns: 'http://www.w3.org/2000/svg',
+    width: 24,
+    height: 24,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': 2,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+    ...extraAttrs
+  };
+  const renderAttrs = (obj) =>
+    Object.entries(obj)
+      .filter(([, v]) => v !== undefined && v !== null)
+      .map(([k, v]) => `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+      .join(' ');
+  const renderChild = ([tag, childAttrs, children]) => {
+    const attrStr = renderAttrs(childAttrs || {});
+    if (Array.isArray(children) && children.length > 0) {
+      return `<${tag}${attrStr ? ' ' + attrStr : ''}>${children.map(renderChild).join('')}</${tag}>`;
+    }
+    return `<${tag}${attrStr ? ' ' + attrStr : ''}/>`;
+  };
+  return `<svg ${renderAttrs(attrs)}>${(iconNode || []).map(renderChild).join('')}</svg>`;
+}
+
+const LUCIDE_ICON_NODES = Object.fromEntries(
+  Object.entries(LUCIDE_ICON_MAP).filter(([, node]) => Array.isArray(node))
+);
+
+const NAV_ICONS = Object.fromEntries(
+  Object.entries(LUCIDE_ICON_NODES).map(([name, node]) => [
+    name,
+    serializeLucideNode(node, { width: 18, height: 18, 'stroke-width': 1.8 })
+  ])
+);
+
+const buildLucideBgUrl = (name, strokeColor, strokeWidth = 2) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    serializeLucideNode(LUCIDE_ICON_NODES[name], {
+      width: 14,
+      height: 14,
+      stroke: strokeColor,
+      'stroke-width': strokeWidth
+    })
+  )}")`;
+
+const LUCIDE_CHEVRON_DOWN_DARK = buildLucideBgUrl('chevron-down', '#8C9BB8', 2);
+const LUCIDE_CHEVRON_DOWN_DARK_HOVER = buildLucideBgUrl('chevron-down', '#DCE4F2', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT = buildLucideBgUrl('chevron-down', '#475775', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT_HOVER = buildLucideBgUrl('chevron-down', '#0F1A2E', 2);
 
 const ASSETS = {
+  navIcons: NAV_ICONS,
   titlebarHtml: readAsset('layouts/titlebar.html'),
   bootCurtainHtml: readAsset('layouts/boot-curtain.html'),
   shellHtml: readAsset('layouts/shell.html'),
   trangChuHtml: readAsset('layouts/trang-chu.html'),
+  tkbHtml: readAsset('layouts/tkb.html'),
   themeCss: readAssetFromCandidates(['styles/theme.css', 'src/styles/theme.css', 'theme.css']),
   shellCss: readAssetFromCandidates(['styles/shell.css', 'src/styles/shell.css', 'shell.css']),
   trangChuCss: readAsset('styles/trang-chu.css'),
@@ -598,7 +872,22 @@ const ASSETS = {
   tkbCss: readAsset('styles/tkb.css'),
   shellJs: readAssetFromCandidates(['scripts/shell.js', 'src/scripts/shell.js', 'shell.js']),
   trangChuJs: readAsset('scripts/trang-chu.js'),
-  searchItems: readJsonAsset('config/search-items.json', { items: [], excludeTitles: [] })
+  tkbJs: readAsset('scripts/tkb.js'),
+  diemRenLuyenHtml: readAsset('layouts/diem-ren-luyen.html'),
+  diemRenLuyenCss: readAsset('styles/diem-ren-luyen.css'),
+  diemRenLuyenJs: readAsset('scripts/diem-ren-luyen.js'),
+  subjectColors: readSubjectColorConfig(),
+  searchItems: readJsonAsset('config/search-items.json', { items: [], excludeTitles: [] }),
+  configModalHtml: readAsset('layouts/config-modal.html'),
+  configModalCss: readAsset('styles/config-modal.css'),
+  configModalJs: readAsset('scripts/config-modal.js'),
+  gradeLootboxHtml: readAsset('layouts/grade-lootbox.html'),
+  gradeLootboxCss: readAsset('styles/grade-lootbox.css'),
+  lootboxLensCss: readAsset('styles/lootbox-lens.css'),
+  lootboxLensShaderJs: readAsset('scripts/lootbox-lens-shader.js'),
+  lootboxLensCssJs: readAsset('scripts/lootbox-lens-css.js'),
+  gradeLootboxJs: readAsset('scripts/grade-lootbox.js'),
+  noClassConfettiJs: readAsset('scripts/no-class-confetti.js')
 };
 
 function getGlobalTitlebarCss() {
@@ -609,14 +898,15 @@ function getGlobalTitlebarCss() {
       left: 0 !important;
       right: 0 !important;
       height: 36px !important;
-      background-color: var(--col-pri-nav, #161b22) !important;
-      border-bottom: 1px solid var(--col-out-nav, #30363d) !important;
-      color: var(--col-head-text, #f0f6fc) !important;
-      display: grid !important;
-      grid-template-columns: 1fr auto 1fr !important;
+      background-color: var(--col-titlebar-bg, var(--col-pri-nav, #161b22)) !important;
+      border-bottom: none !important;
+      box-shadow: var(--shadow-titlebar, var(--shadow-nav, none)) !important;
+      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
+      display: flex !important;
       align-items: center !important;
-      column-gap: 12px !important;
-      padding: 0 138px 0 14px !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 0 138px 0 10px !important;
       z-index: 2147483647 !important;
       box-sizing: border-box !important;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
@@ -625,49 +915,63 @@ function getGlobalTitlebarCss() {
     }
 
     #cd-titlebar-left {
-      grid-column: 1 !important;
       display: flex !important;
       align-items: center !important;
-      gap: 10px !important;
+      gap: 2px !important;
       min-width: 0 !important;
-      justify-self: start !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+
+    #cd-titlebar-brand {
+      display: none !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-width: 0 !important;
+      margin-left: 8px !important;
+      padding-left: 10px !important;
+      border-left: 1px solid color-mix(in srgb, var(--col-out-nav, #30363d) 70%, transparent) !important;
+      overflow: hidden !important;
+    }
+
+    html.uit-webview-active #cd-titlebar-brand {
+      display: flex !important;
     }
 
     #cd-titlebar-icon {
-      width: 18px !important;
-      height: 18px !important;
+      width: 16px !important;
+      height: 16px !important;
       object-fit: contain !important;
       flex-shrink: 0 !important;
+      filter: var(--filter-titlebar-icon, none) !important;
     }
 
     #cd-titlebar-title {
-      font-size: 0.82rem !important;
+      font-size: 0.78rem !important;
       font-weight: 600 !important;
       letter-spacing: 0.2px !important;
-      color: var(--col-head-text, #f0f6fc) !important;
+      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
     }
 
     #cd-titlebar-controls {
-      grid-column: 3 !important;
-      margin-left: 0 !important;
-      justify-self: end !important;
+      margin-left: auto !important;
       height: 100% !important;
       display: flex !important;
-      align-items: stretch !important;
-      gap: 0 !important;
+      align-items: center !important;
+      gap: 2px !important;
       flex-shrink: 0 !important;
       -webkit-app-region: no-drag !important;
     }
 
     .cd-titlebar-btn {
-      width: 46px !important;
-      height: 100% !important;
-      background: transparent !important;
-      border: none !important;
-      border-radius: 0 !important;
+      width: 32px !important;
+      height: 28px !important;
+      background-color: var(--col-titlebar-btn-bg, transparent) !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
       outline: none !important;
       box-shadow: none !important;
       padding: 0 !important;
@@ -676,9 +980,9 @@ function getGlobalTitlebarCss() {
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
-      color: var(--col-sec-text, #8b949e) !important;
+      color: var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e)) !important;
       cursor: pointer !important;
-      transition: background-color 0.15s ease, color 0.15s ease !important;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
       -webkit-app-region: no-drag !important;
     }
 
@@ -691,22 +995,46 @@ function getGlobalTitlebarCss() {
       transition: color 0.15s ease, stroke 0.15s ease !important;
     }
 
-    .cd-titlebar-btn:hover {
-      background-color: color-mix(in srgb, var(--col-head-text, #f0f6fc) 10%, transparent) !important;
-      border: none !important;
-      color: var(--col-head-text, #f0f6fc) !important;
+    .cd-titlebar-btn:hover,
+    .cd-titlebar-btn[aria-expanded="true"] {
+      background-color: var(--col-titlebar-btn-hover-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 10%, transparent)) !important;
+      border-color: color-mix(in srgb, var(--col-out-nav, #30363d) 55%, transparent) !important;
+      color: var(--col-titlebar-btn-hover-text, var(--col-head-text, #f0f6fc)) !important;
     }
 
     .cd-titlebar-btn:active {
-      background-color: color-mix(in srgb, var(--col-head-text, #f0f6fc) 16%, transparent) !important;
-      color: var(--col-hi-text, #ffffff) !important;
+      background-color: var(--col-titlebar-btn-active-bg, color-mix(in srgb, var(--col-head-text, #f0f6fc) 16%, transparent)) !important;
+      color: var(--col-titlebar-btn-active-text, var(--col-hi-text, #ffffff)) !important;
+    }
+
+    .cd-titlebar-btn-inert {
+      opacity: 0.7 !important;
+    }
+
+    .cd-titlebar-btn-inert:hover {
+      opacity: 1 !important;
+    }
+
+    body.cd-sidebar-hidden #cd-toggle-sidebar-btn {
+      color: var(--col-titlebar-btn-toggled, var(--col-accent, #58a6ff)) !important;
+      background-color: color-mix(in srgb, var(--col-accent, #58a6ff) 12%, transparent) !important;
+      border-color: color-mix(in srgb, var(--col-accent, #58a6ff) 35%, transparent) !important;
+    }
+
+    @media (max-width: 1080px) {
+      #cd-translate-btn,
+      #cd-help-btn {
+        display: none !important;
+      }
     }
 
     html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-theme-menu-wrap,
-    html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-account-menu-wrap,
     html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-toggle-sidebar-btn,
     html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-search-wrap,
     html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-search-toggle-btn,
+    html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-change-password-btn,
+    html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) #cd-logout-btn,
+    html:not(.uit-custom-shell):not(:has(body.with-custom-shell)) .cd-titlebar-menu-sep,
     html:has(> body:not(.with-custom-shell)) #cd-search-wrap,
     html:has(> body:not(.with-custom-shell)) #cd-search-toggle-btn {
       display: none !important;
@@ -784,7 +1112,22 @@ function getGlobalTitlebarCss() {
   `;
 }
 
-const PORTAL_COMBINED_CSS = [
+function hoistCssImports(cssChunks) {
+  const imports = [];
+  const bodies = [];
+  const importRegex = /^\s*@import\s+(?:url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']*')[^;]*;\s*/gm;
+  for (const chunk of cssChunks) {
+    if (!chunk) continue;
+    const stripped = String(chunk).replace(importRegex, (match) => {
+      imports.push(match.trim());
+      return '';
+    });
+    bodies.push(stripped);
+  }
+  return [...imports, ...bodies].join('\n');
+}
+
+const PORTAL_COMBINED_CSS = hoistCssImports([
   `
     /* UIT modal viewport fix v2: the titlebar remains above this layer. */
     body.with-custom-shell [data-uit-modal-overlay="1"],
@@ -835,6 +1178,14 @@ const PORTAL_COMBINED_CSS = [
     }
   `,
   `
+    :root {
+      --lucide-select-chevron: ${LUCIDE_CHEVRON_DOWN_DARK};
+      --lucide-select-chevron-hover: ${LUCIDE_CHEVRON_DOWN_DARK_HOVER};
+    }
+    :root[data-theme="light"] {
+      --lucide-select-chevron: ${LUCIDE_CHEVRON_DOWN_LIGHT};
+      --lucide-select-chevron-hover: ${LUCIDE_CHEVRON_DOWN_LIGHT_HOVER};
+    }
     #cd-boot-curtain {
       position: fixed !important;
       inset: 0 !important;
@@ -847,17 +1198,88 @@ const PORTAL_COMBINED_CSS = [
   ASSETS.shellCss,
   ASSETS.trangChuCss,
   ASSETS.hoSoCss,
-  ASSETS.tkbCss
-].join('\n');
+  ASSETS.tkbCss,
+  ASSETS.diemRenLuyenCss,
+  ASSETS.configModalCss,
+  ASSETS.gradeLootboxCss,
+  ASSETS.lootboxLensCss
+]);
 
-const EXTERNAL_COMBINED_CSS = getGlobalTitlebarCss();
+const EXTERNAL_COMBINED_CSS = [
+  getGlobalTitlebarCss(),
+  ASSETS.configModalCss
+].join('\n');
 
 function getEarlyBootstrapScript(useCustomShell, themeState = null) {
   return `
     (() => {
       if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+      if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
+      if (!window.__UIT_NAV_ICONS__)         { window.__UIT_NAV_ICONS__ = ${JSON.stringify(ASSETS.navIcons)}; }
+      if (!window.__createLucideIcon) {
+        window.__createLucideIcon = (name, customAttrs = {}) => {
+          const iconNode = window.__UIT_LUCIDE_ICONS__?.[name];
+          if (!Array.isArray(iconNode)) return null;
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const buildEl = ([tag, attrs, children]) => {
+            const el = document.createElementNS(svgNS, tag);
+            if (attrs) {
+              Object.keys(attrs).forEach((k) => {
+                if (attrs[k] !== undefined && attrs[k] !== null) {
+                  el.setAttribute(k, String(attrs[k]));
+                }
+              });
+            }
+            if (Array.isArray(children)) {
+              children.forEach((c) => el.appendChild(buildEl(c)));
+            }
+            return el;
+          };
+          const mergedAttrs = {
+            xmlns: svgNS,
+            width: 24,
+            height: 24,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 2,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'data-lucide': name,
+            ...customAttrs
+          };
+          if (!('aria-hidden' in mergedAttrs) && !('aria-label' in mergedAttrs) && !('role' in mergedAttrs) && !('title' in mergedAttrs)) {
+            mergedAttrs['aria-hidden'] = 'true';
+          }
+          const cls = ['lucide', 'lucide-' + name];
+          if (mergedAttrs.class) {
+            String(mergedAttrs.class).split(/\\s+/).forEach((c) => {
+              if (c && !cls.includes(c)) cls.push(c);
+            });
+          }
+          mergedAttrs.class = cls.join(' ');
+          return buildEl(['svg', mergedAttrs, iconNode]);
+        };
+      }
+      if (!window.__hydrateLucideIcons) {
+        window.__hydrateLucideIcons = (root = document) => {
+          if (!root || typeof root.querySelectorAll !== 'function') return;
+          root.querySelectorAll('[data-lucide]').forEach((el) => {
+            if (el.tagName && el.tagName.toLowerCase() === 'svg') return;
+            const name = el.getAttribute('data-lucide');
+            if (!name) return;
+            const attrs = {};
+            Array.from(el.attributes).forEach((attr) => {
+              if (attr.name !== 'data-lucide') attrs[attr.name] = attr.value;
+            });
+            const svg = window.__createLucideIcon(name, attrs);
+            if (svg) el.replaceWith(svg);
+          });
+        };
+      }
       if (!window.__UIT_TITLEBAR_HTML__)     { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
       if (!window.__UIT_BOOT_CURTAIN_HTML__) { window.__UIT_BOOT_CURTAIN_HTML__ = ${JSON.stringify(ASSETS.bootCurtainHtml)}; }
+      if (!window.__UIT_DEFAULT_SETTINGS__)  { window.__UIT_DEFAULT_SETTINGS__ = ${JSON.stringify(DEFAULT_SETTINGS)}; }
       if (${JSON.stringify(Boolean(themeState))}) {
         window.__UIT_THEME_STATE__ = ${JSON.stringify(themeState)};
       }
@@ -882,7 +1304,32 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           localStorage.removeItem('uit_custom_theme_path');
           localStorage.removeItem('uit_custom_theme_active');
 
-          const mode = localStorage.getItem('uit_theme_mode') || 'system';
+          const defaults = window.__UIT_DEFAULT_SETTINGS__?.appearance || {};
+          if (localStorage.getItem('uit_sidebar_hidden') === null && defaults.hideSidebar) {
+            localStorage.setItem('uit_sidebar_hidden', '1');
+          }
+
+          const expDefaults = window.__UIT_DEFAULT_SETTINGS__?.experimental || {};
+          if (localStorage.getItem('uit_cfg_fun_lootbox') === null && expDefaults.funLootbox) {
+            localStorage.setItem('uit_cfg_fun_lootbox', '1');
+          }
+          if (
+            localStorage.getItem('uit_cfg_fun_lootbox_lens') === null &&
+            ['shader', 'css'].includes(expDefaults.funLootboxLens)
+          ) {
+            localStorage.setItem('uit_cfg_fun_lootbox_lens', expDefaults.funLootboxLens);
+          }
+          if (
+            localStorage.getItem('uit_cfg_fun_no_class_confetti') === null &&
+            expDefaults.funNoClassConfetti
+          ) {
+            localStorage.setItem('uit_cfg_fun_no_class_confetti', '1');
+          }
+
+          const defaultMode = ['light', 'dark', 'system'].includes(defaults.colorScheme)
+            ? defaults.colorScheme
+            : 'system';
+          const mode = localStorage.getItem('uit_theme_mode') || defaultMode;
           const effective = (mode === 'light' || mode === 'dark')
             ? mode
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -909,6 +1356,57 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           window.__uitActiveNetworkCount = 0;
           window.__uitHoSoRscCache = null;
           window.__uitHoSoRscInFlight = null;
+
+          const HOSO_RSC_STORAGE_KEY = 'uit_hoso_rsc_cache_v1';
+          const HOSO_RSC_TTL_MS = 5 * 60 * 1000;
+          const HOSO_RSC_MAX_CHARS = 1500000;
+          const HOSO_RSC_STALE_MS = 60 * 1000;
+
+          const restoreHoSoRscFromStorage = () => {
+            if (window.__uitHoSoRscCache) return window.__uitHoSoRscCache;
+            try {
+              const raw = sessionStorage.getItem(HOSO_RSC_STORAGE_KEY);
+              if (!raw) return null;
+              const parsed = JSON.parse(raw);
+              if (
+                !parsed ||
+                typeof parsed.text !== 'string' ||
+                !Array.isArray(parsed.headers) ||
+                !parsed.savedAt ||
+                Date.now() - parsed.savedAt > HOSO_RSC_TTL_MS
+              ) {
+                sessionStorage.removeItem(HOSO_RSC_STORAGE_KEY);
+                return null;
+              }
+              const body = new TextEncoder().encode(parsed.text).buffer;
+              window.__uitHoSoRscCache = {
+                body,
+                status: parsed.status || 200,
+                statusText: parsed.statusText || 'OK',
+                headers: parsed.headers,
+                savedAt: parsed.savedAt
+              };
+              return window.__uitHoSoRscCache;
+            } catch {
+              return null;
+            }
+          };
+
+          const persistHoSoRscToStorage = (entry) => {
+            try {
+              const text = new TextDecoder('utf-8').decode(entry.body);
+              if (text.length > HOSO_RSC_MAX_CHARS) return;
+              sessionStorage.setItem(HOSO_RSC_STORAGE_KEY, JSON.stringify({
+                text,
+                status: entry.status,
+                statusText: entry.statusText,
+                headers: entry.headers,
+                savedAt: entry.savedAt
+              }));
+            } catch {}
+          };
+
+          restoreHoSoRscFromStorage();
 
           const trackStart = () => {
             window.__uitActiveNetworkCount += 1;
@@ -945,8 +1443,11 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             headers: new Headers(cached.headers)
           });
 
-          const fetchHoSoRsc = (url, stateTree, nextUrl) => {
-            if (window.__uitHoSoRscCache) return Promise.resolve(window.__uitHoSoRscCache);
+          const fetchHoSoRsc = (url, stateTree, nextUrl, options = {}) => {
+            const force = Boolean(options.force);
+            const silent = Boolean(options.silent);
+            const existing = restoreHoSoRscFromStorage();
+            if (!force && existing) return Promise.resolve(existing);
             if (window.__uitHoSoRscInFlight) return window.__uitHoSoRscInFlight;
 
             const headers = new Headers({
@@ -956,19 +1457,28 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             });
             if (stateTree) headers.set('Next-Router-State-Tree', stateTree);
 
-            const finish = trackStart();
+            const finish = silent ? () => {} : trackStart();
             const task = origFetch(url, { method: 'GET', credentials: 'include', headers })
               .then(async (res) => {
                 if (!res.ok) return null;
+                const contentType = (res.headers.get('content-type') || '').toLowerCase();
                 const body = await res.arrayBuffer();
-                if (body.byteLength < 50 * 1024) return null;
+                if (!contentType.includes('text/x-component') || body.byteLength < 512) return null;
                 const safeHeaders = [];
                 res.headers.forEach((v, k) => {
                   const l = k.toLowerCase();
                   if (l !== 'content-encoding' && l !== 'content-length') safeHeaders.push([k, v]);
                 });
-                window.__uitHoSoRscCache = { body, status: res.status, statusText: res.statusText, headers: safeHeaders };
-                return window.__uitHoSoRscCache;
+                const entry = {
+                  body,
+                  status: res.status,
+                  statusText: res.statusText,
+                  headers: safeHeaders,
+                  savedAt: Date.now()
+                };
+                window.__uitHoSoRscCache = entry;
+                persistHoSoRscToStorage(entry);
+                return entry;
               })
               .catch(() => null)
               .finally(() => {
@@ -980,10 +1490,26 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             return task;
           };
 
-          window.__preloadHoSoRsc = (stateTree, nextUrl) => fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl);
+          const revalidateHoSoIfStale = (stateTree, nextUrl) => {
+            const cached = restoreHoSoRscFromStorage();
+            if (cached && Date.now() - cached.savedAt > HOSO_RSC_STALE_MS && !window.__uitHoSoRscInFlight) {
+              fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl, { force: true, silent: true });
+            }
+          };
+
+          window.__hasHoSoRscCache = () => Boolean(restoreHoSoRscFromStorage());
+          window.__preloadHoSoRsc = (stateTree, nextUrl) => {
+            const cached = restoreHoSoRscFromStorage();
+            if (cached) {
+              revalidateHoSoIfStale(stateTree, nextUrl);
+              return Promise.resolve(cached);
+            }
+            return fetchHoSoRsc('/sinh-vien/ho-so?_rsc=preload', stateTree, nextUrl, { silent: true });
+          };
           window.__clearHoSoRscCache = () => {
             window.__uitHoSoRscCache = null;
             window.__uitHoSoRscInFlight = null;
+            try { sessionStorage.removeItem(HOSO_RSC_STORAGE_KEY); } catch {}
           };
 
           window.fetch = async (input, init) => {
@@ -1013,20 +1539,30 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
                 const reqHeaders = new Headers(isReq ? input.headers : undefined);
                 if (init?.headers) new Headers(init.headers).forEach((v, k) => reqHeaders.set(k, v));
 
+                const stateTree = reqHeaders.get('Next-Router-State-Tree');
+                const nextUrl = reqHeaders.get('Next-Url');
                 const isPrefetch = reqHeaders.has('Next-Router-Prefetch') || reqHeaders.has('Next-Router-Segment-Prefetch');
                 if (isPrefetch) {
-                  if (!window.__uitHoSoRscCache && !window.__uitHoSoRscInFlight) {
-                    fetchHoSoRsc(parsed.pathname + parsed.search, reqHeaders.get('Next-Router-State-Tree'), reqHeaders.get('Next-Url'));
+                  const existing = restoreHoSoRscFromStorage();
+                  if (existing) {
+                    revalidateHoSoIfStale(stateTree, nextUrl);
+                    return buildCachedResponse(existing);
                   }
+                  const prefetched = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, stateTree, nextUrl, { silent: true }));
+                  if (prefetched) return buildCachedResponse(prefetched);
                   const finish = trackStart();
                   try { return await origFetch(input, init); } finally { finish(); }
                 }
 
-                if (window.__uitHoSoRscCache) return buildCachedResponse(window.__uitHoSoRscCache);
+                const cachedNow = restoreHoSoRscFromStorage();
+                if (cachedNow) {
+                  revalidateHoSoIfStale(stateTree, nextUrl);
+                  return buildCachedResponse(cachedNow);
+                }
 
                 if (window.__showHoSoRouteLoader) window.__showHoSoRouteLoader('/sinh-vien/ho-so');
                 try {
-                  const cached = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, reqHeaders.get('Next-Router-State-Tree'), reqHeaders.get('Next-Url')));
+                  const cached = await (window.__uitHoSoRscInFlight || fetchHoSoRsc(parsed.pathname + parsed.search, stateTree, nextUrl));
                   if (cached) return buildCachedResponse(cached);
                 } finally {
                   if (window.__scheduleHideHoSoRouteLoader) window.__scheduleHideHoSoRouteLoader();
@@ -1036,7 +1572,27 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
 
             if (sameOrigin) {
               const finish = trackStart();
-              try { return await origFetch(input, init); } finally { finish(); }
+              try {
+                const res = await origFetch(input, init);
+                if (
+                  method === 'GET' &&
+                  res.ok &&
+                  parsed &&
+                  (parsed.pathname === '/api/sinh-vien/tkb' || parsed.pathname === '/api/sinh-vien/tkb/dang-ky')
+                ) {
+                  res.clone().json().then((jsonData) => {
+                    if (parsed.pathname === '/api/sinh-vien/tkb') {
+                      if (window.__onNativeTkbFetched) window.__onNativeTkbFetched(jsonData);
+                      if (window.__onTkbPageNativeFetched) window.__onTkbPageNativeFetched(jsonData, parsed.searchParams);
+                    } else if (window.__onTkbDangKyNativeFetched) {
+                      window.__onTkbDangKyNativeFetched(jsonData, parsed.searchParams);
+                    }
+                  }).catch(() => {});
+                }
+                return res;
+              } finally {
+                finish();
+              }
             }
             return origFetch(input, init);
           };
@@ -1060,6 +1616,9 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           titlebar = document.getElementById('cd-titlebar');
         } else if (titlebar && titlebar.parentElement !== target) {
           target.appendChild(titlebar);
+        }
+        if (titlebar && window.__hydrateLucideIcons) {
+          window.__hydrateLucideIcons(titlebar);
         }
         const iconEl = document.getElementById('cd-titlebar-icon');
         if (iconEl) {
@@ -1108,6 +1667,45 @@ function isAuthorizedMainSender(event) {
   );
 }
 
+const CAPTURE_PROCESSES = new Set([
+  'screenclippinghost.exe', // Windows Snipping Tool
+  'snippingtool.exe',       // Windows 11 Snipping Tool recorder
+  'bcastdvr.exe',           // Windows Game Bar recording
+  'obs64.exe',              // OBS Studio
+  'obs32.exe',
+  'sharex.exe',             // ShareX
+  'bdcam.exe',              // Bandicam
+  'camrecorder.exe'         // Camtasia Recorder
+]);
+
+let lastCaptureState = false;
+let capturePollTimer = null;
+
+const checkWindowsCaptureActive = () =>
+  new Promise((resolve) => {
+    if (process.platform !== 'win32') {
+      resolve(false);
+      return;
+    }
+    execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true }, (err, stdout) => {
+      if (err || !stdout) {
+        resolve(false);
+        return;
+      }
+      const lines = stdout.split(/\r?\n/);
+      const found = lines.some((line) => {
+        const match = line.match(/^"([^"]+)"/);
+        return match && CAPTURE_PROCESSES.has(match[1].toLowerCase());
+      });
+      resolve(found);
+    });
+  });
+
+ipcMain.handle('uit-config:get-capture-state', async () => {
+  lastCaptureState = await checkWindowsCaptureActive();
+  return { capturing: lastCaptureState };
+});
+
 ipcMain.on('uit:get-bootstrap-data', (event, targetUrl) => {
   if (!isAuthorizedMainSender(event)) {
     event.returnValue = null;
@@ -1127,6 +1725,7 @@ ipcMain.on('uit:get-bootstrap-data', (event, targetUrl) => {
     combinedCss: useCustomShell ? PORTAL_COMBINED_CSS : EXTERNAL_COMBINED_CSS,
     bootCurtainHtml: useCustomShell ? ASSETS.bootCurtainHtml : '',
     brandWhite: BRAND_WHITE_BASE64,
+    defaultSettings: DEFAULT_SETTINGS,
     themeState,
     earlyBootstrapScript: getEarlyBootstrapScript(useCustomShell, themeState)
   };
@@ -1207,6 +1806,223 @@ ipcMain.handle('uit-theme:clear', (event) => {
   return loadActiveThemeState(true);
 });
 
+function getAppConfigPath() {
+  return path.join(app.getPath('userData'), 'uit-app-config.json');
+}
+
+function writeAppConfig(nextConfig) {
+  try {
+    const cfgPath = getAppConfigPath();
+    fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
+    fs.writeFileSync(cfgPath, JSON.stringify(nextConfig, null, 2), 'utf8');
+  } catch (err) {
+    console.error('[UIT Wrapper] Failed to persist app config:', err);
+  }
+}
+
+function readAppConfig() {
+  const defaults = {
+    openAtLogin: Boolean(DEFAULT_SETTINGS.system.openAtLogin),
+    minimizeToTray: Boolean(DEFAULT_SETTINGS.system.minimizeToTray),
+    hardwareAcceleration: Boolean(DEFAULT_SETTINGS.system.hardwareAcceleration)
+  };
+  try {
+    const cfgPath = getAppConfigPath();
+    if (!fs.existsSync(cfgPath)) {
+      writeAppConfig(defaults);
+      if (defaults.openAtLogin) {
+        app.setLoginItemSettings({ openAtLogin: true });
+      }
+      return defaults;
+    }
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    return {
+      openAtLogin: typeof parsed?.openAtLogin === 'boolean' ? parsed.openAtLogin : defaults.openAtLogin,
+      minimizeToTray: typeof parsed?.minimizeToTray === 'boolean' ? parsed.minimizeToTray : defaults.minimizeToTray,
+      hardwareAcceleration: typeof parsed?.hardwareAcceleration === 'boolean'
+        ? parsed.hardwareAcceleration
+        : defaults.hardwareAcceleration
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+let appConfig = readAppConfig();
+
+let appTray = null;
+let isAppQuitting = false;
+let isContentProtectionEnabled = Boolean(DEFAULT_SETTINGS.privacy.contentProtection);
+
+function restoreMainWindow() {
+  if (!primaryMainWindow || primaryMainWindow.isDestroyed()) return;
+  if (primaryMainWindow.isMinimized()) {
+    primaryMainWindow.restore();
+  }
+  if (!primaryMainWindow.isVisible()) {
+    primaryMainWindow.show();
+  }
+  primaryMainWindow.focus();
+}
+
+function notifyMinimizedToTray(tray) {
+  const title = 'UIT Portal Wrapper';
+  const body = 'Ứng dụng đã được thu nhỏ vào khay hệ thống. Nhấp vào biểu tượng để mở lại.';
+  if (process.platform === 'win32' && tray && !tray.isDestroyed() && typeof tray.displayBalloon === 'function') {
+    tray.displayBalloon({
+      iconType: 'info',
+      title,
+      content: body
+    });
+    return;
+  }
+  if (Notification.isSupported()) {
+    new Notification({ title, body }).show();
+  }
+}
+
+function ensureAppTray() {
+  if (appTray && !appTray.isDestroyed()) return appTray;
+  const iconPath =
+    resolveAssetFullPath('build/icon.ico') ||
+    resolveAssetFullPath('assets/icon.ico') ||
+    resolveAssetFullPath('assets/uit-logo-detail.png');
+  if (!iconPath) return null;
+
+  appTray = new Tray(iconPath);
+  appTray.setToolTip('UIT Portal Wrapper');
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Mở Cổng thông tin UIT',
+      click: restoreMainWindow
+    },
+    { type: 'separator' },
+    {
+      label: 'Thoát ứng dụng',
+      click: () => {
+        isAppQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+  appTray.setContextMenu(contextMenu);
+  appTray.on('click', restoreMainWindow);
+  appTray.on('double-click', restoreMainWindow);
+  return appTray;
+}
+
+function applyContentProtectionToAllWindows(enabled) {
+  isContentProtectionEnabled = Boolean(enabled);
+  BrowserWindow.getAllWindows().forEach((win) => {
+    if (!win.isDestroyed()) {
+      win.setContentProtection(isContentProtectionEnabled);
+    }
+  });
+}
+
+app.on('before-quit', () => {
+  if (capturePollTimer) {
+    clearInterval(capturePollTimer);
+    capturePollTimer = null;
+  }
+  isAppQuitting = true;
+});
+
+ipcMain.handle('uit-config:set-content-protection', (event, enabled) => {
+  if (!isAuthorizedMainSender(event)) {
+    return { enabled: isContentProtectionEnabled };
+  }
+  applyContentProtectionToAllWindows(enabled);
+  return { enabled: isContentProtectionEnabled };
+});
+
+ipcMain.handle('uit-config:get-state', async (event) => {
+  if (!isAuthorizedMainSender(event)) return null;
+  const loginSettings = app.getLoginItemSettings();
+  const cacheSize = await session.defaultSession.getCacheSize().catch(() => 0);
+  return {
+    ...appConfig,
+    openAtLogin: Boolean(loginSettings.openAtLogin),
+    cacheSize,
+    appVersion: app.getVersion(),
+    versions: {
+      electron: process.versions.electron,
+      chrome: process.versions.chrome
+    }
+  };
+});
+
+ipcMain.handle('uit-config:update', (event, patch) => {
+  if (!isAuthorizedMainSender(event) || !patch || typeof patch !== 'object') return appConfig;
+  if (typeof patch.openAtLogin === 'boolean') {
+    appConfig.openAtLogin = patch.openAtLogin;
+    app.setLoginItemSettings({ openAtLogin: patch.openAtLogin });
+  }
+  if (typeof patch.minimizeToTray === 'boolean') {
+    appConfig.minimizeToTray = patch.minimizeToTray;
+    if (!appConfig.minimizeToTray && appTray && !appTray.isDestroyed()) {
+      appTray.destroy();
+      appTray = null;
+    }
+  }
+  if (typeof patch.hardwareAcceleration === 'boolean') {
+    appConfig.hardwareAcceleration = patch.hardwareAcceleration;
+  }
+  writeAppConfig(appConfig);
+  return appConfig;
+});
+
+ipcMain.handle('uit-config:clear-cache', async (event) => {
+  if (!isAuthorizedMainSender(event)) return null;
+  await session.defaultSession.clearCache();
+  await session.defaultSession.clearStorageData({
+    storages: ['cachestorage', 'serviceworkers', 'shadercache']
+  });
+  const cacheSize = await session.defaultSession.getCacheSize().catch(() => 0);
+  return { ok: true, cacheSize };
+});
+
+ipcMain.handle('uit-config:relaunch', (event) => {
+  if (!isAuthorizedMainSender(event)) return;
+  isAppQuitting = true;
+  app.relaunch();
+  app.exit(0);
+});
+
+ipcMain.handle('uit-config:reset-defaults', (event) => {
+  if (!isAuthorizedMainSender(event)) return null;
+
+  DEFAULT_SETTINGS = readDefaultSettings();
+
+  appConfig = {
+    openAtLogin: Boolean(DEFAULT_SETTINGS.system.openAtLogin),
+    minimizeToTray: Boolean(DEFAULT_SETTINGS.system.minimizeToTray),
+    hardwareAcceleration: Boolean(DEFAULT_SETTINGS.system.hardwareAcceleration)
+  };
+  writeAppConfig(appConfig);
+  app.setLoginItemSettings({ openAtLogin: appConfig.openAtLogin });
+
+  if (!appConfig.minimizeToTray && appTray && !appTray.isDestroyed()) {
+    appTray.destroy();
+    appTray = null;
+  }
+
+  writePersistedThemeConfig({
+    themeDir: resolveDefaultThemeDir(DEFAULT_SETTINGS.appearance.themePack.themeDir),
+    enabled: Boolean(DEFAULT_SETTINGS.appearance.themePack.enabled)
+  });
+  const themeState = loadActiveThemeState(true);
+
+  applyContentProtectionToAllWindows(DEFAULT_SETTINGS.privacy.contentProtection);
+
+  return {
+    ok: true,
+    defaultSettings: DEFAULT_SETTINGS,
+    appConfig,
+    themeState
+  };
+});
+
 function allowCustomThemeProtocolInCsp(policy) {
   if (!policy || typeof policy !== 'string') return policy;
   let updated = policy
@@ -1218,8 +2034,17 @@ function allowCustomThemeProtocolInCsp(policy) {
     const regex = new RegExp(`(${dir}\\b[^;]*)`, 'i');
     if (regex.test(updated)) {
       updated = updated.replace(regex, (match) => {
-        if (/\buit-theme:/i.test(match)) return match;
-        return `${match} uit-theme:`;
+        let next = /\buit-theme:/i.test(match) ? match : `${match} uit-theme:`;
+        if (dir === 'img-src' && !/drl\.uit\.edu\.vn/i.test(next)) {
+          next = `${next} https://drl.uit.edu.vn`;
+        }
+        if (dir === 'style-src' && !/fonts\.googleapis\.com/i.test(next)) {
+          next = `${next} https://fonts.googleapis.com`;
+        }
+        if (dir === 'font-src' && !/fonts\.gstatic\.com/i.test(next)) {
+          next = `${next} https://fonts.gstatic.com`;
+        }
+        return next;
       });
     }
   }
@@ -1247,12 +2072,19 @@ function injectCustomUI(webContents) {
           s.textContent = ${JSON.stringify(combinedCss)};
           document.documentElement.appendChild(s);
         }
-        if (!window.__UIT_TITLEBAR_HTML__) { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
-        if (!window.__UIT_BRAND__)         { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+        if (!window.__UIT_TITLEBAR_HTML__)     { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
+        if (!window.__UIT_CONFIG_MODAL_HTML__) { window.__UIT_CONFIG_MODAL_HTML__ = ${JSON.stringify(ASSETS.configModalHtml)}; }
+        if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+        if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
+        window.__UIT_DEFAULT_SETTINGS__ = ${JSON.stringify(DEFAULT_SETTINGS)};
         if (window.__updateCustomRouteState) {
           window.__updateCustomRouteState();
         } else {
           ${getEarlyBootstrapScript(false, null)}
+        }
+        if (!window.__uitConfigModalInitialized) {
+          window.__uitConfigModalInitialized = true;
+          ${ASSETS.configModalJs}
         }
       })();
     `;
@@ -1276,12 +2108,20 @@ function injectCustomUI(webContents) {
         document.documentElement.appendChild(s);
       }
       if (!window.__UIT_TITLEBAR_HTML__)     { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
+      if (!window.__UIT_CONFIG_MODAL_HTML__) { window.__UIT_CONFIG_MODAL_HTML__ = ${JSON.stringify(ASSETS.configModalHtml)}; }
       if (!window.__UIT_BOOT_CURTAIN_HTML__) { window.__UIT_BOOT_CURTAIN_HTML__ = ${JSON.stringify(ASSETS.bootCurtainHtml)}; }
       if (!window.__UIT_SHELL_HTML__)        { window.__UIT_SHELL_HTML__ = ${JSON.stringify(ASSETS.shellHtml)}; }
       if (!window.__UIT_TRANG_CHU_HTML__)    { window.__UIT_TRANG_CHU_HTML__ = ${JSON.stringify(ASSETS.trangChuHtml)}; }
+      if (!window.__UIT_TKB_HTML__)          { window.__UIT_TKB_HTML__ = ${JSON.stringify(ASSETS.tkbHtml)}; }
+      if (!window.__UIT_DIEM_REN_LUYEN_HTML__) { window.__UIT_DIEM_REN_LUYEN_HTML__ = ${JSON.stringify(ASSETS.diemRenLuyenHtml)}; }
       if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+      if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
+      if (!window.__UIT_NAV_ICONS__)         { window.__UIT_NAV_ICONS__ = ${JSON.stringify(ASSETS.navIcons)}; }
       if (!window.__UIT_APP_VERSION__)       { window.__UIT_APP_VERSION__ = ${JSON.stringify(appVersion)}; }
       if (!window.__UIT_SEARCH_ITEMS__)      { window.__UIT_SEARCH_ITEMS__ = ${JSON.stringify(ASSETS.searchItems)}; }
+      if (!window.__UIT_SUBJECT_COLORS__)    { window.__UIT_SUBJECT_COLORS__ = ${JSON.stringify(ASSETS.subjectColors)}; }
+      if (!window.__UIT_GRADE_LOOTBOX_HTML__) { window.__UIT_GRADE_LOOTBOX_HTML__ = ${JSON.stringify(ASSETS.gradeLootboxHtml)}; }
+      window.__UIT_DEFAULT_SETTINGS__ = ${JSON.stringify(DEFAULT_SETTINGS)};
       window.__UIT_WEB_SHORTCUTS__ = ${JSON.stringify(webShortcuts)};
       window.__UIT_THEME_STATE__ = ${JSON.stringify(themeState)};
       ${getEarlyBootstrapScript(true, themeState)}
@@ -1289,8 +2129,24 @@ function injectCustomUI(webContents) {
         window.__uitShellInitialized = true;
         ${ASSETS.shellJs}
         ${ASSETS.trangChuJs}
+        ${ASSETS.tkbJs}
+        ${ASSETS.diemRenLuyenJs}
       } else if (window.__updateCustomRouteState) {
         window.__updateCustomRouteState();
+      }
+      if (!window.__uitConfigModalInitialized) {
+        window.__uitConfigModalInitialized = true;
+        ${ASSETS.configModalJs}
+      }
+      if (!window.__uitGradeLootboxInjected) {
+        window.__uitGradeLootboxInjected = true;
+        ${ASSETS.lootboxLensShaderJs}
+        ${ASSETS.lootboxLensCssJs}
+        ${ASSETS.gradeLootboxJs}
+      }
+      if (!window.__uitNoClassConfettiInjected) {
+        window.__uitNoClassConfettiInjected = true;
+        ${ASSETS.noClassConfettiJs}
       }
     })();
   `;
@@ -1373,10 +2229,32 @@ function createWindow() {
     },
     frame: true
   });
+  mainWindow.setContentProtection(isContentProtectionEnabled);
+  mainWindow.webContents.on('before-input-event', (_event, input) => {
+    if (
+      input.type === 'keyDown' &&
+      (input.key === 'PrintScreen' || input.key === 'Meta' || input.key === 'Shift' || input.meta)
+    ) {
+      mainWindow.webContents.send('uit-config:capture-lock');
+    }
+  });
+
+  mainWindow.on('blur', () => {
+    mainWindow.webContents.send('uit-config:capture-lock');
+  });
   primaryMainWindow = mainWindow;
+
+  mainWindow.on('close', (event) => {
+    if (!isAppQuitting && appConfig.minimizeToTray) {
+      event.preventDefault();
+      ensureAppTray();
+      mainWindow.hide();
+    }
+  });
 
   mainWindow.webContents.on('did-create-window', (childWindow) => {
     childWindow.setMenuBarVisibility(false);
+    childWindow.setContentProtection(isContentProtectionEnabled);
   });
 
   mainWindow.webContents.on('console-message', (event, level, message) => {
@@ -1414,10 +2292,6 @@ function createWindow() {
     }
   };
 
-  session.defaultSession.webRequest.onBeforeRequest(
-    { urls: ['*://uma.uit.edu.vn/*', '*://*.uma.uit.edu.vn/*'] },
-    (details, callback) => callback({ cancel: true })
-  );
 
   session.defaultSession.webRequest.onHeadersReceived(
     { urls: ['*://portal.uit.edu.vn/*'] },
@@ -1435,6 +2309,7 @@ function createWindow() {
   const openUrlInNativePopup = (targetUrl) => {
     const popup = new BrowserWindow(getNativePopupWindowOptions(mainWindow));
     popup.setMenuBarVisibility(false);
+    popup.setContentProtection(isContentProtectionEnabled);
     popup.loadURL(String(targetUrl)).catch(() => {});
   };
 
@@ -1490,7 +2365,9 @@ function createWindow() {
   mainWindow.loadURL('https://portal.uit.edu.vn/trang-chu');
 }
 
-app.disableHardwareAcceleration();
+if (!appConfig.hardwareAcceleration) {
+  app.disableHardwareAcceleration();
+}
 app.commandLine.appendSwitch(
   'disable-features',
   'BackForwardCache,MediaRouter,OptimizationHints,Translate,CalculateNativeWinOcclusion,DirectCompositionVideoOverlays'
@@ -1500,8 +2377,19 @@ app.commandLine.appendSwitch('enable-low-end-device-mode');
 app.commandLine.appendSwitch('force-color-profile', 'srgb');
 app.commandLine.appendSwitch('disable-direct-composition');
 
+app.on('browser-window-created', (_event, win) => {
+  if (!win.isDestroyed()) {
+    win.setContentProtection(isContentProtectionEnabled);
+  }
+});
+
 app.on('web-contents-created', (_, contents) => {
   if (contents.getType() !== 'webview') return;
+
+  contents.on('did-create-window', (childWindow) => {
+    childWindow.setMenuBarVisibility(false);
+    childWindow.setContentProtection(isContentProtectionEnabled);
+  });
 
   const redirectWebviewToMainShell = (targetUrl) => {
     if (!isCustomShellUrl(targetUrl)) return false;
@@ -1580,10 +2468,32 @@ app.on('web-contents-created', (_, contents) => {
   });
 });
 
-app.whenReady().then(() => {
-  registerThemeAssetProtocol();
-  createWindow();
-});
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    restoreMainWindow();
+  });
+
+  app.whenReady().then(() => {
+    registerThemeAssetProtocol();
+    registerDrlService(session.defaultSession, isAuthorizedMainSender);
+    createWindow();
+    capturePollTimer = setInterval(async () => {
+      const capturing = await checkWindowsCaptureActive();
+      if (capturing !== lastCaptureState) {
+        lastCaptureState = capturing;
+        BrowserWindow.getAllWindows().forEach((win) => {
+          if (!win.isDestroyed()) {
+            win.webContents.send('uit-config:capture-state', { capturing });
+          }
+        });
+      }
+    }, 2000);
+  });
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
