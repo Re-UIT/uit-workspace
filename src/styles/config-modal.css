@@ -1,11 +1,11 @@
-/* Titlebar dropdown separator */
+/* Đường phân cách trong menu thả xuống trên thanh tiêu đề */
 .cd-titlebar-menu-sep {
   height: 1px !important;
-  background-color: var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
   margin: 0 !important;
+  background-color: var(--col-titlebar-menu-border, var(--col-out-nav)) !important;
 }
 
-/* Hide titlebar search and action buttons while config modal is open */
+/* Ẩn thanh tìm kiếm và các nút thanh tiêu đề khi mở modal cấu hình */
 html.uit-config-modal-open #cd-search-wrap,
 html.uit-config-modal-open #cd-search-toggle-btn,
 html.uit-config-modal-open #cd-webview-nav-controls,
@@ -17,83 +17,83 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   display: none !important;
 }
 
-/* Modal Backdrop (static blurred --bg-url layer with solid --col-pri-bg fallback) */
+/* Lớp nền mờ phía sau modal cấu hình */
 .cd-config-overlay {
   position: fixed !important;
   top: 36px !important;
-  left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  background-color: var(--col-pri-bg) !important;
+  left: 0 !important;
+  z-index: 2147483645 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 24px !important;
   overflow: hidden !important;
-  z-index: 2147483645 !important;
   box-sizing: border-box !important;
+  padding: 24px !important;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  background-color: var(--col-pri-bg) !important;
 }
 
 .cd-config-overlay::before {
   content: "" !important;
   position: absolute !important;
   inset: -16px !important;
+  z-index: 0 !important;
   background-image: var(--bg-url, none) !important;
-  background-size: cover !important;
   background-position: center !important;
+  background-size: cover !important;
   background-repeat: no-repeat !important;
   filter: blur(var(--blur-size, 6px)) !important;
   pointer-events: none !important;
-  z-index: 0 !important;
 }
 
 .cd-config-overlay::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
+  z-index: 0 !important;
   background-color: color-mix(in srgb, var(--col-pri-bg) 38%, transparent) !important;
   pointer-events: none !important;
-  z-index: 0 !important;
 }
 
 .cd-config-overlay[hidden] {
   display: none !important;
 }
 
-/* Modal Shell */
+/* Khung chính của modal cấu hình */
 .cd-config-modal {
   position: relative !important;
   z-index: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  contain: layout paint !important;
   width: min(880px, 100%) !important;
   height: min(620px, calc(100vh - 84px)) !important;
+  color: var(--col-pri-text) !important;
   background-color: var(--col-pri-box) !important;
   border: 1px solid var(--col-out-box) !important;
   border-radius: 10px !important;
   box-shadow: var(--shadow-dropdown, 0 10px 28px rgba(0, 0, 0, 0.45)) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  color: var(--col-pri-text) !important;
-  contain: layout paint !important;
-  user-select: none !important;
   -moz-user-select: none !important;
+  user-select: none !important;
   -webkit-user-drag: none !important;
 }
 
-/* Titlebar-Style Accent Header */
+/* Thanh tiêu đề màu nhấn của modal */
 .cd-config-header {
-  height: 38px !important;
   display: flex !important;
+  flex-shrink: 0 !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
+  box-sizing: border-box !important;
+  height: 38px !important;
   padding: 0 0 0 14px !important;
+  color: var(--col-pri-bg) !important;
   background-color: var(--col-accent) !important;
   border-bottom: 1px solid color-mix(in srgb, var(--col-pri-bg) 16%, var(--col-accent)) !important;
-  color: var(--col-pri-bg) !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
 }
 
 .cd-config-header-left {
@@ -104,52 +104,52 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-header-icon {
+  flex-shrink: 0 !important;
   width: 16px !important;
   height: 16px !important;
   color: var(--col-pri-bg) !important;
-  flex-shrink: 0 !important;
 }
 
 .cd-config-title {
+  overflow: hidden !important;
   margin: 0 !important;
   font-size: 0.84rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.3px !important;
   color: var(--col-pri-bg) !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
   text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 
 .cd-config-header-actions {
-  height: 100% !important;
   display: flex !important;
+  flex-shrink: 0 !important;
   align-items: stretch !important;
   gap: 0 !important;
-  flex-shrink: 0 !important;
+  height: 100% !important;
 }
 
 .cd-config-header-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 42px !important;
   height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--col-pri-bg) !important;
+  background-color: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
   box-shadow: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background-color: transparent !important;
-  color: var(--col-pri-bg) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
   transition: background-color 0.14s ease, opacity 0.14s ease !important;
+  cursor: pointer !important;
 }
 
 .cd-config-header-btn:hover {
-  background-color: color-mix(in srgb, var(--col-pri-bg) 14%, transparent) !important;
   color: var(--col-pri-bg) !important;
+  background-color: color-mix(in srgb, var(--col-pri-bg) 14%, transparent) !important;
 }
 
 .cd-config-header-btn:active {
@@ -157,32 +157,32 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-header-btn svg {
-  width: 15px !important;
-  height: 15px !important;
-  min-width: 15px !important;
-  min-height: 15px !important;
   display: block !important;
   flex-shrink: 0 !important;
+  width: 15px !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  min-height: 15px !important;
 }
 
-/* Split Workspace */
+/* Bố cục chia hai cột của modal */
 .cd-config-workspace {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
   display: flex !important;
+  flex: 1 1 auto !important;
   overflow: hidden !important;
+  min-height: 0 !important;
 }
 
-/* Left Category Rail */
+/* Cột danh mục bên trái */
 .cd-config-sidebar {
-  width: 216px !important;
-  flex-shrink: 0 !important;
-  background-color: var(--col-pri-box) !important;
-  border-right: 1px solid var(--col-out-box) !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 16px 12px !important;
+  flex-shrink: 0 !important;
   box-sizing: border-box !important;
+  width: 216px !important;
+  padding: 16px 12px !important;
+  background-color: var(--col-pri-box) !important;
+  border-right: 1px solid var(--col-out-box) !important;
   user-select: none !important;
 }
 
@@ -206,78 +206,78 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-tab {
   width: 100% !important;
-  text-align: left !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  border-radius: 6px !important;
   padding: 8px 12px !important;
   font-size: 0.85rem !important;
   font-weight: 500 !important;
   color: var(--col-sec-text) !important;
-  cursor: pointer !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  cursor: pointer !important;
 }
 
 .cd-config-tab:hover {
+  color: var(--col-head-text) !important;
   background-color: var(--col-sec-box) !important;
   border-color: color-mix(in srgb, var(--col-accent) 35%, var(--col-out-box)) !important;
-  color: var(--col-head-text) !important;
 }
 
 .cd-config-tab.is-active {
+  font-weight: 600 !important;
+  color: var(--col-head-text) !important;
   background-color: color-mix(in srgb, var(--col-accent) 13%, var(--col-sec-box)) !important;
   border-color: color-mix(in srgb, var(--col-accent) 44%, var(--col-out-box)) !important;
-  color: var(--col-head-text) !important;
-  font-weight: 600 !important;
 }
 
-/* Right Scrollable Content Pane */
+/* Vùng nội dung cuộn bên phải */
 .cd-config-main {
   flex: 1 1 auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  overflow-y: auto !important;
   overflow-x: hidden !important;
-  background-color: var(--col-pri-bg) !important;
+  overflow-y: auto !important;
   contain: layout paint !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  background-color: var(--col-pri-bg) !important;
 }
 
 .cd-config-content {
+  box-sizing: border-box !important;
   width: 100% !important;
   padding: 22px 26px 40px 26px !important;
-  box-sizing: border-box !important;
 }
 
 .cd-config-section {
-  padding-bottom: 22px !important;
   margin-bottom: 22px !important;
+  padding-bottom: 22px !important;
   border-bottom: 1px solid var(--col-out-box) !important;
 }
 
 .cd-config-section:last-child {
-  border-bottom: none !important;
   margin-bottom: 0 !important;
   padding-bottom: 0 !important;
+  border-bottom: none !important;
 }
 
 .cd-config-section-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
   margin: 0 0 12px 0 !important;
   font-size: 0.96rem !important;
   font-weight: 700 !important;
   color: var(--col-head-text) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
 }
 
 .cd-config-section-title::before {
   content: "" !important;
+  flex-shrink: 0 !important;
   width: 3px !important;
   height: 15px !important;
-  border-radius: 2px !important;
   background-color: var(--col-accent) !important;
-  flex-shrink: 0 !important;
+  border-radius: 2px !important;
 }
 
 .cd-config-item {
@@ -321,13 +321,13 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   color: var(--col-sec-text) !important;
 }
 
-/* Subpanel for Semi-Anonymous Profile Overrides */
+/* Khối tùy chỉnh ghi đè hồ sơ chế độ bán ẩn danh */
 .cd-config-subpanel {
+  margin: 2px 0 12px 0 !important;
+  padding: 14px !important;
   background-color: var(--col-pri-box) !important;
   border: 1px solid var(--col-out-box) !important;
   border-radius: 8px !important;
-  padding: 14px !important;
-  margin: 2px 0 12px 0 !important;
 }
 
 .cd-config-subpanel[hidden] {
@@ -349,54 +349,48 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-config-field label {
   font-size: 0.72rem !important;
   font-weight: 700 !important;
-  text-transform: uppercase !important;
   letter-spacing: 0.45px !important;
   color: var(--col-sec-text) !important;
+  text-transform: uppercase !important;
 }
 
 .cd-config-field input,
 .cd-config-select {
+  box-sizing: border-box !important;
   height: 34px !important;
   padding: 0 10px !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--col-out-box) !important;
-  background-color: var(--col-sec-box) !important;
-  color: var(--col-pri-text) !important;
   font-size: 0.83rem !important;
+  color: var(--col-pri-text) !important;
+  background-color: var(--col-sec-box) !important;
+  border: 1px solid var(--col-out-box) !important;
+  border-radius: 6px !important;
   outline: none !important;
   box-shadow: none !important;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  box-sizing: border-box !important;
   transition: border-color 0.14s ease, color 0.14s ease !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
 }
 
 .cd-config-select {
   min-width: 164px !important;
   padding: 0 32px 0 10px !important;
-  cursor: pointer !important;
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 1px), var(--col-sec-text) calc(50% - 1px), var(--col-sec-text) calc(50% + 1px), transparent calc(50% + 1px)),
-    linear-gradient(-45deg, transparent calc(50% - 1px), var(--col-sec-text) calc(50% - 1px), var(--col-sec-text) calc(50% + 1px), transparent calc(50% + 1px)) !important;
-  background-position:
-    calc(100% - 17px) 50%,
-    calc(100% - 12px) 50% !important;
-  background-size: 6px 6px, 6px 6px !important;
+  background-image: var(--lucide-select-chevron) !important;
+  background-position: calc(100% - 10px) 50% !important;
+  background-size: 14px 14px !important;
   background-repeat: no-repeat !important;
+  cursor: pointer !important;
 }
 
 .cd-config-field input:hover:not(:disabled),
 .cd-config-select:hover,
 .cd-config-select:focus {
-  border-color: var(--col-accent) !important;
   color: var(--col-head-text) !important;
+  border-color: var(--col-accent) !important;
 }
 
 .cd-config-select:hover,
 .cd-config-select:focus {
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 1px), var(--col-head-text) calc(50% - 1px), var(--col-head-text) calc(50% + 1px), transparent calc(50% + 1px)),
-    linear-gradient(-45deg, transparent calc(50% - 1px), var(--col-head-text) calc(50% - 1px), var(--col-head-text) calc(50% + 1px), transparent calc(50% + 1px)) !important;
+  background-image: var(--lucide-select-chevron-hover) !important;
 }
 
 .cd-config-field input:focus,
@@ -421,15 +415,15 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   margin-top: 12px !important;
 }
 
-/* Theme Pack Card in Appearance Section */
+/* Thẻ thông tin gói giao diện trong mục Giao diện */
 .cd-config-theme-card {
-  background-color: var(--col-pri-box) !important;
-  border: 1px solid var(--col-out-box) !important;
-  border-radius: 8px !important;
-  padding: 14px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 14px !important;
+  padding: 14px !important;
+  background-color: var(--col-pri-box) !important;
+  border: 1px solid var(--col-out-box) !important;
+  border-radius: 8px !important;
 }
 
 .cd-config-theme-header {
@@ -439,17 +433,17 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-theme-icon-wrap {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 8px !important;
-  background-color: var(--col-sec-box) !important;
-  border: 1px solid var(--col-out-box) !important;
-  color: var(--col-accent) !important;
   display: flex !important;
+  flex-shrink: 0 !important;
   align-items: center !important;
   justify-content: center !important;
-  flex-shrink: 0 !important;
   overflow: hidden !important;
+  width: 44px !important;
+  height: 44px !important;
+  color: var(--col-accent) !important;
+  background-color: var(--col-sec-box) !important;
+  border: 1px solid var(--col-out-box) !important;
+  border-radius: 8px !important;
 }
 
 .cd-config-theme-icon-wrap.has-pack-icon,
@@ -459,10 +453,10 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-theme-icon {
+  display: block !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  display: block !important;
 }
 
 .cd-config-theme-icon[hidden],
@@ -471,17 +465,17 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-theme-body {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
   display: flex !important;
+  flex: 1 1 auto !important;
   flex-direction: column !important;
   gap: 4px !important;
+  min-width: 0 !important;
 }
 
 .cd-config-theme-title-row {
   display: flex !important;
-  align-items: center !important;
   flex-wrap: wrap !important;
+  align-items: center !important;
   gap: 8px !important;
 }
 
@@ -492,13 +486,13 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-theme-badge {
+  padding: 2px 8px !important;
   font-size: 0.72rem !important;
   font-weight: 600 !important;
-  padding: 2px 8px !important;
-  border-radius: 6px !important;
-  border: 1px solid color-mix(in srgb, var(--col-accent) 40%, var(--col-out-box)) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
   color: var(--col-accent) !important;
+  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
+  border: 1px solid color-mix(in srgb, var(--col-accent) 40%, var(--col-out-box)) !important;
+  border-radius: 6px !important;
 }
 
 .cd-config-theme-badge[hidden],
@@ -524,13 +518,13 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-theme-path {
+  overflow: hidden !important;
   margin-top: 2px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
   font-size: 0.74rem !important;
   color: var(--col-sec-text) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
   text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 
 .cd-config-theme-warn {
@@ -548,19 +542,19 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   border-top: 1px solid var(--col-out-box) !important;
 }
 
-/* Buttons & Animated Lock Toggle */
+/* Nút bấm và nút khóa có hoạt ảnh */
 .cd-config-btn {
   height: 34px !important;
   padding: 0 14px !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--col-out-box) !important;
-  background-color: var(--col-sec-box) !important;
-  color: var(--col-pri-text) !important;
   font-size: 0.82rem !important;
   font-weight: 600 !important;
-  cursor: pointer !important;
+  color: var(--col-pri-text) !important;
   white-space: nowrap !important;
+  background-color: var(--col-sec-box) !important;
+  border: 1px solid var(--col-out-box) !important;
+  border-radius: 6px !important;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  cursor: pointer !important;
 }
 
 .cd-config-btn[hidden] {
@@ -568,13 +562,13 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-btn-lock {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 34px !important;
   min-width: 34px !important;
   padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
 }
 
 .cd-config-btn-lock .cd-lock-svg {
@@ -582,31 +576,31 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-.cd-config-btn-lock .cd-lock-shackle {
+.cd-config-btn-lock .cd-lock-svg path {
+  transform: translateY(-2.2px) rotate(-25deg) !important;
   transform-box: view-box !important;
   transform-origin: 7px 8px !important;
-  transform: translateY(-2.2px) rotate(-25deg) !important;
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
 .cd-config-btn-lock.is-locked {
-  border-color: var(--col-accent) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
   color: var(--col-accent) !important;
+  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
+  border-color: var(--col-accent) !important;
 }
 
 .cd-config-btn-lock.is-locked .cd-lock-svg {
   transform: scale(1.06) !important;
 }
 
-.cd-config-btn-lock.is-locked .cd-lock-shackle {
+.cd-config-btn-lock.is-locked .cd-lock-svg path {
   transform: translateY(0px) rotate(0deg) !important;
 }
 
 .cd-config-btn:hover:not(:disabled) {
-  border-color: var(--col-accent) !important;
   color: var(--col-head-text) !important;
   background-color: color-mix(in srgb, var(--col-accent) 10%, var(--col-sec-box)) !important;
+  border-color: var(--col-accent) !important;
 }
 
 .cd-config-btn:disabled {
@@ -615,16 +609,16 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-btn-primary {
+  font-weight: 700 !important;
+  color: var(--col-pri-bg) !important;
   background-color: var(--col-accent) !important;
   border-color: var(--col-accent) !important;
-  color: var(--col-pri-bg) !important;
-  font-weight: 700 !important;
 }
 
 .cd-config-btn-primary:hover:not(:disabled) {
+  color: var(--col-pri-bg) !important;
   background-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
   border-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
-  color: var(--col-pri-bg) !important;
 }
 
 .cd-config-btn-danger {
@@ -632,33 +626,33 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-btn-danger:hover:not(:disabled) {
-  border-color: var(--col-danger) !important;
-  background-color: color-mix(in srgb, var(--col-danger) 12%, var(--col-sec-box)) !important;
   color: var(--col-danger) !important;
+  background-color: color-mix(in srgb, var(--col-danger) 12%, var(--col-sec-box)) !important;
+  border-color: var(--col-danger) !important;
 }
 
-/* Toggle Switch */
+/* Công tắc bật/tắt */
 .cd-switch {
   position: relative !important;
   display: inline-flex !important;
+  flex-shrink: 0 !important;
   width: 42px !important;
   height: 24px !important;
-  flex-shrink: 0 !important;
   cursor: pointer !important;
 }
 
 .cd-switch input {
-  opacity: 0 !important;
   width: 0 !important;
   height: 0 !important;
+  opacity: 0 !important;
 }
 
 .cd-switch-slider {
   position: absolute !important;
   inset: 0 !important;
-  border-radius: 999px !important;
   background-color: var(--col-sec-box) !important;
   border: 1px solid var(--col-out-box) !important;
+  border-radius: 999px !important;
   transition: background-color 0.18s ease, border-color 0.18s ease !important;
 }
 
@@ -669,12 +663,12 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-switch-slider::before {
   content: '' !important;
   position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
   width: 18px !important;
   height: 18px !important;
-  left: 2px !important;
-  top: 2px !important;
-  border-radius: 50% !important;
   background-color: var(--col-sec-text) !important;
+  border-radius: 50% !important;
   transition: transform 0.18s ease, background-color 0.18s ease !important;
 }
 
@@ -684,23 +678,23 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-switch input:checked + .cd-switch-slider::before {
-  transform: translateX(18px) !important;
   background-color: var(--col-pri-bg) !important;
+  transform: translateX(18px) !important;
 }
 
-/* Restart Notice Banner & About Card */
+/* Thông báo khởi động lại và thẻ thông tin ứng dụng */
 .cd-config-banner {
-  margin: 2px 0 12px 0 !important;
-  padding: 10px 14px !important;
-  border-radius: 8px !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-pri-box)) !important;
-  border: 1px solid color-mix(in srgb, var(--col-accent) 55%, var(--col-out-box)) !important;
-  color: var(--col-head-text) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
+  margin: 2px 0 12px 0 !important;
+  padding: 10px 14px !important;
   font-size: 0.82rem !important;
+  color: var(--col-head-text) !important;
+  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-pri-box)) !important;
+  border: 1px solid color-mix(in srgb, var(--col-accent) 55%, var(--col-out-box)) !important;
+  border-radius: 8px !important;
 }
 
 .cd-config-banner[hidden] {
@@ -709,16 +703,16 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-about-card {
   margin-top: 12px !important;
+  padding: 2px 14px !important;
   background-color: var(--col-pri-box) !important;
   border: 1px solid var(--col-out-box) !important;
   border-radius: 8px !important;
-  padding: 2px 14px !important;
 }
 
 .cd-config-about-row {
   display: flex !important;
-  justify-content: space-between !important;
   align-items: center !important;
+  justify-content: space-between !important;
   padding: 10px 0 !important;
   font-size: 0.83rem !important;
   color: var(--col-sec-text) !important;
@@ -726,33 +720,33 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-about-row strong {
-  color: var(--col-head-text) !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
   font-size: 0.8rem !important;
+  color: var(--col-head-text) !important;
 }
 
 .cd-config-about-row:last-child {
   border-bottom: none !important;
 }
 
-/* Semi-Anonymous Inline Editing Cues on /trang-chu (disabled when locked) */
+/* Gợi ý chỉnh sửa trực tiếp trên /trang-chu khi bật bán ẩn danh */
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-name,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-greeting,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill {
-  cursor: text !important;
   border-radius: 4px !important;
   outline: 1px dashed transparent !important;
   outline-offset: 0 !important;
   box-shadow: none !important;
   transition: outline-color 0.15s ease, background-color 0.15s ease !important;
+  cursor: text !important;
 }
 
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-name:hover,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-greeting:hover,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:hover {
+  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
   outline: 1px dashed var(--col-accent) !important;
   outline-offset: 0 !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
 }
 
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-name:focus,
@@ -764,24 +758,24 @@ body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-greeting[contentedit
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:focus,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:focus-visible,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill[contenteditable] {
+  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
   outline: 1px solid var(--col-accent) !important;
   outline-offset: 0 !important;
   box-shadow: none !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
 }
 
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-avatar {
-  cursor: pointer !important;
   outline: 2px dashed transparent !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
+  cursor: pointer !important;
 }
 
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-avatar:hover {
   outline-color: var(--col-accent) !important;
 }
 
-/* Masked Stats, Schedule Widget & Unmodified Profile Info Mode on /trang-chu */
+/* Làm mờ điểm, lịch học và thông tin cá nhân chưa tùy chỉnh trên /trang-chu */
 body.cd-mask-stats-active #cd-schedule-content {
   overflow: hidden !important;
 }
@@ -796,8 +790,8 @@ body.cd-mask-feature-enabled #cd-user-name,
 body.cd-mask-feature-enabled #cd-user-avatar,
 body.cd-mask-feature-enabled #cd-user-meta .cd-user-meta-pill,
 body.cd-mask-feature-enabled #cd-schedule-content > * {
-  will-change: filter !important;
   transform: translateZ(0) !important;
+  will-change: filter !important;
 }
 
 body.cd-mask-stats-active #cd-user-stats .cd-user-stat-value,
@@ -865,9 +859,9 @@ body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-meta #cd-us
   }
   .cd-config-sidebar {
     width: 100% !important;
+    padding: 12px !important;
     border-right: none !important;
     border-bottom: 1px solid var(--col-out-box) !important;
-    padding: 12px !important;
   }
   .cd-config-nav {
     flex-direction: row !important;

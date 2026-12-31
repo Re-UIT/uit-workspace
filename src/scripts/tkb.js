@@ -1479,7 +1479,14 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'cd-tkb-filter-chip';
-        chip.textContent = `Đang lọc: ${activeSubjectFilter} ×`;
+        chip.textContent = `Đang lọc: ${activeSubjectFilter}`;
+        const closeIcon = window.__createLucideIcon?.('x', {
+          width: 13,
+          height: 13,
+          'stroke-width': 2.2,
+          class: 'cd-tkb-filter-chip-x'
+        });
+        if (closeIcon) chip.appendChild(closeIcon);
         chip.addEventListener('click', () => {
           activeSubjectFilter = '';
           renderAll();
@@ -1511,9 +1518,17 @@
         pill.classList.toggle('is-today', ymd === todayYmd);
         pill.classList.toggle('is-selected', ymd === selectedDate);
         pill.classList.toggle('is-holiday', holidayMap.has(ymd));
-        pill.addEventListener('click', () => {
+        pill.addEventListener('click', (e) => {
           selectedDate = ymd;
           renderAll();
+          if (activeWeekPayload && !isWeekLoading && !weekLoadError) {
+            const activeDayEvents = events.filter((ev) => ev.dayIdx === i && !ev.cancelled);
+            window.__notifyTkbDaySelected?.({
+              hasClasses: activeDayEvents.length > 0,
+              originX: e.clientX,
+              originY: e.clientY
+            });
+          }
         });
       }
       if (holEl && holidayMap.has(ymd)) {
@@ -1675,6 +1690,14 @@
         overlayEl.hidden = true;
       }
     }
+
+    if (activeWeekPayload && !isWeekLoading && !weekLoadError && activeTab === 'lich-tuan') {
+      const activeEvents = events.filter((ev) => !ev.cancelled);
+      window.__notifyTkbWeekScheduleState?.({
+        hasClasses: activeEvents.length > 0,
+        weekKey: `${getWeekKey(activeSemester, currentWeekStart)}|${activeSubjectFilter}`
+      });
+    }
   };
 
   const renderMiniCalendar = () => {
@@ -1740,7 +1763,22 @@
       }
       btn.appendChild(dotsWrap);
 
-      btn.addEventListener('click', () => selectCalendarDate(ymd));
+      btn.addEventListener('click', (e) => {
+        const targetWeekStart = getWeekStartYmd(cellDt);
+        const alreadyLoadedSameWeek =
+          targetWeekStart === currentWeekStart &&
+          Boolean(activeWeekPayload) &&
+          !isWeekLoading &&
+          !weekLoadError;
+        selectCalendarDate(ymd);
+        if (alreadyLoadedSameWeek) {
+          window.__notifyTkbDaySelected?.({
+            hasClasses: dayLessons.length > 0,
+            originX: e.clientX,
+            originY: e.clientY
+          });
+        }
+      });
       gridEl.appendChild(btn);
     }
   };
@@ -2586,6 +2624,7 @@
       customView = document.createElement('div');
       customView.id = 'cd-tkb-view';
       customView.innerHTML = window.__UIT_TKB_HTML__;
+      window.__hydrateLucideIcons?.(customView);
       reactRightColumn.appendChild(customView);
     }
 

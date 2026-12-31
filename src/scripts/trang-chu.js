@@ -45,7 +45,7 @@
       return {
         href: "/sinh-vien/bang-diem",
         tabMatch: null,
-        hint: "Nhấp để mở Bảng điểm ↗",
+        hint: "Nhấp để mở Bảng điểm",
       };
     }
     if (
@@ -61,14 +61,14 @@
       return {
         href: resolveStudentCtdtPath(),
         tabMatch: null,
-        hint: "Nhấp để xem Chương trình đào tạo ↗",
+        hint: "Nhấp để xem Chương trình đào tạo",
       };
     }
     if (normTitle.includes("diem ren luyen")) {
       return {
         href: "/sinh-vien/diem-ren-luyen",
         tabMatch: null,
-        hint: "Nhấp để mở Điểm rèn luyện ↗",
+        hint: "Nhấp để mở Điểm rèn luyện",
       };
     }
     if (
@@ -78,7 +78,7 @@
       return {
         href: "/sinh-vien/ho-tro",
         tabMatch: null,
-        hint: "Nhấp để mở Hỗ trợ sinh viên ↗",
+        hint: "Nhấp để mở Hỗ trợ sinh viên",
       };
     }
     return null;
@@ -445,30 +445,21 @@
   };
 
   const createGpaIconSvg = (type) => {
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "2");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-
-    if (type === "swap") {
-      ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"].forEach((d) => {
-        const path = document.createElementNS(svgNS, "path");
-        path.setAttribute("d", d);
-        svg.appendChild(path);
-      });
-    } else {
-      svg.classList.add("cd-gpa-option-check");
-      const path = document.createElementNS(svgNS, "path");
-      path.setAttribute("d", "M5 13l4 4L19 7");
-      svg.appendChild(path);
-    }
-
-    return svg;
+    const iconName = type === "swap" ? "arrow-left-right" : "check";
+    const attrs =
+      type === "swap"
+        ? { width: 16, height: 16, "stroke-width": 2 }
+        : {
+            width: 13,
+            height: 13,
+            "stroke-width": 2,
+            class: "cd-gpa-option-check",
+          };
+    const svg = window.__createLucideIcon?.(iconName, attrs);
+    if (svg) return svg;
+    const span = document.createElement("span");
+    if (type !== "swap") span.className = "cd-gpa-option-check";
+    return span;
   };
 
   const closeAllGpaDropdowns = () => {
@@ -757,6 +748,13 @@
         }
         if (linkHintEl && linkConfig.hint) {
           linkHintEl.textContent = linkConfig.hint;
+          const arrowIcon = window.__createLucideIcon?.("arrow-up-right", {
+            width: 11,
+            height: 11,
+            "stroke-width": 2,
+            class: "cd-folder-link-hint-arrow",
+          });
+          if (arrowIcon) linkHintEl.appendChild(arrowIcon);
         }
         card.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -845,7 +843,11 @@
   };
 
   const showScheduleForDayOffset = (nextOffset) => {
-    window.__uitScheduleDayOffset = nextOffset === 1 ? 1 : 0;
+    const normalizedNext = nextOffset === 1 ? 1 : 0;
+    if ((window.__uitScheduleDayOffset || 0) !== normalizedNext) {
+      resetCancelledRevealState();
+    }
+    window.__uitScheduleDayOffset = normalizedNext;
     const swapBtn = document.querySelector("#cd-widget-schedule .cd-tkb-day-swap");
     syncDaySwapButton(swapBtn, window.__uitScheduleDayOffset);
 
@@ -868,6 +870,7 @@
     }
 
     if (window.__uitScheduleDayOffset === 1) {
+      syncCancelledNoticeDropdown([]);
       const container = document.getElementById("cd-schedule-content");
       if (container) {
         renderScheduleEmptyMessage(container, "Đang tải thời khóa biểu ngày mai...");
@@ -882,6 +885,7 @@
         })
         .catch(() => {
           if (window.__uitScheduleDayOffset !== requestedOffset) return;
+          syncCancelledNoticeDropdown([]);
           if (container) {
             renderScheduleEmptyMessage(
               container,
@@ -893,7 +897,17 @@
       return;
     }
 
-    renderTodayScheduleFromApi(basePayload || { tiets: [] }, 0);
+    if (!basePayload) {
+      syncCancelledNoticeDropdown([]);
+      const container = document.getElementById("cd-schedule-content");
+      if (container) {
+        renderScheduleEmptyMessage(container, "Đang tải thời khóa biểu...");
+      }
+      startScheduleStatusTicker();
+      return;
+    }
+
+    renderTodayScheduleFromApi(basePayload, 0);
   };
 
   const enhanceScheduleTitleHover = () => {
@@ -914,11 +928,16 @@
     heading.innerHTML =
       "Thời khóa biểu " +
       '<button type="button" class="cd-tkb-day-swap" data-day="today">' +
+      '<i data-lucide="chevron-left" class="cd-tkb-day-chevron is-prev" width="15" height="15" stroke-width="2.2"></i>' +
+      '<span class="cd-tkb-day-window">' +
       '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
       '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
+      "</span>" +
+      '<i data-lucide="chevron-right" class="cd-tkb-day-chevron is-next" width="15" height="15" stroke-width="2.2"></i>' +
       "</button>";
 
     const swapBtn = heading.querySelector(".cd-tkb-day-swap");
+    window.__hydrateLucideIcons?.(swapBtn);
     syncDaySwapButton(swapBtn, window.__uitScheduleDayOffset || 0);
     swapBtn?.addEventListener("click", (e) => {
       e.preventDefault();
@@ -934,6 +953,7 @@
 
   const bindScheduleWidgetLink = () => {
     enhanceScheduleTitleHover();
+    bindCancelledNoticeDropdown();
 
     const weekBtn = document.getElementById("cd-schedule-week-btn");
     if (!weekBtn || weekBtn.dataset.linkBound === "1") return;
@@ -977,50 +997,25 @@
   };
 
   const createMssvIconContainer = () => {
-    const svgNS = "http://www.w3.org/2000/svg";
     const wrap = document.createElement("span");
     wrap.className = "cd-mssv-icon";
     wrap.setAttribute("aria-hidden", "true");
 
-    const copySvg = document.createElementNS(svgNS, "svg");
-    copySvg.setAttribute("viewBox", "0 0 24 24");
-    copySvg.setAttribute("fill", "none");
-    copySvg.setAttribute("stroke", "currentColor");
-    copySvg.setAttribute("stroke-width", "2");
-    copySvg.setAttribute("stroke-linecap", "square");
-    copySvg.setAttribute("stroke-linejoin", "miter");
-    copySvg.setAttribute("aria-hidden", "true");
-    copySvg.classList.add("cd-mssv-icon-copy");
+    const copySvg = window.__createLucideIcon?.("copy", {
+      width: 13,
+      height: 13,
+      "stroke-width": 2,
+      class: "cd-mssv-icon-copy",
+    });
+    const checkSvg = window.__createLucideIcon?.("check", {
+      width: 13,
+      height: 13,
+      "stroke-width": 2.2,
+      class: "cd-mssv-icon-check",
+    });
 
-    const frontRect = document.createElementNS(svgNS, "rect");
-    frontRect.setAttribute("x", "8");
-    frontRect.setAttribute("y", "3");
-    frontRect.setAttribute("width", "12");
-    frontRect.setAttribute("height", "14");
-
-    const backSheet = document.createElementNS(svgNS, "path");
-    backSheet.setAttribute("d", "M4 8v13h12");
-
-    copySvg.appendChild(frontRect);
-    copySvg.appendChild(backSheet);
-
-    const checkSvg = document.createElementNS(svgNS, "svg");
-    checkSvg.setAttribute("viewBox", "0 0 24 24");
-    checkSvg.setAttribute("fill", "none");
-    checkSvg.setAttribute("stroke", "currentColor");
-    checkSvg.setAttribute("stroke-width", "2.2");
-    checkSvg.setAttribute("stroke-linecap", "square");
-    checkSvg.setAttribute("stroke-linejoin", "miter");
-    checkSvg.setAttribute("aria-hidden", "true");
-    checkSvg.classList.add("cd-mssv-icon-check");
-
-    const checkPath = document.createElementNS(svgNS, "path");
-    checkPath.setAttribute("d", "M5 13l4.5 4.5L19 7");
-
-    checkSvg.appendChild(checkPath);
-
-    wrap.appendChild(copySvg);
-    wrap.appendChild(checkSvg);
+    if (copySvg) wrap.appendChild(copySvg);
+    if (checkSvg) wrap.appendChild(checkSvg);
     return wrap;
   };
 
@@ -1078,6 +1073,18 @@
           pill.removeAttribute("tabindex");
           pill.removeAttribute("title");
           pill.removeAttribute("aria-label");
+        }
+
+        if (!isMssv && !isFaculty && text && !pill.querySelector(".cd-class-pill-arrow")) {
+          const arrowIcon = window.__createLucideIcon?.("arrow-up-right", {
+            width: 12,
+            height: 12,
+            "stroke-width": 2,
+            class: "cd-class-pill-arrow",
+          });
+          if (arrowIcon) pill.appendChild(arrowIcon);
+        } else if ((isMssv || isFaculty || !text) && pill.querySelector(".cd-class-pill-arrow")) {
+          pill.querySelector(".cd-class-pill-arrow")?.remove();
         }
       });
     };
@@ -1220,6 +1227,17 @@
   };
 
   const applyScheduleStatusToItem = (li, now) => {
+    if (li.dataset.tkbCancelled === "1") {
+      li.dataset.tkbStatus = "cancelled";
+      li.title = "Nghỉ lớp";
+      const dot = li.querySelector(".cd-tkb-tl-dot");
+      if (dot) {
+        dot.dataset.status = "cancelled";
+        dot.setAttribute("aria-label", "Nghỉ lớp");
+      }
+      return "cancelled";
+    }
+
     if (li.classList.contains("cd-tkb-tl-item")) {
       const timeEl = li.querySelector(".cd-tkb-tl-time");
       const range = parseTimeRangeSeconds(
@@ -1298,6 +1316,16 @@
     if (tlItems.length > 0) {
       tlItems.forEach((li) => {
         li.removeAttribute("data-tkb-focus");
+        if (li.dataset.tkbCancelled === "1") {
+          li.dataset.tkbStatus = "cancelled";
+          li.title = "Nghỉ lớp";
+          const dot = li.querySelector(".cd-tkb-tl-dot");
+          if (dot) {
+            dot.dataset.status = "cancelled";
+            dot.setAttribute("aria-label", "Nghỉ lớp");
+          }
+          return;
+        }
         if (isTomorrow) {
           li.dataset.tkbStatus = "upcoming";
           li.removeAttribute("title");
@@ -1410,11 +1438,46 @@
 
   const CANCELLED_TKB_STATUSES = new Set([
     "nghi",
+    "nghi_hoc",
+    "nghi hoc",
+    "bao_nghi",
+    "bao nghi",
+    "tam_nghi",
+    "tam nghi",
     "cancelled",
     "canceled",
     "off",
     "holiday",
   ]);
+
+  const isDraftTietEntry = (tiet) => {
+    const st = normalizeText(tiet?.trangThai || tiet?.status || "");
+    return st === "draft";
+  };
+
+  const isCancelledTiet = (tiet) => {
+    if (!tiet || typeof tiet !== "object") return false;
+    if (
+      tiet.isNghi === true ||
+      tiet.nghiHoc === true ||
+      tiet.baoNghi === true ||
+      tiet.isCancelled === true ||
+      tiet.nghi === true ||
+      tiet.nghi === 1
+    ) {
+      return true;
+    }
+    return [tiet.trangThai, tiet.status, tiet.loai, tiet.loaiLich].some((val) => {
+      const norm = normalizeText(val);
+      return Boolean(norm && CANCELLED_TKB_STATUSES.has(norm));
+    });
+  };
+
+  const cleanClassCode = (val) =>
+    String(val || "")
+      .replace(/[\s\u00A0]+/g, "")
+      .trim()
+      .toUpperCase();
 
   const formatMethodCodeLabel = (methodCode) => {
     const code = String(methodCode || "")
@@ -1495,25 +1558,315 @@
     return diffDays >= 0 && diffDays < 7;
   };
 
-  const buildTodayScheduleItems = (payload, now = new Date()) => {
+  const formatYmdToDdMmYyyy = (ymd) => {
+    const dt = parseLocalYmd(ymd);
+    if (!dt) return String(ymd || "").trim();
+    const dd = String(dt.getDate()).padStart(2, "0");
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    return `${dd}/${mm}/${dt.getFullYear()}`;
+  };
+
+  const getKnownMakeupPayloads = (primaryPayload) => {
+    const list = [];
+    const pushUnique = (p) => {
+      if (p && Array.isArray(p.tiets) && !list.includes(p)) {
+        list.push(p);
+      }
+    };
+    pushUnique(primaryPayload);
+    pushUnique(window.__uitTkbCurrentPayload);
+    pushUnique(window.__uitTkbCache);
+    pushUnique(window.__uitTkbNextWeekCache);
+    if (window.__uitMakeupWeekPayloads instanceof Map) {
+      window.__uitMakeupWeekPayloads.forEach((p) => pushUnique(p));
+    }
+    return list;
+  };
+
+  const formatMakeupTietTooltip = (otherTiet) => {
+    const rawDate = String(otherTiet?.ngay || "").trim().slice(0, 10);
+    const datePart = rawDate ? formatYmdToDdMmYyyy(rawDate) : "";
+    const pStart = Number(otherTiet?.tietBatDau);
+    const pEnd = Number(otherTiet?.tietKetThuc || pStart);
+    const periodPart =
+      Number.isFinite(pStart) && pStart > 0
+        ? pEnd > pStart
+          ? `Tiết ${pStart}–${pEnd}`
+          : `Tiết ${pStart}`
+        : "";
+    const roomPart = String(otherTiet?.phong || "").trim();
+    const details = [datePart, periodPart, roomPart ? `Phòng ${roomPart}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+    return details ? `Lịch học bù: ${details}` : "Đã xếp lịch học bù";
+  };
+
+  const resolveMakeupScheduleInfo = (tiet, targetDateStr, payloadsList) => {
+    if (!tiet || typeof tiet !== "object") {
+      return { hasMakeupSchedule: false, makeupDetail: "" };
+    }
+
+    const explicitTrueFlags = [
+      tiet.daCoLichBu,
+      tiet.coLichBu,
+      tiet.hasMakeup,
+      tiet.hasHocBu,
+      tiet.daXepLichBu,
+    ];
+    if (explicitTrueFlags.some((v) => v === true || v === 1)) {
+      return { hasMakeupSchedule: true, makeupDetail: "Đã xếp lịch học bù" };
+    }
+
+    const linkedMakeup =
+      tiet.ngayHocBu ||
+      tiet.ngayBu ||
+      tiet.makeupDate ||
+      tiet.lichHocBu ||
+      tiet.buoiHocBu ||
+      tiet.hocBuInfo ||
+      null;
+
+    if (typeof linkedMakeup === "string" && linkedMakeup.trim()) {
+      const cleaned = linkedMakeup.trim();
+      const formatted = /^\d{4}-\d{2}-\d{2}/.test(cleaned)
+        ? formatYmdToDdMmYyyy(cleaned.slice(0, 10))
+        : cleaned;
+      return {
+        hasMakeupSchedule: true,
+        makeupDetail: `Lịch học bù: ${formatted}`,
+      };
+    }
+    if (linkedMakeup && typeof linkedMakeup === "object") {
+      if (Array.isArray(linkedMakeup) && linkedMakeup.length > 0) {
+        return {
+          hasMakeupSchedule: true,
+          makeupDetail: formatMakeupTietTooltip(linkedMakeup[0]),
+        };
+      }
+      if (
+        linkedMakeup.ngay ||
+        linkedMakeup.date ||
+        linkedMakeup.tietBatDau ||
+        linkedMakeup.phong
+      ) {
+        return {
+          hasMakeupSchedule: true,
+          makeupDetail: formatMakeupTietTooltip(linkedMakeup),
+        };
+      }
+    }
+
+    const rawNote = [tiet.ghiChu, tiet.lyDo, tiet.moTa, tiet.thongBao]
+      .map((s) => String(s || "").trim())
+      .filter(Boolean)
+      .join(" · ");
+    const normNote = normalizeText(rawNote);
+    const noteExplicitlyPending =
+      normNote.includes("chua co lich") ||
+      normNote.includes("chua xep lich") ||
+      normNote.includes("se thong bao lich");
+
+    if (
+      !noteExplicitlyPending &&
+      (normNote.includes("da co lich hoc bu") ||
+        normNote.includes("da xep lich") ||
+        normNote.includes("hoc bu ngay") ||
+        normNote.includes("hoc bu vao") ||
+        normNote.includes("bu ngay") ||
+        normNote.includes("lich hoc bu:"))
+    ) {
+      return { hasMakeupSchedule: true, makeupDetail: rawNote };
+    }
+
+    const classCode = cleanClassCode(tiet.maLop);
+    const subjectCode = cleanClassCode(tiet.maMonHoc);
+    const tietId = String(tiet.id || "").trim();
+    const targetDt = parseLocalYmd(targetDateStr);
+    const targetWeekStart = targetDt ? getWeekStartYmd(targetDt) : "";
+    const ddMmToken = targetDt
+      ? `${String(targetDt.getDate()).padStart(2, "0")}/${String(targetDt.getMonth() + 1).padStart(2, "0")}`
+      : "";
+
+    for (const weekPayload of payloadsList || []) {
+      const weekTiets = Array.isArray(weekPayload?.tiets) ? weekPayload.tiets : [];
+      const payloadWeekStart = String(
+        weekPayload?.startOfWeek || weekPayload?._requestedStartDate || "",
+      )
+        .trim()
+        .slice(0, 10);
+
+      for (const other of weekTiets) {
+        if (!other || other === tiet || isCancelledTiet(other) || !isMakeupTiet(other)) {
+          continue;
+        }
+        const otherClass = cleanClassCode(other.maLop);
+        const otherSubj = cleanClassCode(other.maMonHoc);
+        const sameClass = classCode
+          ? otherClass === classCode
+          : Boolean(subjectCode && otherSubj === subjectCode);
+        if (!sameClass) continue;
+
+        const refId = String(
+          other.refId || other.parentId || other.nghiId || other.idTietNghi || "",
+        ).trim();
+        const refNgay = String(
+          other.ngayNghi || other.ngayGoc || other.cancelledDate || "",
+        )
+          .trim()
+          .slice(0, 10);
+        const otherNoteNorm = normalizeText(other.ghiChu || other.lyDo || "");
+
+        if (
+          (tietId && refId && refId === tietId) ||
+          (refNgay && refNgay === targetDateStr) ||
+          (ddMmToken && otherNoteNorm.includes(ddMmToken))
+        ) {
+          return {
+            hasMakeupSchedule: true,
+            makeupDetail: formatMakeupTietTooltip(other),
+          };
+        }
+
+        const otherNgay = String(other.ngay || "").trim().slice(0, 10);
+        if (otherNgay) {
+          if (otherNgay >= targetDateStr) {
+            return {
+              hasMakeupSchedule: true,
+              makeupDetail: formatMakeupTietTooltip(other),
+            };
+          }
+        } else if (payloadWeekStart && targetWeekStart && payloadWeekStart >= targetWeekStart) {
+          return {
+            hasMakeupSchedule: true,
+            makeupDetail: formatMakeupTietTooltip(other),
+          };
+        }
+      }
+    }
+
+    return { hasMakeupSchedule: false, makeupDetail: "" };
+  };
+
+  const applyMakeupStateToDotBtn = (dotBtn, item) => {
+    if (!dotBtn || !item) return;
+    const isScheduled = Boolean(item.hasMakeupSchedule);
+    dotBtn.dataset.makeupState = isScheduled ? "scheduled" : "pending";
+    const baseLabel = isScheduled
+      ? "Xem thông báo lịch học bù"
+      : "Xem thông báo nghỉ";
+    const fullTitle =
+      isScheduled && item.makeupDetail
+        ? `${baseLabel} · ${item.makeupDetail}`
+        : baseLabel;
+    dotBtn.title = fullTitle;
+    dotBtn.setAttribute("aria-label", `${baseLabel}: ${item.subjectName}`);
+  };
+
+  const syncRenderedMakeupChips = (cancelledItems) => {
+    if (!Array.isArray(cancelledItems)) return;
+    const listEl = document.getElementById("cd-tkb-cancel-list");
+    const container = document.getElementById("cd-schedule-content");
+    cancelledItems.forEach((item) => {
+      if (!item.cancelKey) return;
+      const escapedKey = CSS.escape(item.cancelKey);
+      listEl
+        ?.querySelectorAll(`.cd-tkb-cancel-dot-btn[data-cancel-key="${escapedKey}"]`)
+        .forEach((dotBtn) => {
+          applyMakeupStateToDotBtn(dotBtn, item);
+        });
+      container
+        ?.querySelectorAll(`.cd-tkb-makeup-status-chip[data-cancel-key="${escapedKey}"]`)
+        .forEach((chip) => {
+          chip.dataset.makeupState = item.hasMakeupSchedule ? "scheduled" : "pending";
+          chip.textContent = item.hasMakeupSchedule
+            ? "Đã có lịch học bù"
+            : "Chưa có lịch học bù";
+          if (item.makeupDetail) {
+            chip.title = item.makeupDetail;
+          } else {
+            chip.removeAttribute("title");
+          }
+        });
+    });
+  };
+
+  const scanUpcomingWeeksForMakeup = (cancelledItems, targetDate, basePayload) => {
+    if (!Array.isArray(cancelledItems) || cancelledItems.length === 0) return;
+    const pendingItems = cancelledItems.filter(
+      (item) => !item.hasMakeupSchedule && (item.classCode || item.rawTiet?.maMonHoc),
+    );
+    if (pendingItems.length === 0) return;
+
+    if (!(window.__uitMakeupWeekPayloads instanceof Map)) {
+      window.__uitMakeupWeekPayloads = new Map();
+    }
+    const cacheMap = window.__uitMakeupWeekPayloads;
+    const targetDateStr = toLocalYmdString(targetDate);
+
+    const futureDates = [7, 14, 21].map(
+      (delta) =>
+        new Date(
+          targetDate.getFullYear(),
+          targetDate.getMonth(),
+          targetDate.getDate() + delta,
+        ),
+    );
+
+    const tasks = futureDates.map(async (dt) => {
+      const wk = getWeekStartYmd(dt);
+      if (cacheMap.has(wk)) return cacheMap.get(wk);
+      try {
+        const weekData = await fetchWeekPayloadOnly(dt);
+        cacheMap.set(wk, weekData);
+        return weekData;
+      } catch {
+        cacheMap.set(wk, null);
+        return null;
+      }
+    });
+
+    Promise.all(tasks).then(() => {
+      const allPayloads = getKnownMakeupPayloads(basePayload);
+      let updated = false;
+      pendingItems.forEach((item) => {
+        if (item.hasMakeupSchedule || !item.rawTiet) return;
+        const info = resolveMakeupScheduleInfo(
+          item.rawTiet,
+          targetDateStr,
+          allPayloads,
+        );
+        if (info.hasMakeupSchedule) {
+          item.hasMakeupSchedule = true;
+          item.makeupDetail = info.makeupDetail;
+          updated = true;
+        }
+      });
+      if (updated) {
+        syncRenderedMakeupChips(cancelledItems);
+      }
+    });
+  };
+
+  const buildTodayScheduleData = (payload, now = new Date()) => {
     const tiets = Array.isArray(payload?.tiets) ? payload.tiets : [];
-    if (tiets.length === 0) return [];
+    if (tiets.length === 0) {
+      return { activeItems: [], cancelledItems: [], allItems: [] };
+    }
 
     const todayStr = toLocalYmdString(now);
-    if (isHolidayDate(payload, todayStr)) return [];
+    if (isHolidayDate(payload, todayStr)) {
+      return { activeItems: [], cancelledItems: [], allItems: [] };
+    }
 
     const jsDay = now.getDay();
     const todayThuList = jsDay === 0 ? [8, 1] : [jsDay + 1];
     const seenIds = new Set();
-    const items = [];
+    const knownPayloads = getKnownMakeupPayloads(payload);
+    const activeItems = [];
+    const cancelledItems = [];
 
     tiets.forEach((tiet) => {
-      if (!tiet || typeof tiet !== "object") return;
-
-      const status = String(tiet.trangThai || "")
-        .trim()
-        .toLowerCase();
-      if (status && CANCELLED_TKB_STATUSES.has(status)) return;
+      if (!tiet || typeof tiet !== "object" || isDraftTietEntry(tiet)) return;
 
       const rawNgay = String(tiet.ngay || "").trim();
       if (rawNgay) {
@@ -1550,6 +1903,10 @@
       const classCode = String(tiet.maLop || "")
         .replace(/[\s\u00A0]+/g, "")
         .trim();
+      const subjectCode = cleanClassCode(
+        tiet.maMonHoc || (classCode ? classCode.split(".")[0] : ""),
+      );
+      const displayCode = classCode || subjectCode;
       const methodLabel = formatMethodCodeLabel(tiet.hinhThuc);
       const room = String(tiet.phong || "")
         .replace(/[\s\u00A0]+/g, " ")
@@ -1558,30 +1915,54 @@
       const lecturerEmail = String(
         tiet.emailGiangVien || tiet.lecturerEmail || "",
       ).trim();
-      const isMakeup = isMakeupTiet(tiet);
+      const isCancelled = isCancelledTiet(tiet);
+      const isMakeup = !isCancelled && isMakeupTiet(tiet);
+      const cancelKey =
+        id || `${todayStr}:${classCode || subjectName}:${startPeriod}-${endPeriod}`;
 
-      items.push({
+      const makeupInfo = isCancelled
+        ? resolveMakeupScheduleInfo(tiet, todayStr, knownPayloads)
+        : { hasMakeupSchedule: false, makeupDetail: "" };
+
+      const entry = {
+        cancelKey,
+        rawTiet: isCancelled ? tiet : null,
         startPeriod,
         endPeriod,
         timeRange,
         periodLabel,
         subjectName,
         classCode,
+        subjectCode,
+        displayCode,
         methodLabel,
         isMakeup,
+        isCancelled,
+        hasMakeupSchedule: makeupInfo.hasMakeupSchedule,
+        makeupDetail: makeupInfo.makeupDetail,
         room,
         lecturer,
         lecturerEmail,
-      });
+      };
+
+      if (isCancelled) {
+        cancelledItems.push(entry);
+      } else {
+        activeItems.push(entry);
+      }
     });
 
-    items.sort((a, b) => {
+    const sortScheduleEntries = (a, b) => {
       if (a.startPeriod !== b.startPeriod) return a.startPeriod - b.startPeriod;
       if (a.endPeriod !== b.endPeriod) return a.endPeriod - b.endPeriod;
       return a.classCode.localeCompare(b.classCode);
-    });
+    };
 
-    return items;
+    activeItems.sort(sortScheduleEntries);
+    cancelledItems.sort(sortScheduleEntries);
+    const allItems = [...activeItems, ...cancelledItems].sort(sortScheduleEntries);
+
+    return { activeItems, cancelledItems, allItems };
   };
 
   const renderScheduleEmptyMessage = (container, text) => {
@@ -1600,18 +1981,16 @@
     }
   };
 
-  const renderNoScheduleState = (container, isTomorrow) => {
+  const createEmptyDayNode = (isTomorrow) => {
     const dayPrefix = isTomorrow ? "Ngày mai" : "Hôm nay";
     const emptyDayTemplate = document.getElementById(
       "cd-tkb-empty-day-template",
     );
-    container.replaceChildren();
     if (emptyDayTemplate) {
       const fragment = emptyDayTemplate.content.cloneNode(true);
       const prefixEl = fragment.querySelector(".cd-tkb-empty-day-prefix");
       if (prefixEl) prefixEl.textContent = dayPrefix;
-      container.appendChild(fragment);
-      return;
+      return fragment;
     }
 
     const wrap = document.createElement("div");
@@ -1639,40 +2018,268 @@
     sub.textContent = "Chúc bạn tự ôn tập hoặc nghỉ ngơi thật tốt";
 
     wrap.append(headline, sub);
-    container.appendChild(wrap);
+    return wrap;
   };
 
-  const renderTodayScheduleFromApi = (
-    payload,
-    dayOffset = window.__uitScheduleDayOffset || 0,
+  const renderNoScheduleState = (container, isTomorrow) => {
+    container.replaceChildren(createEmptyDayNode(isTomorrow));
+  };
+
+  const setCancelledNoticeDropdownOpen = (open, { restoreFocus = false } = {}) => {
+    const wrap = document.getElementById("cd-tkb-cancel-wrap");
+    const badgeBtn = document.getElementById("cd-tkb-cancel-badge-btn");
+    const dropdown = document.getElementById("cd-tkb-cancel-dropdown");
+    if (!wrap || !badgeBtn || !dropdown) return;
+
+    const shouldOpen = Boolean(open && !wrap.hidden);
+    wrap.classList.toggle("is-open", shouldOpen);
+    dropdown.classList.toggle("is-open", shouldOpen);
+    badgeBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+
+    if (!shouldOpen && restoreFocus) {
+      badgeBtn.focus();
+    }
+  };
+
+  const closeCancelledNoticeDropdown = (opts) => {
+    setCancelledNoticeDropdownOpen(false, opts);
+  };
+
+  const ensureCancelledDropdownGlobalListeners = () => {
+    if (window.__uitCancelDropdownGlobalBound) return;
+    window.__uitCancelDropdownGlobalBound = true;
+
+    document.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest("#cd-tkb-cancel-wrap")) {
+        return;
+      }
+      closeCancelledNoticeDropdown();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const wrap = document.getElementById("cd-tkb-cancel-wrap");
+      if (!wrap || !wrap.classList.contains("is-open")) return;
+      closeCancelledNoticeDropdown({ restoreFocus: true });
+    });
+  };
+
+  const ensureBadgeExclamationIcon = (badgeBtn) => {
+    if (!badgeBtn) return;
+    const placeholder = badgeBtn.querySelector("i.cd-tkb-cancel-badge-icon");
+    if (!placeholder) return;
+    const lucideSvg = window.__createLucideIcon?.("circle-alert", {
+      width: 13,
+      height: 13,
+      "stroke-width": 2.3,
+      class: "cd-tkb-cancel-badge-icon",
+    });
+    if (lucideSvg) {
+      placeholder.replaceWith(lucideSvg);
+      return;
+    }
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("xmlns", svgNS);
+    svg.setAttribute("width", "13");
+    svg.setAttribute("height", "13");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.3");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "lucide lucide-circle-alert cd-tkb-cancel-badge-icon");
+
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "12");
+    circle.setAttribute("r", "10");
+
+    const line1 = document.createElementNS(svgNS, "line");
+    line1.setAttribute("x1", "12");
+    line1.setAttribute("y1", "8");
+    line1.setAttribute("x2", "12");
+    line1.setAttribute("y2", "12");
+
+    const line2 = document.createElementNS(svgNS, "line");
+    line2.setAttribute("x1", "12");
+    line2.setAttribute("y1", "16");
+    line2.setAttribute("x2", "12.01");
+    line2.setAttribute("y2", "16");
+
+    svg.append(circle, line1, line2);
+    placeholder.replaceWith(svg);
+  };
+
+  const bindCancelledNoticeDropdown = () => {
+    ensureCancelledDropdownGlobalListeners();
+    const badgeBtn = document.getElementById("cd-tkb-cancel-badge-btn");
+    if (!badgeBtn) return;
+    ensureBadgeExclamationIcon(badgeBtn);
+    if (badgeBtn.dataset.dropdownBound === "1") return;
+    badgeBtn.dataset.dropdownBound = "1";
+
+    badgeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const wrap = document.getElementById("cd-tkb-cancel-wrap");
+      const willOpen = Boolean(wrap && !wrap.classList.contains("is-open"));
+      setCancelledNoticeDropdownOpen(willOpen);
+    });
+  };
+
+  const syncCancelledNoticeDropdown = (
+    cancelledItems,
+    { isTomorrow = false } = {},
   ) => {
-    const container = document.getElementById("cd-schedule-content");
-    const itemTemplate = document.getElementById("cd-tkb-item-template");
-    if (!container) return;
+    const wrap = document.getElementById("cd-tkb-cancel-wrap");
+    const badgeBtn = document.getElementById("cd-tkb-cancel-badge-btn");
+    const countEl = document.getElementById("cd-tkb-cancel-badge-count");
+    const listEl = document.getElementById("cd-tkb-cancel-list");
+    const itemTpl = document.getElementById("cd-tkb-cancel-item-template");
+    if (!wrap || !badgeBtn || !countEl || !listEl) return;
 
-    const isTomorrow = dayOffset === 1;
-    const targetDate = getScheduleTargetDate(dayOffset);
-    const items = buildTodayScheduleItems(payload, targetDate);
+    bindCancelledNoticeDropdown();
 
-    if (items.length === 0 || !itemTemplate) {
-      renderNoScheduleState(container, isTomorrow);
-      startScheduleStatusTicker();
+    if (!Array.isArray(cancelledItems) || cancelledItems.length === 0) {
+      closeCancelledNoticeDropdown();
+      wrap.hidden = true;
+      listEl.replaceChildren();
       return;
     }
 
-    container.replaceChildren();
+    const count = cancelledItems.length;
+    const dayLabel = isTomorrow ? "ngày mai" : "hôm nay";
+    const summaryLabel = `${count} thông báo nghỉ lớp ${dayLabel}`;
+
+    wrap.hidden = false;
+    countEl.textContent = String(count);
+    badgeBtn.title = summaryLabel;
+    badgeBtn.setAttribute("aria-label", summaryLabel);
+
+    listEl.replaceChildren();
+
+    cancelledItems.forEach((item) => {
+      let liEl = null;
+      let dotBtn = null;
+      let subjectEl = null;
+      let metaEl = null;
+      let codeEl = null;
+      let methodEl = null;
+
+      if (itemTpl) {
+        const frag = itemTpl.content.cloneNode(true);
+        window.__hydrateLucideIcons?.(frag);
+        liEl = frag.querySelector(".cd-tkb-cancel-item");
+        dotBtn = frag.querySelector(".cd-tkb-cancel-dot-btn");
+        subjectEl = frag.querySelector(".cd-tkb-cancel-item-subject");
+        metaEl = frag.querySelector(".cd-tkb-cancel-item-meta");
+        codeEl = frag.querySelector(".cd-tkb-cancel-item-code");
+        methodEl = frag.querySelector(".cd-tkb-cancel-item-method");
+      } else {
+        liEl = document.createElement("li");
+        liEl.className = "cd-tkb-cancel-item";
+
+        dotBtn = document.createElement("button");
+        dotBtn.type = "button";
+        dotBtn.className = "cd-tkb-cancel-dot-btn";
+        const arrowIcon = window.__createLucideIcon?.("arrow-up-right", {
+          width: 11,
+          height: 11,
+          "stroke-width": 2.5,
+          class: "cd-tkb-cancel-dot-arrow",
+        });
+        if (arrowIcon) dotBtn.appendChild(arrowIcon);
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "cd-tkb-cancel-item-body";
+
+        subjectEl = document.createElement("span");
+        subjectEl.className = "cd-tkb-cancel-item-subject";
+
+        metaEl = document.createElement("div");
+        metaEl.className = "cd-tkb-cancel-item-meta";
+
+        codeEl = document.createElement("span");
+        codeEl.className = "cd-tkb-cancel-item-code";
+
+        methodEl = document.createElement("span");
+        methodEl.className = "cd-tkb-cancel-item-method";
+
+        metaEl.append(codeEl, methodEl);
+        bodyEl.append(subjectEl, metaEl);
+        liEl.append(dotBtn, bodyEl);
+      }
+
+      if (dotBtn) {
+        dotBtn.dataset.cancelKey = item.cancelKey || "";
+        applyMakeupStateToDotBtn(dotBtn, item);
+        dotBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      }
+
+      if (subjectEl) {
+        subjectEl.textContent = item.subjectName || "Môn học";
+      }
+
+      const codeText = item.displayCode || item.classCode || item.subjectCode || "";
+      if (codeText && codeEl) {
+        codeEl.textContent = codeText;
+      } else {
+        codeEl?.remove();
+      }
+
+      if (item.methodLabel && methodEl) {
+        methodEl.textContent = item.methodLabel;
+      } else {
+        methodEl?.remove();
+      }
+
+      if (metaEl && metaEl.children.length === 0) {
+        metaEl.remove();
+      }
+
+      if (liEl) {
+        listEl.appendChild(liEl);
+      }
+    });
+  };
+
+  const resetCancelledRevealState = () => {
+    closeCancelledNoticeDropdown();
+  };
+
+  const mountScheduleTimelineList = (
+    hostEl,
+    items,
+    { isTomorrow = false, animateFromLeft = false } = {},
+  ) => {
+    const itemTemplate = document.getElementById("cd-tkb-item-template");
+    if (!hostEl || !itemTemplate) return null;
+
     const listEl = document.createElement("ul");
     listEl.className = "cd-tkb-list cd-tkb-timeline";
     listEl.dataset.day = isTomorrow ? "tomorrow" : "today";
+    if (animateFromLeft) {
+      listEl.classList.add("is-reveal-enter");
+    }
 
-    items.forEach((item) => {
+    items.forEach((item, idx) => {
       const fragment = itemTemplate.content.cloneNode(true);
+      window.__hydrateLucideIcons?.(fragment);
       const liEl = fragment.querySelector(".cd-tkb-item");
+      const dotEl = fragment.querySelector(".cd-tkb-tl-dot");
       const periodEl = fragment.querySelector(".cd-tkb-period-text");
       const timeTextEl = fragment.querySelector(".cd-tkb-time-text");
       const subjectEl = fragment.querySelector(".cd-tkb-subject-name");
       const codeRowEl = fragment.querySelector(".cd-tkb-tl-code-row");
       const codeEl = fragment.querySelector(".cd-tkb-class-code");
+      const makeupRowEl = fragment.querySelector(".cd-tkb-tl-makeup-row");
+      const makeupChipEl = fragment.querySelector(".cd-tkb-makeup-status-chip");
       const bodyEl = fragment.querySelector(".cd-tkb-tl-body");
       const dividerEl = fragment.querySelector(".cd-tkb-tl-divider");
       const badgesEl = fragment.querySelector(".cd-tkb-tl-badges");
@@ -1681,6 +2288,10 @@
       const lecturerColEl = fragment.querySelector(".cd-tkb-tl-col-lecturer");
       const lecturerEl = fragment.querySelector(".cd-tkb-meta-lecturer");
       const contactBtn = fragment.querySelector(".cd-tkb-contact-btn");
+
+      if (liEl && animateFromLeft) {
+        liEl.style.setProperty("--tl-enter-idx", String(idx));
+      }
 
       if (timeTextEl) {
         timeTextEl.textContent = item.timeRange || item.periodLabel || "";
@@ -1714,6 +2325,34 @@
         makeupBadge.className = "cd-tkb-method-badge cd-tkb-makeup-badge";
         makeupBadge.textContent = "HỌC BÙ";
         badgesEl.appendChild(makeupBadge);
+      }
+
+      if (item.isCancelled) {
+        if (liEl) {
+          liEl.dataset.tkbCancelled = "1";
+          liEl.dataset.tkbStatus = "cancelled";
+          liEl.classList.add("is-cancelled");
+          liEl.title = "Nghỉ lớp";
+        }
+        if (dotEl) {
+          dotEl.dataset.status = "cancelled";
+          dotEl.setAttribute("aria-label", "Nghỉ lớp");
+        }
+        if (makeupRowEl && makeupChipEl) {
+          makeupRowEl.hidden = false;
+          makeupChipEl.dataset.cancelKey = item.cancelKey || "";
+          makeupChipEl.dataset.makeupState = item.hasMakeupSchedule
+            ? "scheduled"
+            : "pending";
+          makeupChipEl.textContent = item.hasMakeupSchedule
+            ? "Đã có lịch học bù"
+            : "Chưa có lịch học bù";
+          if (item.makeupDetail) {
+            makeupChipEl.title = item.makeupDetail;
+          }
+        }
+      } else {
+        makeupRowEl?.remove();
       }
 
       if (badgesEl && badgesEl.children.length === 0) {
@@ -1783,11 +2422,45 @@
       listEl.appendChild(fragment);
     });
 
+    const calibrateLeftSlideDistances = () => {
+      if (!animateFromLeft) return;
+      const hostRect = hostEl.getBoundingClientRect();
+      const cardEls = Array.from(listEl.querySelectorAll("li.cd-tkb-tl-item"));
+      cardEls.forEach((li) => {
+        const rect = li.getBoundingClientRect();
+        const distToLeft = Math.round(
+          Math.min(340, Math.max(120, rect.left - hostRect.left + 72)),
+        );
+        li.style.setProperty("--tl-slide-from", `-${distToLeft}px`);
+      });
+      const totalAnimMs = 520 + Math.max(0, cardEls.length - 1) * 75;
+      setTimeout(() => {
+        listEl.classList.remove("is-reveal-enter");
+        cardEls.forEach((li) => {
+          li.style.removeProperty("--tl-slide-from");
+          li.style.removeProperty("--tl-enter-idx");
+        });
+      }, totalAnimMs);
+    };
+
+    const pulseCancelledCards = () => {
+      listEl
+        .querySelectorAll('li.cd-tkb-tl-item[data-tkb-cancelled="1"] .cd-tkb-tl-card')
+        .forEach((card) => {
+          card.classList.remove("is-pulse-focus");
+          void card.offsetWidth;
+          card.classList.add("is-pulse-focus");
+        });
+    };
+
     const isSlider = items.length > 3;
     if (!isSlider) {
-      container.appendChild(listEl);
+      hostEl.appendChild(listEl);
+      calibrateLeftSlideDistances();
       startScheduleStatusTicker();
-      return;
+      return {
+        focusCancelled: () => pulseCancelledCards(),
+      };
     }
 
     listEl.classList.add("is-slider");
@@ -1807,8 +2480,9 @@
     peekEl.appendChild(listEl);
     viewportEl.appendChild(peekEl);
     sliderEl.appendChild(viewportEl);
-    container.appendChild(sliderEl);
+    hostEl.appendChild(sliderEl);
 
+    calibrateLeftSlideDistances();
     startScheduleStatusTicker();
 
     const visibleCount = 3;
@@ -1835,6 +2509,13 @@
     const hintEl = document.createElement("span");
     hintEl.className = "cd-tkb-slider-hint";
     hintEl.textContent = "Kéo hoặc cuộn để xem thêm";
+    const hintArrow = window.__createLucideIcon?.("arrow-right", {
+      width: 13,
+      height: 13,
+      "stroke-width": 2,
+      class: "cd-tkb-slider-hint-arrow",
+    });
+    if (hintArrow) hintEl.appendChild(hintArrow);
 
     const dotButtons = Array.from({ length: maxIndex + 1 }, (_, idx) => {
       const dot = document.createElement("button");
@@ -1986,11 +2667,79 @@
     footerEl.append(dotsEl, hintEl);
     sliderEl.append(footerEl);
     goToSlide(activeIndex);
+
+    return {
+      focusCancelled: () => {
+        const firstCancelledIdx = slides.findIndex(
+          (li) => li.dataset.tkbCancelled === "1",
+        );
+        if (firstCancelledIdx >= 0) {
+          goToSlide(Math.min(maxIndex, Math.max(0, firstCancelledIdx)));
+        }
+        pulseCancelledCards();
+      },
+    };
+  };
+
+  const renderTodayScheduleFromApi = (
+    payload,
+    dayOffset = window.__uitScheduleDayOffset || 0,
+  ) => {
+    const container = document.getElementById("cd-schedule-content");
+    const itemTemplate = document.getElementById("cd-tkb-item-template");
+    if (!container) return;
+
+    const isTomorrow = dayOffset === 1;
+    const normalizedOffset = isTomorrow ? 1 : 0;
+    const hasConfirmedPayload = Boolean(payload && Array.isArray(payload.tiets));
+    const targetDate = getScheduleTargetDate(dayOffset);
+    const { activeItems, cancelledItems } = buildTodayScheduleData(
+      payload,
+      targetDate,
+    );
+
+    syncCancelledNoticeDropdown(cancelledItems, { isTomorrow });
+
+    if (cancelledItems.length > 0 && hasConfirmedPayload) {
+      scanUpcomingWeeksForMakeup(cancelledItems, targetDate, payload);
+    }
+
+    // Ngày không có lịch học hoạt động (bao gồm cả trường hợp tất cả lớp trong ngày đều nghỉ)
+    if (activeItems.length === 0 || !itemTemplate) {
+      renderNoScheduleState(container, isTomorrow);
+      if (activeItems.length === 0 && hasConfirmedPayload) {
+        window.__notifyTrangChuScheduleState?.({
+          hasClasses: false,
+          dayOffset: normalizedOffset,
+          confirmed: true,
+        });
+      }
+      startScheduleStatusTicker();
+      return;
+    }
+
+    // Ngày có lớp học hoạt động bình thường
+    window.__notifyTrangChuScheduleState?.({
+      hasClasses: true,
+      dayOffset: normalizedOffset,
+      confirmed: true,
+    });
+
+    container.replaceChildren();
+    mountScheduleTimelineList(container, activeItems, {
+      isTomorrow,
+      animateFromLeft: false,
+    });
   };
 
   window.__clearTkbCache = () => {
     window.__uitTkbCache = null;
     window.__uitTkbInFlight = null;
+    window.__uitTkbNextWeekCache = null;
+    if (window.__uitMakeupWeekPayloads instanceof Map) {
+      window.__uitMakeupWeekPayloads.clear();
+    }
+    resetCancelledRevealState();
     try {
       sessionStorage.removeItem("uit_tkb_cache");
       sessionStorage.removeItem("uit_tkb_dang_ky_cache");
@@ -2167,6 +2916,7 @@
     if (!data || !Array.isArray(data.tiets)) return;
     if (!isCachedTkbFreshForDate(data, new Date())) return;
     if (!document.getElementById("cd-schedule-content")) return;
+    resetCancelledRevealState();
     window.__uitTkbCurrentPayload = data;
     renderTodayScheduleFromApi(data, window.__uitScheduleDayOffset || 0);
     window.__trangChuPopulated = true;
@@ -2218,40 +2968,13 @@
     },
   ];
 
-  const createFallbackShortcutIcon = () => {
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "2");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.classList.add("cd-shortcut-fallback-svg");
-
-    const circle = document.createElementNS(svgNS, "circle");
-    circle.setAttribute("cx", "12");
-    circle.setAttribute("cy", "12");
-    circle.setAttribute("r", "10");
-
-    const line = document.createElementNS(svgNS, "line");
-    line.setAttribute("x1", "2");
-    line.setAttribute("y1", "12");
-    line.setAttribute("x2", "22");
-    line.setAttribute("y2", "12");
-
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute(
-      "d",
-      "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
-    );
-
-    svg.appendChild(circle);
-    svg.appendChild(line);
-    svg.appendChild(path);
-    return svg;
-  };
+  const createFallbackShortcutIcon = () =>
+    window.__createLucideIcon?.("globe", {
+      width: 24,
+      height: 24,
+      "stroke-width": 2,
+      class: "cd-shortcut-fallback-svg",
+    }) || document.createElement("span");
 
   const renderWebShortcuts = () => {
     const container = document.getElementById("cd-shortcuts-content");
@@ -2343,6 +3066,7 @@
       if (originalStats.length === 0) return false;
 
       customView.innerHTML = window.__UIT_TRANG_CHU_HTML__;
+      window.__hydrateLucideIcons?.(customView);
 
       if (window.__bindTrangChuControls) {
         window.__bindTrangChuControls();
@@ -2450,6 +3174,7 @@
 
       const renderToken = (window.__uitTrangChuRenderToken || 0) + 1;
       window.__uitTrangChuRenderToken = renderToken;
+      resetCancelledRevealState();
 
       const now = new Date();
       let cachedTkb = isCachedTkbFreshForDate(window.__uitTkbCache, now)
@@ -2504,6 +3229,16 @@
             const scheduleEl = document.getElementById("cd-schedule-content");
             if (scheduleEl) scheduleEl.replaceChildren();
             extractWidgetContent("Thời khóa biểu", "cd-schedule-content");
+            if (
+              scheduleEl &&
+              normalizeText(scheduleEl.textContent).includes("khong co lich hoc")
+            ) {
+              window.__notifyTrangChuScheduleState?.({
+                hasClasses: false,
+                dayOffset: window.__uitScheduleDayOffset || 0,
+                confirmed: true,
+              });
+            }
             startScheduleStatusTicker();
           }
           markTrangChuReady();

@@ -2,11 +2,7 @@
   <div class="cd-lb-modal" role="dialog" aria-modal="true" aria-labelledby="cd-lb-modal-title">
     <div class="cd-lb-header">
       <div class="cd-lb-header-left">
-        <svg class="cd-lb-header-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-          <path d="m3.3 7 8.7 5 8.7-5" />
-          <path d="M12 22V12" />
-        </svg>
+        <i data-lucide="package" class="cd-lb-header-icon" width="16" height="16" stroke-width="2.1"></i>
         <h2 id="cd-lb-modal-title" class="cd-lb-title">Mở hộp điểm</h2>
       </div>
       <div class="cd-lb-header-actions">
@@ -17,16 +13,8 @@
           aria-pressed="true"
           title="Âm thanh: Bật"
         >
-          <svg id="cd-lb-sound-on-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-          <svg id="cd-lb-sound-off-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <line x1="23" y1="9" x2="17" y2="15" />
-            <line x1="17" y1="9" x2="23" y2="15" />
-          </svg>
+          <i id="cd-lb-sound-on-icon" data-lucide="volume-2" width="15" height="15" stroke-width="2.1"></i>
+          <i id="cd-lb-sound-off-icon" data-lucide="volume-x" width="15" height="15" stroke-width="2.1" hidden></i>
         </button>
         <button
           type="button"
@@ -35,10 +23,7 @@
           title="Đóng"
           aria-label="Đóng"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <i data-lucide="x" width="15" height="15" stroke-width="2.2"></i>
         </button>
       </div>
     </div>
@@ -75,12 +60,7 @@
             title="Làm mới dữ liệu"
             aria-label="Làm mới dữ liệu"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
+            <i data-lucide="refresh-ccw" width="16" height="16" stroke-width="2"></i>
           </button>
           <button type="button" id="cd-lb-select-all-btn" class="cd-lb-btn">Chọn tất cả</button>
           <button type="button" id="cd-lb-clear-select-btn" class="cd-lb-btn">Bỏ chọn</button>
@@ -99,11 +79,7 @@
 
     <div id="cd-lb-stage-view" class="cd-lb-stage-body" hidden>
       <div id="cd-lb-unlock-banner" class="cd-lb-unlock-banner" hidden>
-        <svg class="cd-lb-unlock-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="7.5" cy="15.5" r="5.5" />
-          <path d="m21 2-9.6 9.6" />
-          <path d="m15.5 7.5 3 3L22 7l-3-3" />
-        </svg>
+        <i data-lucide="key-round" class="cd-lb-unlock-icon" width="15" height="15" stroke-width="2.2"></i>
         <span>Đang mở khóa hộp...</span>
       </div>
 

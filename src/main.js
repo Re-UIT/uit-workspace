@@ -122,7 +122,8 @@ function readDefaultSettings() {
     },
     experimental: {
       funLootbox: false,
-      funLootboxLens: 'shader'
+      funLootboxLens: 'shader',
+      funNoClassConfetti: false
     }
   };
 
@@ -162,7 +163,8 @@ function readDefaultSettings() {
       },
       experimental: {
         funLootbox: Boolean(parsed.experimental?.funLootbox),
-        funLootboxLens
+        funLootboxLens,
+        funNoClassConfetti: Boolean(parsed.experimental?.funNoClassConfetti)
       }
     };
   } catch (err) {
@@ -705,43 +707,129 @@ function getNativePopupWindowOptions(parentWindow) {
 
 const BRAND_WHITE_BASE64 = readImageBase64('assets/uit-logo.svg');
 
-const NAV_ICON_FILES = {
-  home: 'assets/icons/home.svg',
-  user: 'assets/icons/user.svg',
-  calendar: 'assets/icons/calendar.svg',
-  users: 'assets/icons/users.svg',
-  chart: 'assets/icons/chart.svg',
-  'clipboard-check': 'assets/icons/clipboard-check.svg',
-  'graduation-cap': 'assets/icons/graduation-cap.svg',
-  flask: 'assets/icons/flask.svg',
-  wallet: 'assets/icons/wallet.svg',
-  folder: 'assets/icons/folder.svg',
-  'heart-pulse': 'assets/icons/heart-pulse.svg',
-  'clipboard-list': 'assets/icons/clipboard-list.svg',
-  'life-buoy': 'assets/icons/life-buoy.svg',
-  award: 'assets/icons/award.svg',
-  'calendar-check': 'assets/icons/calendar-check.svg',
-  'calendar-clock': 'assets/icons/calendar-clock.svg',
-  'file-search': 'assets/icons/file-search.svg',
-  eye: 'assets/icons/eye.svg',
-  clock: 'assets/icons/clock.svg',
-  gift: 'assets/icons/gift.svg',
-  'book-open': 'assets/icons/book-open.svg',
-  'file-text': 'assets/icons/file-text.svg',
-  'badge-check': 'assets/icons/badge-check.svg',
-  'file-spreadsheet': 'assets/icons/file-spreadsheet.svg',
-  car: 'assets/icons/car.svg',
-  'map-pin': 'assets/icons/map-pin.svg',
-  stethoscope: 'assets/icons/stethoscope.svg',
-  'pause-circle': 'assets/icons/pause-circle.svg',
-  'shield-check': 'assets/icons/shield-check.svg',
-  newspaper: 'assets/icons/newspaper.svg',
-  flag: 'assets/icons/flag.svg'
+const lucide = require('lucide');
+
+const LUCIDE_ICON_MAP = {
+  // Sidebar navigation
+  house: lucide.House,
+  user: lucide.User,
+  calendar: lucide.Calendar,
+  users: lucide.Users,
+  'bar-chart-3': lucide.ChartColumn,
+  award: lucide.Award,
+  'calendar-check': lucide.CalendarCheck,
+  'calendar-clock': lucide.CalendarClock,
+  'file-search': lucide.FileSearch,
+  eye: lucide.Eye,
+  wallet: lucide.Wallet,
+  clock: lucide.Clock,
+  gift: lucide.Gift,
+  'book-open': lucide.BookOpen,
+  'graduation-cap': lucide.GraduationCap,
+  'file-text': lucide.FileText,
+  'badge-check': lucide.BadgeCheck,
+  'file-spreadsheet': lucide.FileSpreadsheet,
+  car: lucide.Car,
+  'map-pin': lucide.MapPin,
+  stethoscope: lucide.Stethoscope,
+  'circle-pause': lucide.CirclePause,
+  'shield-check': lucide.ShieldCheck,
+  'flask-conical': lucide.FlaskConical,
+  newspaper: lucide.Newspaper,
+  'clipboard-list': lucide.ClipboardList,
+  'clipboard-check': lucide.ClipboardCheck,
+  flag: lucide.Flag,
+  'package-search': lucide.PackageSearch,
+  'life-buoy': lucide.LifeBuoy,
+  folder: lucide.Folder,
+  // Titlebar, modals & UI controls
+  'chevron-left': lucide.ChevronLeft,
+  'chevron-right': lucide.ChevronRight,
+  'chevron-down': lucide.ChevronDown,
+  'refresh-cw': lucide.RefreshCw,
+  'refresh-ccw': lucide.RefreshCcw,
+  'rotate-cw': lucide.RotateCw,
+  'panel-left': lucide.PanelLeft,
+  search: lucide.Search,
+  languages: lucide.Languages,
+  palette: lucide.Palette,
+  'circle-help': lucide.CircleQuestionMark,
+  'ellipsis-vertical': lucide.EllipsisVertical,
+  settings: lucide.Settings,
+  x: lucide.X,
+  lock: lucide.Lock,
+  'lock-open': lucide.LockOpen,
+  package: lucide.Package,
+  'circle-alert': lucide.CircleAlert,
+  'exclamation-mark': lucide.ExclamationMark,
+  'arrow-up-right': lucide.ArrowUpRight,
+  'arrow-right': lucide.ArrowRight,
+  'arrow-left-right': lucide.ArrowLeftRight,
+  'mail-send': lucide.MailSend,
+  'volume-2': lucide.Volume2,
+  'volume-x': lucide.VolumeX,
+  'key-round': lucide.KeyRound,
+  copy: lucide.Copy,
+  check: lucide.Check,
+  globe: lucide.Globe,
+  star: lucide.Star,
+  'table-2': lucide.Table2
 };
 
-const NAV_ICONS = Object.fromEntries(
-  Object.entries(NAV_ICON_FILES).map(([name, file]) => [name, readAsset(file)])
+function serializeLucideNode(iconNode, extraAttrs = {}) {
+  const attrs = {
+    xmlns: 'http://www.w3.org/2000/svg',
+    width: 24,
+    height: 24,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': 2,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+    ...extraAttrs
+  };
+  const renderAttrs = (obj) =>
+    Object.entries(obj)
+      .filter(([, v]) => v !== undefined && v !== null)
+      .map(([k, v]) => `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+      .join(' ');
+  const renderChild = ([tag, childAttrs, children]) => {
+    const attrStr = renderAttrs(childAttrs || {});
+    if (Array.isArray(children) && children.length > 0) {
+      return `<${tag}${attrStr ? ' ' + attrStr : ''}>${children.map(renderChild).join('')}</${tag}>`;
+    }
+    return `<${tag}${attrStr ? ' ' + attrStr : ''}/>`;
+  };
+  return `<svg ${renderAttrs(attrs)}>${(iconNode || []).map(renderChild).join('')}</svg>`;
+}
+
+const LUCIDE_ICON_NODES = Object.fromEntries(
+  Object.entries(LUCIDE_ICON_MAP).filter(([, node]) => Array.isArray(node))
 );
+
+const NAV_ICONS = Object.fromEntries(
+  Object.entries(LUCIDE_ICON_NODES).map(([name, node]) => [
+    name,
+    serializeLucideNode(node, { width: 18, height: 18, 'stroke-width': 1.8 })
+  ])
+);
+
+const buildLucideBgUrl = (name, strokeColor, strokeWidth = 2) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    serializeLucideNode(LUCIDE_ICON_NODES[name], {
+      width: 14,
+      height: 14,
+      stroke: strokeColor,
+      'stroke-width': strokeWidth
+    })
+  )}")`;
+
+const LUCIDE_CHEVRON_DOWN_DARK = buildLucideBgUrl('chevron-down', '#8C9BB8', 2);
+const LUCIDE_CHEVRON_DOWN_DARK_HOVER = buildLucideBgUrl('chevron-down', '#DCE4F2', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT = buildLucideBgUrl('chevron-down', '#475775', 2);
+const LUCIDE_CHEVRON_DOWN_LIGHT_HOVER = buildLucideBgUrl('chevron-down', '#0F1A2E', 2);
 
 const ASSETS = {
   navIcons: NAV_ICONS,
@@ -771,7 +859,8 @@ const ASSETS = {
   lootboxLensCss: readAsset('styles/lootbox-lens.css'),
   lootboxLensShaderJs: readAsset('scripts/lootbox-lens-shader.js'),
   lootboxLensCssJs: readAsset('scripts/lootbox-lens-css.js'),
-  gradeLootboxJs: readAsset('scripts/grade-lootbox.js')
+  gradeLootboxJs: readAsset('scripts/grade-lootbox.js'),
+  noClassConfettiJs: readAsset('scripts/no-class-confetti.js')
 };
 
 function getGlobalTitlebarCss() {
@@ -1062,6 +1151,14 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
     }
   `,
   `
+    :root {
+      --lucide-select-chevron: ${LUCIDE_CHEVRON_DOWN_DARK};
+      --lucide-select-chevron-hover: ${LUCIDE_CHEVRON_DOWN_DARK_HOVER};
+    }
+    :root[data-theme="light"] {
+      --lucide-select-chevron: ${LUCIDE_CHEVRON_DOWN_LIGHT};
+      --lucide-select-chevron-hover: ${LUCIDE_CHEVRON_DOWN_LIGHT_HOVER};
+    }
     #cd-boot-curtain {
       position: fixed !important;
       inset: 0 !important;
@@ -1090,7 +1187,69 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
   return `
     (() => {
       if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+      if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
       if (!window.__UIT_NAV_ICONS__)         { window.__UIT_NAV_ICONS__ = ${JSON.stringify(ASSETS.navIcons)}; }
+      if (!window.__createLucideIcon) {
+        window.__createLucideIcon = (name, customAttrs = {}) => {
+          const iconNode = window.__UIT_LUCIDE_ICONS__?.[name];
+          if (!Array.isArray(iconNode)) return null;
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const buildEl = ([tag, attrs, children]) => {
+            const el = document.createElementNS(svgNS, tag);
+            if (attrs) {
+              Object.keys(attrs).forEach((k) => {
+                if (attrs[k] !== undefined && attrs[k] !== null) {
+                  el.setAttribute(k, String(attrs[k]));
+                }
+              });
+            }
+            if (Array.isArray(children)) {
+              children.forEach((c) => el.appendChild(buildEl(c)));
+            }
+            return el;
+          };
+          const mergedAttrs = {
+            xmlns: svgNS,
+            width: 24,
+            height: 24,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 2,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'data-lucide': name,
+            ...customAttrs
+          };
+          if (!('aria-hidden' in mergedAttrs) && !('aria-label' in mergedAttrs) && !('role' in mergedAttrs) && !('title' in mergedAttrs)) {
+            mergedAttrs['aria-hidden'] = 'true';
+          }
+          const cls = ['lucide', 'lucide-' + name];
+          if (mergedAttrs.class) {
+            String(mergedAttrs.class).split(/\\s+/).forEach((c) => {
+              if (c && !cls.includes(c)) cls.push(c);
+            });
+          }
+          mergedAttrs.class = cls.join(' ');
+          return buildEl(['svg', mergedAttrs, iconNode]);
+        };
+      }
+      if (!window.__hydrateLucideIcons) {
+        window.__hydrateLucideIcons = (root = document) => {
+          if (!root || typeof root.querySelectorAll !== 'function') return;
+          root.querySelectorAll('[data-lucide]').forEach((el) => {
+            if (el.tagName && el.tagName.toLowerCase() === 'svg') return;
+            const name = el.getAttribute('data-lucide');
+            if (!name) return;
+            const attrs = {};
+            Array.from(el.attributes).forEach((attr) => {
+              if (attr.name !== 'data-lucide') attrs[attr.name] = attr.value;
+            });
+            const svg = window.__createLucideIcon(name, attrs);
+            if (svg) el.replaceWith(svg);
+          });
+        };
+      }
       if (!window.__UIT_TITLEBAR_HTML__)     { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
       if (!window.__UIT_BOOT_CURTAIN_HTML__) { window.__UIT_BOOT_CURTAIN_HTML__ = ${JSON.stringify(ASSETS.bootCurtainHtml)}; }
       if (!window.__UIT_DEFAULT_SETTINGS__)  { window.__UIT_DEFAULT_SETTINGS__ = ${JSON.stringify(DEFAULT_SETTINGS)}; }
@@ -1132,6 +1291,12 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
             ['shader', 'css'].includes(expDefaults.funLootboxLens)
           ) {
             localStorage.setItem('uit_cfg_fun_lootbox_lens', expDefaults.funLootboxLens);
+          }
+          if (
+            localStorage.getItem('uit_cfg_fun_no_class_confetti') === null &&
+            expDefaults.funNoClassConfetti
+          ) {
+            localStorage.setItem('uit_cfg_fun_no_class_confetti', '1');
           }
 
           const defaultMode = ['light', 'dark', 'system'].includes(defaults.colorScheme)
@@ -1424,6 +1589,9 @@ function getEarlyBootstrapScript(useCustomShell, themeState = null) {
           titlebar = document.getElementById('cd-titlebar');
         } else if (titlebar && titlebar.parentElement !== target) {
           target.appendChild(titlebar);
+        }
+        if (titlebar && window.__hydrateLucideIcons) {
+          window.__hydrateLucideIcons(titlebar);
         }
         const iconEl = document.getElementById('cd-titlebar-icon');
         if (iconEl) {
@@ -1880,6 +2048,7 @@ function injectCustomUI(webContents) {
         if (!window.__UIT_TITLEBAR_HTML__)     { window.__UIT_TITLEBAR_HTML__ = ${JSON.stringify(ASSETS.titlebarHtml)}; }
         if (!window.__UIT_CONFIG_MODAL_HTML__) { window.__UIT_CONFIG_MODAL_HTML__ = ${JSON.stringify(ASSETS.configModalHtml)}; }
         if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+        if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
         window.__UIT_DEFAULT_SETTINGS__ = ${JSON.stringify(DEFAULT_SETTINGS)};
         if (window.__updateCustomRouteState) {
           window.__updateCustomRouteState();
@@ -1919,6 +2088,7 @@ function injectCustomUI(webContents) {
       if (!window.__UIT_TKB_HTML__)          { window.__UIT_TKB_HTML__ = ${JSON.stringify(ASSETS.tkbHtml)}; }
       if (!window.__UIT_DIEM_REN_LUYEN_HTML__) { window.__UIT_DIEM_REN_LUYEN_HTML__ = ${JSON.stringify(ASSETS.diemRenLuyenHtml)}; }
       if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
+      if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
       if (!window.__UIT_NAV_ICONS__)         { window.__UIT_NAV_ICONS__ = ${JSON.stringify(ASSETS.navIcons)}; }
       if (!window.__UIT_APP_VERSION__)       { window.__UIT_APP_VERSION__ = ${JSON.stringify(appVersion)}; }
       if (!window.__UIT_SEARCH_ITEMS__)      { window.__UIT_SEARCH_ITEMS__ = ${JSON.stringify(ASSETS.searchItems)}; }
@@ -1946,6 +2116,10 @@ function injectCustomUI(webContents) {
         ${ASSETS.lootboxLensShaderJs}
         ${ASSETS.lootboxLensCssJs}
         ${ASSETS.gradeLootboxJs}
+      }
+      if (!window.__uitNoClassConfettiInjected) {
+        window.__uitNoClassConfettiInjected = true;
+        ${ASSETS.noClassConfettiJs}
       }
     })();
   `;

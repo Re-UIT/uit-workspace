@@ -9,10 +9,13 @@
   const RETURN_ROUTE_TTL_MS = 10 * 60 * 1000;
   const DRL_ASSET_BASE = 'https://drl.uit.edu.vn';
   const DRL_ROUTE = '/sinh-vien/diem-ren-luyen';
-  const CHEVRON_SVG =
-    '<svg class="cd-drl-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" ' +
-    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="m9 18 6-6-6-6"></path></svg>';
+  const createChevronIcon = () =>
+    window.__createLucideIcon?.('chevron-right', {
+      width: 16,
+      height: 16,
+      'stroke-width': 2,
+      class: 'cd-drl-chevron'
+    });
 
   let isFetching = false;
   let hasVisibleContent = false;
@@ -341,7 +344,8 @@
 
       const summary = document.createElement('summary');
       summary.className = 'cd-drl-accordion-summary';
-      summary.insertAdjacentHTML('afterbegin', CHEVRON_SVG);
+      const chevron = createChevronIcon();
+      if (chevron) summary.appendChild(chevron);
 
       const titleSpan = document.createElement('span');
       titleSpan.className = 'cd-drl-accordion-title';
@@ -1000,6 +1004,7 @@
       customView = document.createElement('div');
       customView.id = 'cd-drl-view';
       customView.innerHTML = window.__UIT_DIEM_REN_LUYEN_HTML__;
+      window.__hydrateLucideIcons?.(customView);
       reactRightColumn.appendChild(customView);
 
       // A fresh view starts empty even if a previous instance had content.

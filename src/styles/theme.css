@@ -1,6 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..24,400,0,0&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,400..800;1,400..800&display=swap");
 
 /* ============================================================
    DARK THEME
@@ -28,9 +26,8 @@
 
   /* ---------- CONTRAST: chữ và icon ---------- */
   --contrast-high: #DCE4F2;      /* Chữ chính: tiêu đề, giá trị lớn, nội dung quan trọng */
-  --contrast-mid: #8C9BB8;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
-  --contrast-low: #5F6F8C;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover) */
-  --contrast-disabled: #1C2A47;  /* Chữ/icon bị vô hiệu hóa (không thể nhấn) */
+  --contrast-mid: #A0AEC8;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ, placeholder */
+  --contrast-low: #7D8DAA;       /* Chữ mờ: gợi ý, timestamp, icon mặc định (chưa hover), trạng thái vô hiệu hóa */
 
   /* Chữ nằm trên nền fill-inverse (nền sáng) */
   --contrast-inverse-high: #070C18; /* Chữ chính trên nền đảo màu */
@@ -96,8 +93,7 @@
   /* ---------- CONTRAST ---------- */
   --contrast-high: #0F1A2E;      /* Chữ chính */
   --contrast-mid: #475775;       /* Chữ phụ: nhãn, diễn giải, trục biểu đồ */
-  --contrast-low: #6B7A96;       /* Chữ mờ, icon mặc định */
-  --contrast-disabled: #C5D2E8;  /* Chữ/icon bị vô hiệu hóa */
+  --contrast-low: #6B7A96;       /* Chữ mờ, icon mặc định, trạng thái vô hiệu hóa */
 
   --contrast-inverse-high: #FFFFFF; /* Chữ chính trên nền fill-inverse (nền tối) */
   --contrast-inverse-mid: #B4C0D6;  /* Chữ phụ trên nền đảo màu */
@@ -133,7 +129,7 @@
 }
 
 /* ============================================================
-   3. ALIAS TẠM CHO BIẾN CŨ (xoá dần khi refactor từng file CSS)
+   3. ALIAS TẠM CHO BIẾN CŨ (xóa dần khi refactor từng file CSS)
    ============================================================ */
 :root {
   --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
@@ -141,25 +137,25 @@
   --font-mono:
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
-  /* Base colors */
+  /* Màu nền cơ bản */
   --col-bg: var(--fill-1);
   --col-pri-bg: var(--fill-1);
   --col-pri-box: var(--fill-2);
   --col-sec-box: var(--fill-3);
   --col-out-box: var(--line-1);
 
-  /* Navigation & Header */
+  /* Điều hướng và header */
   --col-pri-nav: var(--fill-1);
   --col-sec-nav: var(--fill-3);
   --col-out-nav: var(--line-1);
 
-  /* Titlebar */
+  /* Thanh tiêu đề cửa sổ */
   --col-titlebar-bg: var(--fill-0);
   --col-titlebar-border: var(--line-1);
   --shadow-titlebar: var(--shadow-nav);
   --col-titlebar-text: var(--contrast-high);
 
-  /* Titlebar Buttons & Window Controls */
+  /* Nút thanh tiêu đề và điều khiển cửa sổ */
   --col-titlebar-btn-bg: transparent;
   --col-titlebar-btn-text: var(--contrast-mid);
   --col-titlebar-btn-hover-bg: color-mix(
@@ -177,7 +173,7 @@
   --col-titlebar-btn-toggled: var(--accent);
   --col-titlebar-overlay-symbol: var(--contrast-mid);
 
-  /* Titlebar Search Bar */
+  /* Thanh tìm kiếm trên thanh tiêu đề */
   --col-titlebar-search-bg: color-mix(
     in srgb,
     var(--contrast-high) 7%,
@@ -196,7 +192,7 @@
   --col-titlebar-search-icon: var(--contrast-low);
   --col-titlebar-search-focus-accent: var(--accent-border);
 
-  /* Titlebar Dropdowns & Menus */
+  /* Menu thả xuống trên thanh tiêu đề */
   --col-titlebar-menu-bg: var(--fill-2);
   --col-titlebar-menu-sec-bg: var(--fill-3);
   --col-titlebar-menu-border: var(--line-2);
@@ -228,23 +224,23 @@
     transparent
   );
 
-  /* Shortcut Widgets */
+  /* Khối lối tắt */
   --col-pri-widget: var(--fill-3);
   --col-sec-widget: var(--fill-4);
 
-  /* Typography */
+  /* Màu chữ */
   --col-pri-text: var(--contrast-high);
   --col-sec-text: var(--contrast-mid);
   --col-head-text: var(--contrast-high);
   --col-hi-text: var(--contrast-high);
 
-  /* Accents */
+  /* Màu nhấn */
   --col-accent: var(--accent);
   --col--accent: var(--accent);
   --col-accent-soft: var(--accent-bg);
   --col-danger: var(--red);
 
-  /* Notification / Announcement Card */
+  /* Thẻ thông báo */
   --col-pri-notification: color-mix(
     in srgb,
     var(--yellow) var(--hue-bg-pct),
@@ -258,30 +254,19 @@
   --col-accent-notification: var(--yellow);
   --col-text-notification: var(--yellow-contrast);
 
-  /* Scrollbar & Schedule Dots */
+  /* Thanh cuộn và chấm trạng thái lịch học */
   --col-accent-scroll: var(--line-3);
   --dot-ongoing: var(--green);
   --dot-completed: var(--red);
   --dot-upcoming: var(--contrast-mid);
 }
 
-/* Titlebar icon */
+/* Biểu tượng trên thanh tiêu đề */
 #cd-titlebar-icon {
   filter: var(--filter-titlebar-icon, none);
 }
 
-.cd-ms-icon {
-  font-size: 18px;
-  width: 1em;
-  height: 1em;
-  flex-shrink: 0;
-}
-
-.cd-nav-ms {
-  font-size: 18px;
-}
-
-/* Typography roles */
+/* Vai trò phông chữ */
 body {
   font-family: var(--font-sans);
 }
@@ -305,7 +290,7 @@ samp {
   font-family: var(--font-mono);
 }
 
-/* Apply Space Grotesk & JetBrains Mono to visible Portal elements */
+/* Áp dụng phông tiêu đề và mono cho các thành phần hiển thị trên cổng thông tin */
 #cd-user-name,
 #cd-user-card .cd-user-name,
 .cd-user-name,
@@ -327,12 +312,11 @@ samp {
   font-family: var(--font-mono) !important;
 }
 
-/* === Font roles (Koha) === */
+/* Khai báo vai trò phông chữ mở rộng */
 :root {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-heading: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Noto Serif Display", Georgia, serif;
 }
 body {
   font-family: var(--font-sans);
@@ -366,7 +350,7 @@ samp,
   font-variant-numeric: tabular-nums;
 }
 
-/* Apply JetBrains Mono to real stat value selector */
+/* Số liệu thống kê và MSSV dùng phông mono dạng số đều cột */
 .cd-user-stat-value,
 .cd-gpa-value-row .cd-user-stat-value,
 #cd-user-mssv,

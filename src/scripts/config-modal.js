@@ -9,7 +9,8 @@
     maskStats: 'uit_cfg_mask_stats',
     contentProtection: 'uit_cfg_content_protection',
     funLootbox: 'uit_cfg_fun_lootbox',
-    funLootboxLens: 'uit_cfg_fun_lootbox_lens'
+    funLootboxLens: 'uit_cfg_fun_lootbox_lens',
+    funNoClassConfetti: 'uit_cfg_fun_no_class_confetti'
   };
 
   const getDefaultSettings = () => {
@@ -31,7 +32,8 @@
         funLootbox: Boolean(raw?.experimental?.funLootbox),
         funLootboxLens: ['shader', 'css'].includes(raw?.experimental?.funLootboxLens)
           ? raw.experimental.funLootboxLens
-          : 'shader'
+          : 'shader',
+        funNoClassConfetti: Boolean(raw?.experimental?.funNoClassConfetti)
       }
     };
   };
@@ -114,6 +116,11 @@
     if (stored === 'shader' || stored === 'css') return stored;
     return getDefaultSettings().experimental.funLootboxLens;
   };
+  const isFunNoClassConfettiEnabled = () =>
+    readBoolSetting(
+      STORAGE_KEYS.funNoClassConfetti,
+      getDefaultSettings().experimental.funNoClassConfetti
+    );
   const isContentProtectionEnabled = () => {
     const stored = localStorage.getItem(STORAGE_KEYS.contentProtection);
     if (stored === null) {
@@ -211,6 +218,7 @@
     document.body.classList.toggle('cd-mask-unmodified-avatar', maskEnabled && !avatarModified);
     document.body.classList.toggle('cd-mask-unmodified-meta', maskEnabled && !metaModified);
     document.body.classList.toggle('cd-fun-lootbox-enabled', isFunLootboxEnabled());
+    document.body.classList.toggle('cd-fun-confetti-enabled', isFunNoClassConfettiEnabled());
   };
 
   // Hook navigator.mediaDevices.getDisplayMedia in renderer
@@ -555,6 +563,7 @@
       document.documentElement.insertAdjacentHTML('beforeend', window.__UIT_CONFIG_MODAL_HTML__);
       overlay = document.getElementById('cd-config-modal-overlay');
     }
+    if (overlay) window.__hydrateLucideIcons?.(overlay);
     if (!overlay || overlay.dataset.bound === '1') return overlay;
     overlay.dataset.bound = '1';
 
@@ -593,6 +602,7 @@
     const funLootboxInput = document.getElementById('cd-cfg-fun-lootbox');
     const lootboxLensBox = document.getElementById('cd-cfg-lootbox-lens-box');
     const funLootboxLensSelect = document.getElementById('cd-cfg-fun-lootbox-lens');
+    const funConfettiInput = document.getElementById('cd-cfg-fun-confetti');
 
     funLootboxInput?.addEventListener('change', () => {
       const enabled = funLootboxInput.checked;
@@ -607,6 +617,21 @@
       const mode = funLootboxLensSelect.value === 'css' ? 'css' : 'shader';
       localStorage.setItem(STORAGE_KEYS.funLootboxLens, mode);
       window.__syncGradeLootboxButton?.();
+    });
+
+    funConfettiInput?.addEventListener('change', () => {
+      const enabled = funConfettiInput.checked;
+      localStorage.setItem(STORAGE_KEYS.funNoClassConfetti, enabled ? '1' : '0');
+      syncBodyPrivacyClasses();
+      const switchRect = funConfettiInput.closest('.cd-switch')?.getBoundingClientRect();
+      const origin = switchRect
+        ? {
+            originX: switchRect.left + switchRect.width * 0.5,
+            originY: switchRect.top + switchRect.height * 0.5,
+            preview: true
+          }
+        : { preview: true };
+      window.__syncNoClassConfettiSetting?.(enabled, origin);
     });
 
     let programmaticTargetId = '';
@@ -983,6 +1008,7 @@
         syncNativeContentProtection(isContentProtectionEnabled());
         refreshProfileView();
         window.__syncGradeLootboxButton?.();
+        window.__syncNoClassConfettiSetting?.(isFunNoClassConfettiEnabled());
         await syncModalValues();
 
         if (restartBanner && initialHardwareAccel !== null && res?.appConfig) {
@@ -1018,6 +1044,7 @@
     const funLootboxInput = document.getElementById('cd-cfg-fun-lootbox');
     const lootboxLensBox = document.getElementById('cd-cfg-lootbox-lens-box');
     const funLootboxLensSelect = document.getElementById('cd-cfg-fun-lootbox-lens');
+    const funConfettiInput = document.getElementById('cd-cfg-fun-confetti');
 
     if (semiAnonInput) semiAnonInput.checked = semiEnabled;
     if (anonEditorBox) anonEditorBox.hidden = !semiEnabled;
@@ -1028,6 +1055,7 @@
     if (funLootboxInput) funLootboxInput.checked = funLootboxEnabled;
     if (lootboxLensBox) lootboxLensBox.hidden = !funLootboxEnabled;
     if (funLootboxLensSelect) funLootboxLensSelect.value = getFunLootboxLens();
+    if (funConfettiInput) funConfettiInput.checked = isFunNoClassConfettiEnabled();
     syncAnonLockState();
 
     const hideSidebarInput = document.getElementById('cd-cfg-hide-sidebar');
@@ -1117,6 +1145,7 @@
       lastFocusedElement.focus();
     }
     lastFocusedElement = null;
+    window.__onConfigModalClosed?.();
   };
 
   window.__uitConfig = {

@@ -514,94 +514,25 @@
     });
   };
 
-    const NAV_MATERIAL_SHARP_MAP = {
-    home: 'home',
-    user: 'person',
-    calendar: 'calendar_month',
-    users: 'group',
-    chart: 'bar_chart',
-    'clipboard-check': 'assignment_turned_in',
-    'graduation-cap': 'school',
-    flask: 'science',
-    wallet: 'account_balance_wallet',
-    folder: 'folder',
-    'heart-pulse': 'monitor_heart',
-    'clipboard-list': 'assignment',
-    'life-buoy': 'support',
-    award: 'workspace_premium',
-    'calendar-check': 'event_available',
-    'calendar-clock': 'schedule',
-    'file-search': 'find_in_page',
-    eye: 'visibility',
-    clock: 'schedule',
-    gift: 'redeem',
-    'book-open': 'menu_book',
-    'file-text': 'description',
-    'badge-check': 'verified',
-    'file-spreadsheet': 'table_chart',
-    car: 'directions_car',
-    'map-pin': 'location_on',
-    stethoscope: 'medical_services',
-    'pause-circle': 'pause_circle',
-    'shield-check': 'verified_user',
-    newspaper: 'newspaper',
-    flag: 'flag'
-  };
-
-  const createMaterialSharpEl = (glyph, extraClass = "") => {
-    const span = document.createElement('span');
-    span.className = `material-symbols-sharp cd-ms-icon${extraClass ? ' ' + extraClass : ''}`;
-    span.setAttribute('aria-hidden', 'true');
-    span.textContent = glyph;
-    return span;
-  };
-  const isMaterialSharpReady = () => {
-    try {
-      if (!document.fonts) return false;
-      for (const face of document.fonts) {
-        const family = String(face.family || '').replace(/^["']|["']$/g, '').trim();
-        if (family === 'Material Symbols Sharp' && face.status === 'loaded') {
-          return true;
-        }
-      }
-      return false;
-    } catch {
-      return false;
-    }
-  };
-
-const renderSidebarIcons = () => {
+  const renderSidebarIcons = () => {
     const icons = window.__UIT_NAV_ICONS__ || {};
-    const fontReady = isMaterialSharpReady();
     document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((slot) => {
       const key = slot.getAttribute('data-icon');
-      const glyph = NAV_MATERIAL_SHARP_MAP[key];
-      if (fontReady && glyph) {
-        if (slot.dataset.iconRendered === 'sharp') return;
-        slot.textContent = "";
-        slot.appendChild(createMaterialSharpEl(glyph, 'cd-nav-ms'));
-        slot.dataset.iconRendered = 'sharp';
+      if (slot.dataset.iconRendered === `lucide:${key}`) return;
+      const svg = typeof window.__createLucideIcon === 'function'
+        ? window.__createLucideIcon(key, { width: 18, height: 18, 'stroke-width': 1.8 })
+        : null;
+      if (svg) {
+        slot.replaceChildren(svg);
+        slot.dataset.iconRendered = `lucide:${key}`;
         return;
       }
       const markup = icons[key];
-      if (markup && slot.dataset.iconRendered !== 'svg') {
+      if (markup) {
         slot.innerHTML = markup;
-        slot.dataset.iconRendered = 'svg';
+        slot.dataset.iconRendered = `lucide:${key}`;
       }
     });
-    if (!fontReady && document.fonts && !window.__cdIconFontRetryBound) {
-      window.__cdIconFontRetryBound = true;
-      const retryUpgrade = () => {
-        if (!isMaterialSharpReady()) return;
-        document.querySelectorAll('#cd-sidebar .cd-nav-icon[data-icon]').forEach((s) => delete s.dataset.iconRendered);
-        renderSidebarIcons();
-      };
-      document.fonts.ready?.then(retryUpgrade).catch(() => {});
-      document.fonts.addEventListener?.('loadingdone', retryUpgrade);
-      try {
-        document.fonts.load('400 20px "Material Symbols Sharp"').then(retryUpgrade).catch(() => {});
-      } catch {}
-    }
   };
 
   const TKB_HEADER_BTN_CLASS =
@@ -647,12 +578,11 @@ const renderSidebarIcons = () => {
           <a class="hover:text-foreground transition-colors" href="/sinh-vien">Cổng Sinh viên</a>
         </span>
         <span class="flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right mx-1 h-3 w-3" aria-hidden="true">
-            <path d="m9 18 6-6-6-6"></path>
-          </svg>
+          <i data-lucide="chevron-right" class="mx-1 h-3 w-3"></i>
           <span aria-current="page" class="text-foreground">Hồ sơ cá nhân</span>
         </span>
       `;
+      window.__hydrateLucideIcons?.(breadcrumbNav);
     }
 
     let headerRow = headerEl.querySelector('#cd-hoso-header-row');
@@ -1505,6 +1435,8 @@ const renderSidebarIcons = () => {
     }
 
     if (!titlebar) return;
+
+    window.__hydrateLucideIcons?.(titlebar);
 
     if (titlebar.dataset.bound !== '1') {
       titlebar.dataset.bound = '1';

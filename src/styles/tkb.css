@@ -1,11 +1,11 @@
-/* Hide the "Đề cương" badge/link container inside native weekly schedule items if ever rendered */
+/* Ẩn liên kết tải đề cương mặc định trong lịch tuần gốc của portal */
 body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan"] [style*="grid-area"] div:has(> a[aria-label="Tải đề cương môn học"]),
 body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan"] [style*="grid-area"] div:has(> a[download]),
 body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan"] [style*="grid-area"] a[aria-label="Tải đề cương môn học"] {
   display: none !important;
 }
 
-/* Custom /sinh-vien/tkb Workspace Tokens (Solid Google Calendar Palettes) */
+/* Bảng màu môn học trên trang thời khóa biểu */
 :root,
 [data-theme="dark"] {
   --cd-tkb-pal-0-bg: #4b96d2;
@@ -72,13 +72,13 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 #cd-tkb-view {
+  box-sizing: border-box;
   padding: 24px 32px;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: var(--col-pri-text);
+  background-color: transparent;
   user-select: none;
   -webkit-user-drag: none;
-  box-sizing: border-box;
-  background-color: transparent;
 }
 
 #cd-tkb-view *,
@@ -87,7 +87,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   box-sizing: border-box;
 }
 
-/* Two-Column Workspace Shell */
+/* Khung bố cục hai cột */
 .cd-tkb-shell {
   display: flex;
   align-items: flex-start;
@@ -102,13 +102,13 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-main {
-  flex: 1 1 0;
-  min-width: 0;
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 16px;
-  container-type: inline-size;
   container-name: tkb-main;
+  container-type: inline-size;
+  min-width: 0;
 }
 
 @media (max-width: 1120px) {
@@ -123,7 +123,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   }
 }
 
-/* Top Workspace Toolbar */
+/* Thanh công cụ trên cùng */
 .cd-tkb-topbar {
   display: flex;
   flex-direction: column;
@@ -132,47 +132,47 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-topbar-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px 16px;
 }
 
 .cd-tkb-topbar-subrow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px 14px;
 }
 
 .cd-tkb-topbar-subleft {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
 .cd-tkb-topbar-subright {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-left: auto;
 }
 
 .cd-tkb-topbar-left {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   min-width: 0;
 }
 
 .cd-tkb-title-group {
   display: flex;
-  align-items: baseline;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 12px;
 }
 
@@ -180,9 +180,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--col-head-text);
-  line-height: 1.25;
 }
 
 .cd-tkb-nav-group {
@@ -193,19 +193,19 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-icon-btn,
 .cd-tkb-pill-btn {
-  height: 36px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-pri-box);
-  color: var(--col-pri-text);
-  border-radius: 999px;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  height: 36px;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
+  color: var(--col-pri-text);
+  background-color: var(--col-pri-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 999px;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-icon-btn {
@@ -225,9 +225,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-icon-btn:hover,
 .cd-tkb-pill-btn:hover {
+  color: var(--col-head-text);
   background-color: var(--col-sec-box);
   border-color: var(--col-accent);
-  color: var(--col-head-text);
 }
 
 .cd-tkb-icon-btn:active,
@@ -237,12 +237,12 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-topbar-right {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
-/* Semester & Year Filter Selects */
+/* Bộ lọc học kỳ và năm học */
 .cd-tkb-filter-group {
   display: inline-flex;
   align-items: center;
@@ -252,69 +252,66 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-select {
   height: 36px;
   padding: 0 30px 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-pri-box);
-  color: var(--col-pri-text);
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--col-sec-text) 50%),
-    linear-gradient(135deg, var(--col-sec-text) 50%, transparent 50%);
-  background-position:
-    calc(100% - 15px) 50%,
-    calc(100% - 10px) 50%;
-  background-size: 5px 5px, 5px 5px;
+  color: var(--col-pri-text);
+  background-color: var(--col-pri-box);
+  background-image: var(--lucide-select-chevron);
+  background-position: calc(100% - 10px) 50%;
+  background-size: 14px 14px;
   background-repeat: no-repeat;
+  border: 1px solid var(--col-out-box);
+  border-radius: 8px;
+  outline: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .cd-tkb-select:hover,
 .cd-tkb-select:focus {
-  border-color: var(--col-accent);
-  background-color: var(--col-sec-box);
   color: var(--col-head-text);
+  background-color: var(--col-sec-box);
+  background-image: var(--lucide-select-chevron-hover);
+  border-color: var(--col-accent);
 }
 
-/* View Switcher Segmented Control */
+/* Thanh chuyển chế độ xem */
 .cd-tkb-view-tabs {
-  height: 36px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  height: 36px;
   padding: 3px;
-  border-radius: 10px;
   background-color: var(--col-pri-box);
   border: 1px solid var(--col-out-box);
+  border-radius: 10px;
 }
 
 .cd-tkb-tab-btn {
-  height: 28px;
-  padding: 0 13px;
-  border: none;
-  border-radius: 7px;
-  background-color: transparent;
-  color: var(--col-sec-text);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
+  height: 28px;
+  padding: 0 13px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--col-sec-text);
   white-space: nowrap;
+  background-color: transparent;
+  border: none;
+  border-radius: 7px;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-tab-btn svg {
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
-  flex-shrink: 0;
 }
 
 .cd-tkb-tab-btn:hover {
@@ -322,12 +319,12 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-tab-btn.is-active {
-  background-color: var(--col-sec-box);
   color: var(--col-accent);
+  background-color: var(--col-sec-box);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-/* Action Buttons (Syllabus, Google Calendar, Guide) */
+/* Cụm nút thao tác (Đề cương, Google Calendar, Hướng dẫn) */
 .cd-tkb-actions {
   display: inline-flex;
   align-items: center;
@@ -336,59 +333,59 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-action-btn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-pri-box);
-  color: var(--col-pri-text);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  cursor: pointer;
-  white-space: nowrap;
+  height: 36px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--col-pri-text);
   text-decoration: none;
+  white-space: nowrap;
+  background-color: var(--col-pri-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 999px;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-action-btn svg {
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
-  flex-shrink: 0;
 }
 
 .cd-tkb-action-btn:hover {
+  color: var(--col-head-text);
   background-color: var(--col-sec-box);
   border-color: var(--col-accent);
-  color: var(--col-head-text);
 }
 
 .cd-tkb-action-btn:disabled,
 .cd-tkb-action-btn:disabled:hover {
-  opacity: 0.55;
-  cursor: not-allowed;
+  color: var(--col-pri-text);
   background-color: var(--col-pri-box);
   border-color: var(--col-out-box);
-  color: var(--col-pri-text);
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .cd-tkb-action-btn.cd-tkb-action-primary {
+  color: var(--col-pri-bg);
   background-color: var(--col-head-text);
   border-color: var(--col-head-text);
-  color: var(--col-pri-bg);
 }
 
 .cd-tkb-action-btn.cd-tkb-action-primary:hover {
-  opacity: 0.9;
+  color: var(--col-pri-bg);
   background-color: var(--col-accent);
   border-color: var(--col-accent);
-  color: var(--col-pri-bg);
+  opacity: 0.9;
 }
 
-/* Topbar responsiveness follows the main column width (which changes with the aside). */
+/* Thu gọn thanh công cụ theo độ rộng cột chính */
 @container tkb-main (max-width: 560px) {
 
   .cd-tkb-action-btn span {
@@ -396,9 +393,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   }
 
   .cd-tkb-action-btn {
+    justify-content: center;
     width: 36px;
     padding: 0;
-    justify-content: center;
   }
 
   .cd-tkb-topbar-subleft,
@@ -416,9 +413,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   }
 
   .cd-tkb-topbar-subright {
-    margin-left: 0;
     flex-direction: column;
     align-items: stretch;
+    margin-left: 0;
   }
 
   .cd-tkb-view-tabs {
@@ -431,12 +428,12 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   }
 }
 
-/* Grid Secondary Toolbar */
+/* Thanh trạng thái lọc phía trên lưới lịch */
 .cd-tkb-grid-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -447,48 +444,54 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-grid-status-chips {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
 .cd-tkb-filter-chip {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--col-accent) 45%, var(--col-out-box));
-  background-color: var(--col-accent-soft);
-  color: var(--col-accent);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.cd-tkb-holiday-chip {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid var(--col-out-notification);
-  background-color: var(--col-pri-notification);
-  color: var(--col-text-notification);
-  font-size: 0.78rem;
-  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  height: 28px;
+  padding: 0 9px 0 11px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--col-accent);
+  background-color: var(--col-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--col-accent) 45%, var(--col-out-box));
+  border-radius: 999px;
+  cursor: pointer;
 }
 
-/* Weekly Schedule Canvas (blends directly into page background) */
+.cd-tkb-filter-chip-x {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+}
+
+.cd-tkb-holiday-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--col-text-notification);
+  background-color: var(--col-pri-notification);
+  border: 1px solid var(--col-out-notification);
+  border-radius: 999px;
+}
+
+/* Khung lưới lịch tuần trên nền trang */
 .cd-tkb-calendar-card {
+  overflow: visible;
   background-color: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
-  overflow: visible;
 }
 
 .cd-tkb-grid-scroll {
@@ -500,10 +503,10 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  padding: 2px 2px 12px 0;
-  border-bottom: none;
-  background-color: transparent;
   min-width: 620px;
+  padding: 2px 2px 12px 0;
+  background-color: transparent;
+  border-bottom: none;
 }
 
 .cd-tkb-panel {
@@ -521,9 +524,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   padding: 0 10px 0 0;
   font-size: 0.72rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--col-sec-text);
+  text-transform: uppercase;
   opacity: 0.75;
 }
 
@@ -535,20 +538,20 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-day-pill {
-  border: 1px solid transparent;
-  background-color: var(--col-pri-box);
-  color: var(--col-head-text);
-  border-radius: 10px;
-  padding: 9px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-family: inherit;
-  cursor: pointer;
   min-width: 0;
+  padding: 9px 8px;
+  font-family: inherit;
+  color: var(--col-head-text);
+  background-color: var(--col-pri-box);
+  border: 1px solid transparent;
+  border-radius: 10px;
   box-shadow: none;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  cursor: pointer;
 }
 [data-theme="light"] .cd-tkb-day-pill {
   background-color: transparent;
@@ -560,25 +563,25 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-day-pill.is-selected:not(.is-today) {
-  background-color: var(--col-sec-box);
   color: var(--col-accent);
+  background-color: var(--col-sec-box);
 }
 [data-theme="light"] .cd-tkb-day-pill.is-selected:not(.is-today) {
+  color: var(--col-accent);
   background-color: var(--col-accent-soft);
   border-color: var(--col-accent);
-  color: var(--col-accent);
 }
 
 .cd-tkb-day-pill.is-today {
+  color: var(--col-pri-bg);
   background-color: var(--col-accent);
   border-color: var(--col-accent);
-  color: var(--col-pri-bg);
   box-shadow: none;
 }
 
 .cd-tkb-day-pill.is-holiday:not(.is-today) {
-  border-color: var(--col-out-notification);
   background-color: var(--col-pri-notification);
+  border-color: var(--col-out-notification);
 }
 
 .cd-tkb-day-name {
@@ -589,25 +592,25 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-day-num {
   font-size: 0.86rem;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .cd-tkb-day-holiday {
+  padding: 1px 6px;
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background-color: rgba(245, 158, 11, 0.22);
   color: var(--col-text-notification);
+  background-color: rgba(245, 158, 11, 0.22);
+  border-radius: 999px;
 }
 
-/* Time Grid Body */
+/* Thân lưới thời gian */
 .cd-tkb-grid-body {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
-  padding: 4px 2px 8px 0;
   min-width: 620px;
+  padding: 4px 2px 8px 0;
 }
 
 .cd-tkb-time-axis {
@@ -617,22 +620,22 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-time-tick {
   position: absolute;
-  left: 0;
   right: 10px;
-  transform: translateY(-50%);
-  text-align: right;
+  left: 0;
   font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--col-sec-text);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
   line-height: 1;
+  color: var(--col-sec-text);
+  text-align: right;
+  transform: translateY(-50%);
 }
 
 .cd-tkb-columns-wrap {
   position: relative;
   height: var(--cd-tkb-grid-height, 610px);
-  border: none;
   background: transparent;
+  border: none;
 }
 
 .cd-tkb-hour-lines {
@@ -643,16 +646,16 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-break-band {
   position: absolute;
-  left: 0;
   right: 0;
-  border-radius: 10px;
+  left: 0;
   background-color: color-mix(in srgb, var(--col-pri-box) 26%, transparent);
+  border-radius: 10px;
 }
 
 .cd-tkb-hour-line {
   position: absolute;
-  left: 0;
   right: 0;
+  left: 0;
   border-top: 2px dashed color-mix(in srgb, var(--col-out-box) 55%, transparent);
 }
 [data-theme="light"] .cd-tkb-hour-line {
@@ -671,9 +674,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-day-col {
   position: relative;
   height: 100%;
-  border-radius: 12px;
-  border: none;
   background-color: transparent;
+  border: none;
+  border-radius: 12px;
   box-shadow: none;
   transition: background-color 0.15s ease;
 }
@@ -694,17 +697,17 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   background-color: color-mix(in srgb, var(--col-pri-notification) 42%, transparent);
 }
 
-/* Live Current Time Indicator */
+/* Đường vạch thời gian thực hiện tại */
 .cd-tkb-now-line {
   position: absolute;
-  left: 0;
   right: 0;
-  height: 2px;
-  background-color: var(--col-danger);
+  left: 0;
   z-index: 6;
-  pointer-events: none;
   display: flex;
   align-items: center;
+  height: 2px;
+  background-color: var(--col-danger);
+  pointer-events: none;
 }
 
 .cd-tkb-now-line[hidden] {
@@ -714,53 +717,53 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-now-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background-color: var(--col-danger);
   margin-left: -4px;
+  background-color: var(--col-danger);
+  border-radius: 50%;
 }
 
 .cd-tkb-now-badge {
   position: absolute;
   left: -48px;
-  font-size: 0.68rem;
-  font-weight: 700;
   padding: 1px 5px;
-  border-radius: 6px;
-  background-color: var(--col-danger);
-  color: #ffffff;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--col-danger);
+  border-radius: 6px;
 }
 
-/* Event Cards inside Grid (Solid Google Calendar Style) */
+/* Thẻ lớp học trên lưới thời khóa biểu */
 .cd-tkb-event-card {
   position: absolute;
-  border: 1px solid var(--cd-tkb-ev-border, transparent);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cd-tkb-ev-bg, var(--col-sec-box)) 84%, #ffffff) 0%,
-    var(--cd-tkb-ev-bg, var(--col-sec-box)) 100%
-  );
-  color: var(--cd-tkb-ev-text, #091522);
-  border-radius: 10px;
-  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 3px;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
   overflow: hidden;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease, filter 0.15s ease;
+  padding: 8px 10px;
+  font-family: inherit;
+  color: var(--cd-tkb-ev-text, #091522);
+  text-align: left;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cd-tkb-ev-bg, var(--col-sec-box)) 84%, #ffffff) 0%,
+    var(--cd-tkb-ev-bg, var(--col-sec-box)) 100%
+  );
+  border: 1px solid var(--cd-tkb-ev-border, transparent);
+  border-radius: 10px;
   box-shadow: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease, filter 0.15s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-event-card:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   z-index: 8 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  filter: brightness(1.04);
+  transform: translateY(-1px);
 }
 
 .cd-tkb-event-card.is-dimmed {
@@ -768,16 +771,16 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-event-card.is-highlighted {
-  box-shadow: 0 0 0 2px var(--col-head-text), 0 6px 18px rgba(0, 0, 0, 0.24);
   z-index: 7 !important;
+  box-shadow: 0 0 0 2px var(--col-head-text), 0 6px 18px rgba(0, 0, 0, 0.24);
 }
 
 .cd-tkb-event-card.is-cancelled {
-  opacity: 0.72;
+  color: var(--col-pri-text);
+  background: color-mix(in srgb, var(--col-danger) 14%, var(--col-sec-box));
   border-style: dashed;
   border-color: color-mix(in srgb, var(--col-danger) 60%, var(--col-out-box));
-  background: color-mix(in srgb, var(--col-danger) 14%, var(--col-sec-box));
-  color: var(--col-pri-text);
+  opacity: 0.72;
 }
 
 .cd-tkb-event-card.is-cancelled .cd-tkb-event-title,
@@ -799,38 +802,38 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-event-card[data-pal="5"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-5-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-5-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-5-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-5-text); }
 
 .cd-tkb-event-top {
-  width: 100%;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 4px;
+  width: 100%;
 }
 
 .cd-tkb-event-title {
+  display: -webkit-box;
   flex: 1 1 auto;
+  overflow: hidden;
   min-width: 0;
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.28;
   color: var(--cd-tkb-ev-text, #091522);
-  display: -webkit-box;
+  word-break: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  overflow: hidden;
-  word-break: break-word;
 }
 
 .cd-tkb-event-live {
   flex: 0 0 auto;
+  overflow: hidden;
   font-size: 0.64rem;
   font-weight: 700;
   line-height: 1.3;
   color: inherit;
-  opacity: 0.8;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
 }
 
 .cd-tkb-event-live[hidden] {
@@ -838,15 +841,15 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-event-time {
+  overflow: hidden;
+  max-width: 100%;
   font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   line-height: 1.25;
-  opacity: 0.9;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
+  white-space: nowrap;
+  opacity: 0.9;
 }
 
 .cd-tkb-event-tags {
@@ -857,72 +860,72 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: auto;
   max-width: 100%;
+  margin-top: auto;
 }
 
 .cd-tkb-event-badge {
   display: inline-flex;
   align-items: center;
+  overflow: hidden;
   max-width: 100%;
   padding: 2px 7px;
-  border-radius: 6px;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  background-color: rgba(0, 0, 0, 0.18);
   color: inherit;
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
 }
 
 .cd-tkb-event-badge.is-danger {
-  background-color: color-mix(in srgb, var(--col-danger) 24%, transparent);
   color: var(--col-danger);
+  background-color: color-mix(in srgb, var(--col-danger) 24%, transparent);
   border-color: color-mix(in srgb, var(--col-danger) 42%, transparent);
 }
 
 .cd-tkb-event-badge.is-makeup {
-  background-color: rgba(0, 0, 0, 0.22);
   color: inherit;
+  background-color: rgba(0, 0, 0, 0.22);
   border-color: rgba(0, 0, 0, 0.22);
 }
 
 .cd-tkb-event-bottom {
-  width: 100%;
   display: flex;
   align-items: center;
+  width: 100%;
   min-width: 0;
 }
 
 .cd-tkb-event-room {
   display: block;
+  overflow: hidden;
   width: 100%;
-  text-align: left;
+  padding: 0;
   font-size: 0.74rem;
   font-weight: 500;
   line-height: 1.25;
-  opacity: 0.9;
-  padding: 0;
-  border-radius: 0;
-  background-color: transparent;
   color: var(--cd-tkb-ev-text, #091522);
-  white-space: nowrap;
-  overflow: hidden;
+  text-align: left;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  background-color: transparent;
+  border-radius: 0;
+  opacity: 0.9;
 }
 
 .cd-tkb-event-card.is-compact {
-  padding: 5px 8px;
   gap: 1px;
+  padding: 5px 8px;
 }
 
 .cd-tkb-event-card.is-compact .cd-tkb-event-title {
+  font-size: 0.76rem;
   -webkit-line-clamp: 1;
   line-clamp: 1;
-  font-size: 0.76rem;
 }
 
 .cd-tkb-event-card.is-compact .cd-tkb-event-time,
@@ -934,7 +937,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: none;
 }
 
-/* Empty / Loading Overlay inside Grid */
+/* Lớp phủ trạng thái trống hoặc đang tải trong lưới lịch */
 .cd-tkb-grid-overlay {
   position: absolute;
   inset: 0;
@@ -945,10 +948,10 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   justify-content: center;
   gap: 14px;
   padding: 20px;
-  border-radius: 12px;
-  pointer-events: auto;
   text-align: center;
   background-color: color-mix(in srgb, var(--col-pri-bg) 72%, transparent);
+  border-radius: 12px;
+  pointer-events: auto;
 }
 
 .cd-tkb-grid-overlay[hidden] {
@@ -959,9 +962,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: none;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
   border: 3px solid color-mix(in srgb, var(--col-hi-text, #64748b) 18%, transparent);
   border-top-color: var(--col-accent, #2563eb);
+  border-radius: 50%;
   animation: cd-tkb-grid-spin 0.75s linear infinite;
 }
 
@@ -979,30 +982,30 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   margin: 0;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--col-sec-text);
   letter-spacing: 0.01em;
+  color: var(--col-sec-text);
 }
 
 .cd-tkb-grid-overlay-desc {
-  margin: 0;
   max-width: 360px;
+  margin: 0;
   font-size: 0.84rem;
-  color: var(--col-sec-text);
   line-height: 1.45;
+  color: var(--col-sec-text);
 }
 
 .cd-tkb-grid-overlay-desc[hidden] {
   display: none !important;
 }
 
-/* Right Sidebar Panel */
+/* Cột phụ bên phải */
 .cd-tkb-aside {
-  flex: 0 0 300px;
-  width: 300px;
-  min-width: 0;
   display: flex;
+  flex: 0 0 300px;
   flex-direction: column;
   gap: 16px;
+  width: 300px;
+  min-width: 0;
   transition: flex-basis 200ms ease, width 200ms ease, opacity 180ms ease, transform 200ms ease;
 }
 
@@ -1012,11 +1015,11 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-shell.is-aside-collapsed > .cd-tkb-aside {
   flex-basis: 0;
+  overflow: hidden;
   width: 0;
   opacity: 0;
   transform: translateX(20px);
   pointer-events: none;
-  overflow: hidden;
 }
 
 .cd-tkb-shell.is-aside-collapsed > .cd-tkb-aside > * {
@@ -1032,17 +1035,16 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 @media (max-width: 1120px) {
   .cd-tkb-aside {
-    width: 100%;
-    flex: 0 0 auto;
     display: grid;
+    flex: 0 0 auto;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    /* Keep both cards the same height when they share a row. */
     align-items: stretch;
+    width: 100%;
   }
 
   .cd-tkb-shell.is-aside-collapsed > .cd-tkb-aside {
-    width: 100%;
     flex-basis: auto;
+    width: 100%;
   }
 
   .cd-tkb-shell.is-aside-collapsed > .cd-tkb-aside > * {
@@ -1051,14 +1053,14 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-aside-card {
-  background-color: var(--col-pri-box);
-  border: 1px solid var(--col-out-box);
-  border-radius: 12px;
-  padding: 16px 18px;
-  box-shadow: var(--shadow-card, none);
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 16px 18px;
+  background-color: var(--col-pri-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card, none);
 }
 
 .cd-tkb-aside-head {
@@ -1072,22 +1074,22 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   margin: 0;
   font-size: 0.96rem;
   font-weight: 700;
-  color: var(--col-head-text);
   line-height: 1.3;
+  color: var(--col-head-text);
 }
 
 .cd-tkb-count-pill {
+  padding: 2px 9px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--col-sec-text);
+  white-space: nowrap;
   background-color: var(--col-sec-box);
   border: 1px solid var(--col-out-box);
   border-radius: 999px;
-  padding: 2px 9px;
-  white-space: nowrap;
 }
 
-/* Mini Monthly Calendar */
+/* Lịch tháng thu nhỏ */
 .cd-tkb-mini-nav {
   display: inline-flex;
   align-items: center;
@@ -1095,17 +1097,17 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-mini-nav-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-sec-box);
-  color: var(--col-pri-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  color: var(--col-pri-text);
+  background-color: var(--col-sec-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 8px;
   transition: border-color 0.14s ease, color 0.14s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-mini-nav-btn svg {
@@ -1114,17 +1116,17 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-mini-nav-btn:hover {
-  border-color: var(--col-accent);
   color: var(--col-head-text);
+  border-color: var(--col-accent);
 }
 
 .cd-tkb-mini-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--col-sec-text);
+  text-align: center;
 }
 
 .cd-tkb-mini-grid {
@@ -1135,20 +1137,20 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-mini-day {
   position: relative;
-  height: 38px;
-  border: none;
-  background: transparent;
-  color: var(--col-pri-text);
-  font-family: inherit;
-  border-radius: 8px;
-  padding: 3px 0 2px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 2px;
-  cursor: pointer;
+  height: 38px;
+  padding: 3px 0 2px 0;
+  font-family: inherit;
+  color: var(--col-pri-text);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
   transition: background-color 0.12s ease, color 0.12s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-mini-day.is-outside {
@@ -1187,16 +1189,16 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-mini-day-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
   font-size: 0.78rem;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
   line-height: 1;
+  border-radius: 50%;
 }
 
 .cd-tkb-mini-day.is-selected .cd-tkb-mini-day-num {
@@ -1204,9 +1206,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-mini-day.is-today .cd-tkb-mini-day-num {
-  background-color: var(--col-accent);
-  color: var(--col-pri-bg);
   font-weight: 700;
+  color: var(--col-pri-bg);
+  background-color: var(--col-accent);
   box-shadow: none;
 }
 
@@ -1235,51 +1237,51 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   margin: 0;
   padding: 6px 2px;
   font-size: 0.84rem;
-  color: var(--col-sec-text);
   line-height: 1.45;
+  color: var(--col-sec-text);
 }
 
-/* Registered Subjects Quick Filter List */
+/* Danh sách lọc nhanh môn đã đăng ký */
 .cd-tkb-subjects-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 440px;
   overflow-y: auto;
+  max-height: 440px;
   padding-right: 2px;
 }
 
 .cd-tkb-subject-quick-item {
-  width: 100%;
-  border: 1px solid transparent;
-  background-color: var(--col-sec-box);
-  color: var(--col-pri-text);
-  border-radius: 10px;
-  padding: 9px 12px;
   display: flex;
   align-items: center;
   gap: 10px;
-  text-align: left;
+  width: 100%;
+  padding: 9px 12px;
   font-family: inherit;
-  cursor: pointer;
+  color: var(--col-pri-text);
+  text-align: left;
+  background-color: var(--col-sec-box);
+  border: 1px solid transparent;
+  border-radius: 10px;
   transition: background-color 0.14s ease, border-color 0.14s ease;
+  cursor: pointer;
 }
 
 .cd-tkb-subject-quick-item:hover {
-  border-color: var(--col-out-box);
   background-color: color-mix(in srgb, var(--col-accent) 8%, var(--col-sec-box));
+  border-color: var(--col-out-box);
 }
 
 .cd-tkb-subject-quick-item.is-selected {
-  border-color: var(--col-accent);
   background-color: var(--col-accent-soft);
+  border-color: var(--col-accent);
 }
 
 .cd-tkb-subject-dot {
+  flex-shrink: 0;
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  flex-shrink: 0;
 }
 
 .cd-tkb-subject-dot[data-pal="0"] { background-color: var(--cd-tkb-pal-0-accent); }
@@ -1290,48 +1292,48 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-subject-dot[data-pal="5"] { background-color: var(--cd-tkb-pal-5-accent); }
 
 .cd-tkb-subject-quick-info {
-  min-width: 0;
-  flex: 1 1 auto;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .cd-tkb-subject-quick-name {
+  overflow: hidden;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--col-head-text);
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cd-tkb-subject-quick-meta {
+  overflow: hidden;
   font-size: 0.74rem;
   color: var(--col-sec-text);
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cd-tkb-subject-quick-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 6px;
+  color: var(--col-accent);
   background-color: var(--col-pri-box);
   border: 1px solid var(--col-out-box);
-  color: var(--col-accent);
-  flex-shrink: 0;
+  border-radius: 6px;
 }
 
-/* Tab 2: Registered Subjects View (Theo ĐKHP) */
+/* Bảng danh sách môn học theo đăng ký học phần */
 .cd-tkb-dkhp-card {
+  overflow: hidden;
   background-color: var(--col-pri-box);
   border: 1px solid var(--col-out-box);
   border-radius: 12px;
-  overflow: hidden;
   box-shadow: var(--shadow-card, none);
 }
 
@@ -1341,28 +1343,28 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-dkhp-table {
   width: 100%;
-  border-collapse: collapse;
   font-size: 0.875rem;
+  border-collapse: collapse;
 }
 
 .cd-tkb-dkhp-table th {
-  text-align: left;
   padding: 12px 16px;
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--col-sec-text);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
   background-color: var(--col-sec-box);
   border-bottom: 1px solid var(--col-out-box);
-  white-space: nowrap;
 }
 
 .cd-tkb-dkhp-table td {
   padding: 13px 16px;
-  border-bottom: 1px solid var(--col-out-box);
   color: var(--col-pri-text);
   vertical-align: middle;
+  border-bottom: 1px solid var(--col-out-box);
 }
 
 .cd-tkb-dkhp-table tbody tr:last-child td {
@@ -1405,29 +1407,29 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.76rem;
   font-weight: 700;
-  background-color: var(--col-sec-box);
-  border: 1px solid var(--col-out-box);
   color: var(--col-accent);
   white-space: nowrap;
+  background-color: var(--col-sec-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 6px;
 }
 
 .cd-tkb-dkhp-empty {
   padding: 32px 16px;
-  text-align: center;
   font-size: 0.875rem;
   color: var(--col-sec-text);
+  text-align: center;
 }
 
-/* Reading Guide Modal Content */
+/* Nội dung modal hướng dẫn đọc thời khóa biểu */
 .cd-tkb-guide-content {
-  margin-top: 2px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: 2px;
   font-size: 0.85rem;
   line-height: 1.55;
   color: var(--col-sec-text);
@@ -1462,29 +1464,29 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-guide-block code {
+  padding: 1px 5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
-  padding: 1px 5px;
-  border-radius: 5px;
+  color: var(--col-head-text);
   background-color: var(--col-sec-box);
   border: 1px solid var(--col-out-box);
-  color: var(--col-head-text);
+  border-radius: 5px;
 }
 
 .cd-tkb-guide-note {
   margin-top: 6px !important;
 }
 
-/* Detail & Guide Modals */
+/* Modal chi tiết lớp học và modal hướng dẫn */
 .cd-tkb-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 10005;
-  background-color: rgba(0, 0, 0, 0.52);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  background-color: rgba(0, 0, 0, 0.52);
 }
 
 .cd-tkb-modal-overlay[hidden] {
@@ -1492,17 +1494,17 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-modal-card {
-  width: min(460px, 100%);
-  max-height: calc(100vh - 84px);
-  overflow-y: auto;
-  background-color: var(--col-pri-box);
-  border: 1px solid var(--col-out-box);
-  border-radius: 12px;
-  padding: 22px 24px;
-  box-shadow: var(--shadow-dropdown, 0 16px 38px rgba(0, 0, 0, 0.4));
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow-y: auto;
+  width: min(460px, 100%);
+  max-height: calc(100vh - 84px);
+  padding: 22px 24px;
+  background-color: var(--col-pri-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 12px;
+  box-shadow: var(--shadow-dropdown, 0 16px 38px rgba(0, 0, 0, 0.4));
 }
 
 .cd-tkb-modal-card-wide {
@@ -1523,17 +1525,17 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-modal-close {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-sec-box);
-  color: var(--col-sec-text);
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--col-sec-text);
+  background-color: var(--col-sec-box);
+  border: 1px solid var(--col-out-box);
+  border-radius: 8px;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
 .cd-tkb-modal-close svg {
@@ -1542,24 +1544,24 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-modal-close:hover {
-  border-color: var(--col-accent);
   color: var(--col-head-text);
+  border-color: var(--col-accent);
 }
 
 .cd-tkb-modal-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--col-head-text);
   line-height: 1.3;
+  color: var(--col-head-text);
 }
 
 .cd-tkb-modal-sub {
   margin: -6px 0 0 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.84rem;
-  color: var(--col-accent);
   font-weight: 600;
+  color: var(--col-accent);
 }
 
 .cd-tkb-modal-rows {
@@ -1567,9 +1569,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: 10px;
   background-color: var(--col-sec-box);
   border: 1px solid var(--col-out-box);
+  border-radius: 10px;
 }
 
 .cd-tkb-modal-row {
@@ -1581,23 +1583,23 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-modal-row-label {
-  color: var(--col-sec-text);
-  font-weight: 600;
   flex-shrink: 0;
+  font-weight: 600;
+  color: var(--col-sec-text);
 }
 
 .cd-tkb-modal-row-val {
-  color: var(--col-head-text);
   font-weight: 600;
+  color: var(--col-head-text);
   text-align: right;
   word-break: break-word;
 }
 
 .cd-tkb-modal-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
   gap: 8px;
 }
 

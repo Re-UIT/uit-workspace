@@ -8,10 +8,7 @@
   >
     <div class="cd-config-header">
       <div class="cd-config-header-left">
-        <svg class="cd-config-header-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
+        <i data-lucide="settings" class="cd-config-header-icon" width="16" height="16" stroke-width="2.1"></i>
         <h2 id="cd-config-modal-title" class="cd-config-title">Cài đặt ứng dụng</h2>
       </div>
       <div class="cd-config-header-actions">
@@ -22,10 +19,7 @@
           title="Đóng cài đặt (ESC)"
           aria-label="Đóng cài đặt"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <i data-lucide="x" width="15" height="15" stroke-width="2.2"></i>
         </button>
       </div>
     </div>
@@ -90,10 +84,7 @@
                   aria-label="Khóa chỉnh sửa"
                   title="Khóa chỉnh sửa"
                 >
-                  <svg class="cd-lock-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path class="cd-lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    <rect class="cd-lock-body" x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  </svg>
+                  <i data-lucide="lock" class="cd-lock-svg" width="15" height="15" stroke-width="2"></i>
                 </button>
                 <button type="button" id="cd-cfg-anon-avatar-btn" class="cd-config-btn">
                   Đổi ảnh đại diện
@@ -174,13 +165,7 @@
                 <div class="cd-config-theme-header">
                   <div id="cd-cfg-theme-icon-wrap" class="cd-config-theme-icon-wrap">
                     <img id="cd-cfg-theme-icon" class="cd-config-theme-icon" alt="" hidden />
-                    <svg id="cd-cfg-theme-fallback-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-                      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-                      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-                      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-                    </svg>
+                    <i id="cd-cfg-theme-fallback-icon" data-lucide="palette" width="22" height="22" stroke-width="1.8"></i>
                   </div>
 
                   <div class="cd-config-theme-body">
@@ -325,6 +310,19 @@
                   <option value="css">Performance mode</option>
                 </select>
               </div>
+            </div>
+
+            <div class="cd-config-item">
+              <div class="cd-config-item-info">
+                <label class="cd-config-item-label" for="cd-cfg-fun-confetti">Tung hoa khi không có lịch học</label>
+                <p class="cd-config-item-desc">
+                  Hiệu ứng tung hoa ăn mừng trên Trang chủ vào những ngày bạn không có lịch học. Nhấp vào thông báo trống lịch để tung lại.
+                </p>
+              </div>
+              <label class="cd-switch">
+                <input type="checkbox" id="cd-cfg-fun-confetti" />
+                <span class="cd-switch-slider"></span>
+              </label>
             </div>
           </section>
         </div>

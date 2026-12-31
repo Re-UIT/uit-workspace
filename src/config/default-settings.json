@@ -20,6 +20,7 @@
   },
   "experimental": {
     "funLootbox": false,
-    "funLootboxLens": "shader"
+    "funLootboxLens": "shader",
+    "funNoClassConfetti": false
   }
 }

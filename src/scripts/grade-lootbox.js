@@ -750,23 +750,13 @@
     return formatScore(val);
   };
 
-  const createMysteryStarSvg = () => {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('width', '34');
-    svg.setAttribute('height', '34');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'currentColor');
-    svg.setAttribute('aria-hidden', 'true');
-
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute(
-      'd',
-      'M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z'
-    );
-    svg.appendChild(path);
-    return svg;
-  };
+  const createMysteryStarSvg = () =>
+    window.__createLucideIcon?.('star', {
+      width: 34,
+      height: 34,
+      fill: 'currentColor',
+      stroke: 'none'
+    }) || document.createElement('span');
 
   const buildReelTile = (scoreText, isWinnerTile) => {
     const rarity = getRarityInfo(scoreText);
@@ -1202,6 +1192,7 @@
       document.documentElement.insertAdjacentHTML('beforeend', window.__UIT_GRADE_LOOTBOX_HTML__);
       overlay = document.getElementById('cd-lootbox-modal-overlay');
     }
+    if (overlay) window.__hydrateLucideIcons?.(overlay);
     if (!overlay || overlay.dataset.bound === '1') return overlay;
     overlay.dataset.bound = '1';
 

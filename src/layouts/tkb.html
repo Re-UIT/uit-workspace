@@ -11,37 +11,24 @@
 
           <div class="cd-tkb-nav-group" role="group" aria-label="Điều hướng tuần">
             <button type="button" id="cd-tkb-prev-week" class="cd-tkb-icon-btn" title="Tuần trước" aria-label="Tuần trước">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
+              <i data-lucide="chevron-left" stroke-width="2.2"></i>
             </button>
             <button type="button" id="cd-tkb-today-btn" class="cd-tkb-pill-btn" title="Chuyển về tuần hiện tại">
               Hôm nay
             </button>
             <button type="button" id="cd-tkb-next-week" class="cd-tkb-icon-btn" title="Tuần sau" aria-label="Tuần sau">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
+              <i data-lucide="chevron-right" stroke-width="2.2"></i>
             </button>
           </div>
         </div>
 
         <div class="cd-tkb-actions">
           <button type="button" id="cd-tkb-gcal-btn" class="cd-tkb-action-btn cd-tkb-action-primary" title="Đồng bộ Google Calendar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
+            <i data-lucide="calendar" stroke-width="2"></i>
             <span>Google Calendar</span>
           </button>
           <button type="button" id="cd-tkb-guide-btn" class="cd-tkb-icon-btn" title="Cách đọc thời khóa biểu" aria-label="Cách đọc thời khóa biểu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <path d="M12 17h.01" />
-            </svg>
+            <i data-lucide="circle-help" stroke-width="2"></i>
           </button>
         </div>
       </div>
@@ -73,12 +60,7 @@
               aria-selected="true"
               aria-controls="cd-tkb-panel-week"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
+              <i data-lucide="calendar" stroke-width="2"></i>
               <span>Lịch tuần</span>
             </button>
             <button
@@ -90,9 +72,7 @@
               aria-selected="false"
               aria-controls="cd-tkb-panel-list"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" />
-              </svg>
+              <i data-lucide="table-2" stroke-width="2"></i>
               <span>Theo ĐKHP</span>
             </button>
           </div>
@@ -176,14 +156,10 @@
         <h2 id="cd-tkb-mini-month" class="cd-tkb-aside-title">Tháng --, ----</h2>
         <div class="cd-tkb-mini-nav">
           <button type="button" id="cd-tkb-mini-prev" class="cd-tkb-mini-nav-btn" title="Tháng trước" aria-label="Tháng trước">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
+            <i data-lucide="chevron-left" stroke-width="2.2"></i>
           </button>
           <button type="button" id="cd-tkb-mini-next" class="cd-tkb-mini-nav-btn" title="Tháng sau" aria-label="Tháng sau">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
+            <i data-lucide="chevron-right" stroke-width="2.2"></i>
           </button>
         </div>
       </div>
@@ -219,10 +195,7 @@
     <div class="cd-tkb-modal-head">
       <div class="cd-tkb-modal-head-badges" id="cd-tkb-detail-badges"></div>
       <button type="button" id="cd-tkb-detail-close" class="cd-tkb-modal-close" aria-label="Đóng chi tiết">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <i data-lucide="x" stroke-width="2.2"></i>
       </button>
     </div>
     <h3 id="cd-tkb-detail-title" class="cd-tkb-modal-title"></h3>
@@ -238,10 +211,7 @@
     <div class="cd-tkb-modal-head">
       <h2 id="cd-tkb-guide-modal-title" class="cd-tkb-modal-title">Cách đọc thời khóa biểu</h2>
       <button type="button" id="cd-tkb-guide-close" class="cd-tkb-modal-close" aria-label="Đóng">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <i data-lucide="x" stroke-width="2.2"></i>
       </button>
     </div>
     <div id="cd-tkb-guide-modal-body" class="cd-tkb-guide-modal-body">

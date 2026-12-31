@@ -18,11 +18,7 @@
         aria-label="Mở hộp điểm"
         hidden
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-          <path d="m3.3 7 8.7 5 8.7-5" />
-          <path d="M12 22V12" />
-        </svg>
+        <i data-lucide="package" width="17" height="17" stroke-width="2"></i>
         <span id="cd-grade-lootbox-badge" class="cd-fun-lootbox-badge" hidden></span>
       </button>
     </div>
@@ -45,22 +41,53 @@
       </h3>
       <p id="cd-schedule-date"></p>
     </div>
-    <button
-      type="button"
-      id="cd-schedule-week-btn"
-      class="cd-tkb-week-btn"
-      data-href="/sinh-vien/tkb"
-      data-tab-match="Lịch tuần"
-      aria-label="Xem thời khóa biểu tuần"
-    >
-      <span class="cd-tkb-week-btn-label">Lịch tuần</span>
-      <span class="cd-tkb-week-btn-badge" aria-hidden="true">
-        <svg class="cd-tkb-week-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 17 17 7"/>
-          <path d="M7 7h10v10"/>
-        </svg>
-      </span>
-    </button>
+    <div class="cd-schedule-header-actions">
+      <div id="cd-tkb-cancel-wrap" class="cd-tkb-cancel-wrap" hidden>
+        <button
+          type="button"
+          id="cd-tkb-cancel-badge-btn"
+          class="cd-tkb-cancel-badge-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="cd-tkb-cancel-dropdown"
+          aria-label="Thông báo nghỉ lớp"
+        >
+          <i data-lucide="circle-alert" class="cd-tkb-cancel-badge-icon" width="13" height="13" stroke-width="2.3"></i>
+          <span id="cd-tkb-cancel-badge-count" class="cd-tkb-cancel-badge-count">0</span>
+        </button>
+        <div
+          id="cd-tkb-cancel-dropdown"
+          class="cd-tkb-cancel-dropdown"
+          role="region"
+          aria-label="Danh sách lớp được nghỉ"
+        >
+          <ul id="cd-tkb-cancel-list" class="cd-tkb-cancel-list"></ul>
+          <div class="cd-tkb-cancel-legend" aria-label="Chú thích trạng thái lịch học bù">
+            <span class="cd-tkb-cancel-legend-item">
+              <span class="cd-tkb-cancel-legend-dot is-pending" aria-hidden="true"></span>
+              <span>Chưa có lịch học bù</span>
+            </span>
+            <span class="cd-tkb-cancel-legend-item">
+              <span class="cd-tkb-cancel-legend-dot is-scheduled" aria-hidden="true"></span>
+              <span>Đã có lịch học bù</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="cd-schedule-week-btn"
+        class="cd-tkb-week-btn"
+        data-href="/sinh-vien/tkb"
+        data-tab-match="Lịch tuần"
+        aria-label="Xem thời khóa biểu tuần"
+      >
+        <span class="cd-tkb-week-btn-label">Lịch tuần</span>
+        <span class="cd-tkb-week-btn-badge" aria-hidden="true">
+          <i data-lucide="arrow-up-right" class="cd-tkb-week-btn-arrow" width="13" height="13" stroke-width="2.4"></i>
+        </span>
+      </button>
+    </div>
   </div>
   <div id="cd-schedule-content" class="cd-widget-body"></div>
 </section>
@@ -123,6 +150,21 @@
   </div>
 </template>
 
+<template id="cd-tkb-cancel-item-template">
+  <li class="cd-tkb-cancel-item">
+    <button type="button" class="cd-tkb-cancel-dot-btn" data-makeup-state="pending">
+      <i data-lucide="arrow-up-right" class="cd-tkb-cancel-dot-arrow" width="11" height="11" stroke-width="2.5"></i>
+    </button>
+    <div class="cd-tkb-cancel-item-body">
+      <span class="cd-tkb-cancel-item-subject"></span>
+      <div class="cd-tkb-cancel-item-meta">
+        <span class="cd-tkb-cancel-item-code"></span>
+        <span class="cd-tkb-cancel-item-method"></span>
+      </div>
+    </div>
+  </li>
+</template>
+
 <template id="cd-tkb-item-template">
   <li class="cd-tkb-item cd-tkb-tl-item">
     <div class="cd-tkb-tl-time-row">
@@ -141,6 +183,9 @@
             <span class="cd-tkb-method-badge"></span>
           </div>
         </div>
+        <div class="cd-tkb-tl-makeup-row" hidden>
+          <span class="cd-tkb-makeup-status-chip"></span>
+        </div>
       </div>
       <div class="cd-tkb-tl-body">
         <div class="cd-tkb-tl-col cd-tkb-tl-col-room cd-tkb-meta-room">
@@ -154,14 +199,7 @@
             <span class="cd-tkb-tl-row-value cd-tkb-meta-text"></span>
           </div>
           <button type="button" class="cd-tkb-contact-btn" aria-label="Liên hệ giảng viên" title="Liên hệ giảng viên">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7.5"/>
-              <path d="m3 6 9 6 9-6"/>
-              <g class="cd-tkb-contact-send-arrow">
-                <path d="M15.5 18h6"/>
-                <path d="m19 15 3 3-3 3"/>
-              </g>
-            </svg>
+            <i data-lucide="mail-send" width="17" height="17" stroke-width="1.9"></i>
           </button>
         </div>
       </div>
