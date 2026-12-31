@@ -741,7 +741,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   height: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
-  color: var(--contrast-mid) !important;
+  color: var(--contrast-low) !important;
   background-color: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
@@ -761,30 +761,51 @@ html.uit-webview-active #cd-search-toggle-btn {
   transition: color 0.15s ease, stroke 0.15s ease !important;
 }
 
-.cd-titlebar-btn:hover,
-.cd-titlebar-btn[aria-expanded="true"] {
-  color: var(--contrast-high) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+.cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+  color: var(--contrast-mid) !important;
+  background-color: var(--fill-1) !important;
+  border-color: var(--line-1) !important;
 }
 
-.cd-titlebar-btn:active {
+.cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+.cd-titlebar-btn[aria-expanded="true"],
+body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+#cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+  color: var(--contrast-mid) !important;
+  background-color: var(--fill-1) !important;
+  border-color: var(--line-2) !important;
+}
+
+.cd-titlebar-btn[aria-expanded="true"]:hover,
+body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):hover,
+#cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled):hover {
   color: var(--contrast-high) !important;
-  background-color: color-mix(in srgb, var(--contrast-high) 16%, transparent) !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-3) !important;
+}
+
+[data-theme="light"] .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
+  color: var(--contrast-high) !important;
+  background-color: color-mix(in srgb, var(--fill-1) 75%, var(--fill-0)) !important;
+  border-color: var(--line-2) !important;
+}
+
+[data-theme="light"] .cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
+[data-theme="light"] .cd-titlebar-btn[aria-expanded="true"],
+[data-theme="light"] body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
+[data-theme="light"] #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-2) !important;
+  border-color: var(--line-3) !important;
 }
 
 .cd-titlebar-btn-inert {
-  opacity: 0.7 !important;
+  opacity: 0.55 !important;
+  cursor: default !important;
 }
 
 .cd-titlebar-btn-inert:hover {
-  opacity: 1 !important;
-}
-
-body.cd-sidebar-hidden #cd-toggle-sidebar-btn,
-#cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
-  color: var(--accent-contrast) !important;
-  background-color: var(--accent-bg) !important;
-  border-color: var(--accent-border) !important;
+  opacity: 0.78 !important;
 }
 
 .cd-titlebar-btn:disabled,
@@ -794,6 +815,52 @@ body.cd-sidebar-hidden #cd-toggle-sidebar-btn,
   border-color: transparent !important;
   opacity: 0.36 !important;
   cursor: not-allowed !important;
+}
+
+/* Tooltip nổi dưới các nút trên thanh tiêu đề */
+#cd-titlebar-floating-tooltip {
+  position: fixed !important;
+  top: 40px;
+  left: 0;
+  z-index: 2147483647 !important;
+  visibility: hidden;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--contrast-mid);
+  white-space: nowrap;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown, 0 8px 22px rgba(0, 0, 0, 0.38));
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="light"] #cd-titlebar-floating-tooltip {
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+}
+
+#cd-titlebar-floating-tooltip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 @media (max-width: 1080px) {

@@ -454,15 +454,21 @@
 
     const toggleBtn = document.getElementById('cd-toggle-sidebar-btn');
     if (toggleBtn) {
-      toggleBtn.disabled = isToggleDisabled;
+      toggleBtn.disabled = false;
       toggleBtn.classList.toggle('is-disabled', isToggleDisabled);
       toggleBtn.setAttribute('aria-disabled', isToggleDisabled ? 'true' : 'false');
       const showToggled = !isToggleDisabled && isSidebarHidden;
       toggleBtn.classList.toggle('is-toggled', showToggled);
       toggleBtn.setAttribute('aria-pressed', showToggled ? 'true' : 'false');
-      toggleBtn.title = isToggleDisabled
+      const nextTooltip = isToggleDisabled
         ? 'Trang hiện tại không có tab phụ để thu gọn'
         : (sidebarCollapseMode === 'subnav' ? 'Thu gọn/mở rộng cột tab phụ' : 'Ẩn/hiện thanh bên');
+      toggleBtn.setAttribute('data-tooltip', nextTooltip);
+      toggleBtn.removeAttribute('title');
+      const activeTip = document.getElementById('cd-titlebar-floating-tooltip');
+      if (activeTip?.classList.contains('is-visible') && activeTip.dataset.activeBtnId === 'cd-toggle-sidebar-btn') {
+        window.__showTitlebarTooltip?.(toggleBtn);
+      }
     }
 
     const cfgCollapseRailInput = document.getElementById('cd-cfg-collapse-rail');
@@ -2275,12 +2281,11 @@
 
     const meta = currentThemeState.metadata;
     if (importBtn) {
-      if (currentThemeState.hasTheme && meta?.name) {
-        const suffix = currentThemeState.enabled ? '' : ' (Đã tắt)';
-        importBtn.title = `Gói giao diện: ${meta.name}${suffix}`;
-      } else {
-        importBtn.title = 'Gói giao diện';
-      }
+      const nextImportTooltip = currentThemeState.hasTheme && meta?.name
+        ? `Gói giao diện: ${meta.name}${currentThemeState.enabled ? '' : ' (Đã tắt)'}`
+        : 'Gói giao diện';
+      importBtn.setAttribute('data-tooltip', nextImportTooltip);
+      importBtn.removeAttribute('title');
     }
 
     if (packInfoEl) {
@@ -2529,6 +2534,68 @@
 
   const getExternalWebview = () => document.getElementById('cd-external-webview');
 
+  const syncNavHistoryButtons = () => {
+    const backBtn = document.getElementById('cd-webview-back-btn');
+    const forwardBtn = document.getElementById('cd-webview-forward-btn');
+    if (!backBtn && !forwardBtn) return;
+
+    let canBack = false;
+    let canForward = false;
+
+    if (isWebviewActive()) {
+      canBack = true;
+      const wv = getExternalWebview();
+      try {
+        canForward = Boolean(wv && typeof wv.canGoForward === 'function' && wv.canGoForward());
+      } catch {
+        canForward = false;
+      }
+    } else if (window.navigation && typeof window.navigation.entries === 'function') {
+      const entries = window.navigation.entries();
+      const curIdx = window.navigation.currentEntry ? window.navigation.currentEntry.index : -1;
+      if (isSupportedShellPage(window.location.pathname) && curIdx >= 0) {
+        canBack = entries.slice(0, curIdx).some((entry) => {
+          try {
+            return isSupportedShellPage(new URL(entry.url).pathname);
+          } catch {
+            return false;
+          }
+        });
+        canForward = entries.slice(curIdx + 1).some((entry) => {
+          try {
+            return isSupportedShellPage(new URL(entry.url).pathname);
+          } catch {
+            return false;
+          }
+        });
+      } else {
+        canBack = Boolean(window.navigation.canGoBack);
+        canForward = Boolean(window.navigation.canGoForward);
+      }
+    } else {
+      canBack = window.history.length > 1;
+      canForward = false;
+    }
+
+    const applyBtnState = (btn, enabled) => {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.classList.toggle('is-disabled', !enabled);
+      btn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+      if (!enabled) {
+        const tip = document.getElementById('cd-titlebar-floating-tooltip');
+        if (tip?.classList.contains('is-visible') && tip.dataset.activeBtnId === btn.id) {
+          window.__hideTitlebarTooltip?.();
+        }
+      }
+    };
+
+    applyBtnState(backBtn, canBack);
+    applyBtnState(forwardBtn, canForward);
+  };
+
+  window.__syncNavHistoryButtons = syncNavHistoryButtons;
+
   const bindWebviewNavControls = () => {
     const backBtn = document.getElementById('cd-webview-back-btn');
     const forwardBtn = document.getElementById('cd-webview-forward-btn');
@@ -2536,13 +2603,21 @@
     if (backBtn && backBtn.dataset.bound !== '1') {
       backBtn.dataset.bound = '1';
       backBtn.addEventListener('click', () => {
+        if (backBtn.classList.contains('is-disabled') || backBtn.getAttribute('aria-disabled') === 'true') {
+          return;
+        }
         if (isWebviewActive()) {
           const wv = getExternalWebview();
-          if (wv && typeof wv.canGoBack === 'function' && wv.canGoBack()) {
+          let wvCanBack = false;
+          try {
+            wvCanBack = Boolean(wv && typeof wv.canGoBack === 'function' && wv.canGoBack());
+          } catch {}
+          if (wvCanBack) {
             wv.goBack();
           } else {
             window.__closeExternalWebview?.();
           }
+          syncNavHistoryButtons();
           return;
         }
         if (window.history.length > 1) window.history.back();
@@ -2552,16 +2627,115 @@
     if (forwardBtn && forwardBtn.dataset.bound !== '1') {
       forwardBtn.dataset.bound = '1';
       forwardBtn.addEventListener('click', () => {
+        if (forwardBtn.classList.contains('is-disabled') || forwardBtn.getAttribute('aria-disabled') === 'true') {
+          return;
+        }
         if (isWebviewActive()) {
           const wv = getExternalWebview();
-          if (wv && typeof wv.canGoForward === 'function' && wv.canGoForward()) {
+          let wvCanForward = false;
+          try {
+            wvCanForward = Boolean(wv && typeof wv.canGoForward === 'function' && wv.canGoForward());
+          } catch {}
+          if (wvCanForward) {
             wv.goForward();
           }
+          syncNavHistoryButtons();
           return;
         }
         window.history.forward();
       });
     }
+
+    if (!window.__uitNavigationHistoryBound && window.navigation) {
+      window.__uitNavigationHistoryBound = true;
+      window.navigation.addEventListener('currententrychange', () => {
+        syncNavHistoryButtons();
+      });
+    }
+
+    syncNavHistoryButtons();
+  };
+
+  const bindTitlebarTooltips = (titlebar) => {
+    if (!titlebar) return;
+    if (!window.__hideTitlebarTooltip) {
+      window.__hideTitlebarTooltip = () => {
+        const tip = document.getElementById('cd-titlebar-floating-tooltip');
+        if (tip) {
+          tip.classList.remove('is-visible');
+          delete tip.dataset.activeBtnId;
+        }
+      };
+    }
+    if (!window.__showTitlebarTooltip) {
+      window.__showTitlebarTooltip = (btn) => {
+        if (!btn || !document.documentElement) return;
+        const isDisabledNavBtn =
+          (btn.id === 'cd-webview-back-btn' || btn.id === 'cd-webview-forward-btn') &&
+          (btn.classList.contains('is-disabled') || btn.getAttribute('aria-disabled') === 'true');
+        if (btn.hidden || btn.getAttribute('aria-expanded') === 'true' || isDisabledNavBtn) {
+          window.__hideTitlebarTooltip();
+          return;
+        }
+        const text = (btn.getAttribute('data-tooltip') || btn.getAttribute('title') || '').trim();
+        if (btn.hasAttribute('title')) {
+          if (!btn.hasAttribute('data-tooltip') && text) btn.setAttribute('data-tooltip', text);
+          btn.removeAttribute('title');
+        }
+        if (!text) {
+          window.__hideTitlebarTooltip();
+          return;
+        }
+        let tip = document.getElementById('cd-titlebar-floating-tooltip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'cd-titlebar-floating-tooltip';
+          tip.setAttribute('role', 'tooltip');
+          tip.setAttribute('aria-hidden', 'true');
+          document.documentElement.appendChild(tip);
+        }
+        const rect = btn.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        tip.textContent = text;
+        if (btn.id) tip.dataset.activeBtnId = btn.id;
+        const tipRect = tip.getBoundingClientRect();
+        const clampedLeft = Math.max(8, Math.min(rect.left, window.innerWidth - tipRect.width - 8));
+        tip.style.top = `${Math.round(rect.bottom + 6)}px`;
+        tip.style.left = `${Math.round(clampedLeft)}px`;
+        tip.classList.add('is-visible');
+      };
+    }
+
+    titlebar.querySelectorAll('.cd-titlebar-btn').forEach((btn) => {
+      if (btn.hasAttribute('title')) {
+        const rawTitle = btn.getAttribute('title');
+        if (!btn.hasAttribute('data-tooltip') && rawTitle) {
+          btn.setAttribute('data-tooltip', rawTitle);
+        }
+        btn.removeAttribute('title');
+      }
+      if (btn.dataset.tooltipBound === '1') return;
+      btn.dataset.tooltipBound = '1';
+      btn.addEventListener('mouseenter', () => window.__showTitlebarTooltip(btn));
+      btn.addEventListener('mouseleave', () => window.__hideTitlebarTooltip());
+      btn.addEventListener('focus', () => window.__showTitlebarTooltip(btn));
+      btn.addEventListener('blur', () => window.__hideTitlebarTooltip());
+      btn.addEventListener('click', () => {
+        if (btn.getAttribute('aria-expanded') === 'true') {
+          window.__hideTitlebarTooltip();
+        } else if (btn.matches(':hover')) {
+          requestAnimationFrame(() => {
+            if (btn.matches(':hover') && btn.getAttribute('aria-expanded') !== 'true') {
+              window.__showTitlebarTooltip(btn);
+            } else {
+              window.__hideTitlebarTooltip();
+            }
+          });
+        } else {
+          window.__hideTitlebarTooltip();
+        }
+      });
+    });
   };
 
   const mountTitlebar = () => {
@@ -2601,7 +2775,10 @@
 
       document.getElementById('cd-toggle-sidebar-btn')?.addEventListener('click', (e) => {
         const btn = e.currentTarget;
-        if (btn instanceof HTMLButtonElement && (btn.disabled || btn.classList.contains('is-disabled'))) {
+        if (
+          btn instanceof HTMLElement &&
+          (btn.hasAttribute('disabled') || btn.classList.contains('is-disabled') || btn.getAttribute('aria-disabled') === 'true')
+        ) {
           return;
         }
         window.__setSidebarCollapsed(!isSidebarHidden);
@@ -2625,6 +2802,7 @@
     bindTitlebarThemeMenu();
     bindTitlebarMoreMenu();
     bindTitlebarSearch();
+    bindTitlebarTooltips(titlebar);
 
     const iconEl = document.getElementById('cd-titlebar-icon');
     if (iconEl) {
@@ -2695,6 +2873,7 @@
     if (titleEl && defaultPortalTitle) {
       titleEl.textContent = defaultPortalTitle;
     }
+    syncNavHistoryButtons();
     syncTitlebarOverlayColor();
   };
 
@@ -2754,11 +2933,19 @@
       });
       wv.addEventListener('did-navigate', (e) => {
         handleWebviewCustomShellRedirect(e.url);
+        syncNavHistoryButtons();
       });
       wv.addEventListener('did-navigate-in-page', (e) => {
         if (e.isMainFrame !== false) {
           handleWebviewCustomShellRedirect(e.url);
         }
+        syncNavHistoryButtons();
+      });
+      wv.addEventListener('dom-ready', () => {
+        syncNavHistoryButtons();
+      });
+      wv.addEventListener('did-stop-loading', () => {
+        syncNavHistoryButtons();
       });
 
       container.appendChild(wv);
@@ -2766,6 +2953,7 @@
 
     container.hidden = false;
     document.documentElement?.classList.add('uit-webview-active');
+    syncNavHistoryButtons();
     wv.src = targetUrl;
   };
 
@@ -3149,6 +3337,7 @@
 
     document.documentElement?.classList.toggle('uit-custom-shell', !excluded);
     mountTitlebar();
+    syncNavHistoryButtons();
     if (!excluded) mountShell();
     applyThemeState(currentThemeState);
 
