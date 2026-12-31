@@ -777,6 +777,8 @@ const LUCIDE_ICON_MAP = {
   'refresh-ccw': lucide.RefreshCcw,
   'rotate-cw': lucide.RotateCw,
   'panel-left': lucide.PanelLeft,
+  'panel-left-close': lucide.PanelLeftClose,
+  'panel-left-open': lucide.PanelLeftOpen,
   search: lucide.Search,
   languages: lucide.Languages,
   palette: lucide.Palette,

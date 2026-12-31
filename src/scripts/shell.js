@@ -15,6 +15,7 @@
   const isExcludedPage = (pathname) => !isSupportedShellPage(pathname);
 
   let isSidebarHidden = localStorage.getItem('uit_sidebar_hidden') === '1';
+  let isSidebarCollapsed = localStorage.getItem('uit_sidebar_collapsed') === '1';
   let currentThemeState = window.__UIT_THEME_STATE__ || {
     hasTheme: false,
     enabled: false,
@@ -324,14 +325,40 @@
   const syncShellToggles = () => {
     if (!document.body) return;
     document.body.classList.toggle('cd-sidebar-hidden', isSidebarHidden);
+    document.body.classList.toggle('cd-sidebar-collapsed', isSidebarCollapsed);
     document.getElementById('cd-toggle-sidebar-btn')?.setAttribute('aria-pressed', isSidebarHidden ? 'true' : 'false');
+    const rail = document.getElementById('cd-sidebar-rail');
+    if (rail) {
+      const railLabel = isSidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
+      rail.setAttribute('aria-label', railLabel);
+      rail.setAttribute('title', railLabel);
+      rail.setAttribute('aria-expanded', isSidebarCollapsed ? 'false' : 'true');
+    }
+    const collapseBtn = document.getElementById('cd-sidebar-collapse-btn');
+    if (collapseBtn) {
+      collapseBtn.hidden = isSidebarCollapsed;
+      collapseBtn.tabIndex = isSidebarCollapsed ? -1 : 0;
+    }
     syncStatusBannerOffset();
+  };
+
+  const setSidebarCollapsed = (collapsed) => {
+    isSidebarCollapsed = Boolean(collapsed);
+    localStorage.setItem('uit_sidebar_collapsed', isSidebarCollapsed ? '1' : '0');
+    hideRailFloatingTooltip();
+    syncShellToggles();
   };
 
   // 3. Route transition loader for uncached /sinh-vien/ho-so SPA navigation
   let pendingRouteHref = '';
   let routeLoaderSafetyTimer = null;
   let routeLoaderHideTimer = null;
+
+  const SIDEBAR_SECTION_TITLES = {
+    'hoc-vu': 'Học vụ',
+    'hanh-chinh': 'Hành chính',
+    'tien-ich': 'Tiện ích'
+  };
 
   const SIDEBAR_SECTION_TABS = {
     'hoc-vu': [
@@ -389,6 +416,115 @@
         href: '/sinh-vien/de-tai-sinh-vien',
         matches: ['/sinh-vien/de-tai-sinh-vien', '/sinh-vien/bai-bao-khoa-hoc']
       }
+    ],
+    'hanh-chinh': [
+      {
+        key: 'hoc-phi',
+        label: 'Học phí',
+        icon: 'wallet',
+        href: '/sinh-vien/hoc-phi',
+        matches: ['/sinh-vien/hoc-phi']
+      },
+      {
+        key: 'gia-han-hoc-phi',
+        label: 'Gia hạn học phí',
+        icon: 'clock',
+        href: '/sinh-vien/gia-han-hoc-phi',
+        matches: ['/sinh-vien/gia-han-hoc-phi']
+      },
+      {
+        key: 'hoc-bong',
+        label: 'Học bổng',
+        icon: 'gift',
+        href: '/sinh-vien/hoc-bong',
+        matches: ['/sinh-vien/hoc-bong']
+      },
+      {
+        key: 'giay-xac-nhan',
+        label: 'Giấy xác nhận',
+        icon: 'file-text',
+        href: '/sinh-vien/giay-xac-nhan',
+        matches: ['/sinh-vien/giay-xac-nhan']
+      },
+      {
+        key: 'xac-nhan-chung-chi',
+        label: 'Chứng chỉ',
+        icon: 'badge-check',
+        href: '/sinh-vien/xac-nhan-chung-chi',
+        matches: ['/sinh-vien/xac-nhan-chung-chi']
+      },
+      {
+        key: 'xin-bang-diem',
+        label: 'Bảng điểm',
+        icon: 'file-spreadsheet',
+        href: '/sinh-vien/xin-bang-diem',
+        matches: ['/sinh-vien/xin-bang-diem']
+      },
+      {
+        key: 'gui-xe',
+        label: 'Gửi xe',
+        icon: 'car',
+        href: '/sinh-vien/gui-xe',
+        matches: ['/sinh-vien/gui-xe']
+      },
+      {
+        key: 'ngoai-tru',
+        label: 'Ngoại trú & tạm trú',
+        icon: 'map-pin',
+        href: '/sinh-vien/ngoai-tru',
+        matches: ['/sinh-vien/ngoai-tru']
+      },
+      {
+        key: 'kham-suc-khoe',
+        label: 'Khám sức khỏe',
+        icon: 'stethoscope',
+        href: '/sinh-vien/kham-suc-khoe',
+        matches: ['/sinh-vien/kham-suc-khoe']
+      },
+      {
+        key: 'thoi-hoc-bao-luu',
+        label: 'Thôi học / Bảo lưu',
+        icon: 'circle-pause',
+        href: '/sinh-vien/thoi-hoc-bao-luu',
+        matches: ['/sinh-vien/thoi-hoc-bao-luu']
+      },
+      {
+        key: 'bao-hiem',
+        label: 'Bảo hiểm',
+        icon: 'shield-check',
+        href: '/sinh-vien/bao-hiem',
+        matches: ['/sinh-vien/bao-hiem']
+      },
+      {
+        key: 'dang-vien',
+        label: 'Đảng viên',
+        icon: 'flag',
+        href: '/sinh-vien/dang-vien',
+        matches: ['/sinh-vien/dang-vien']
+      }
+    ],
+    'tien-ich': [
+      {
+        key: 'khao-sat',
+        label: 'Khảo sát',
+        icon: 'clipboard-list',
+        href: '/khao-sat',
+        matches: ['/khao-sat']
+      },
+      {
+        key: 'do-that-lac',
+        label: 'Đồ thất lạc',
+        icon: 'package-search',
+        href: '/sinh-vien/do-that-lac',
+        matches: ['/sinh-vien/do-that-lac']
+      },
+      {
+        key: 'ho-tro',
+        label: 'Hỗ trợ',
+        icon: 'life-buoy',
+        href: '/sinh-vien/ho-tro',
+        matches: ['/sinh-vien/ho-tro']
+      }
     ]
   };
 
@@ -404,6 +540,7 @@
   const showRailFloatingTooltip = (targetEl) => {
     if (!targetEl || !document.body) return;
     if (document.body.classList.contains('cd-sidebar-hidden')) return;
+    if (!document.body.classList.contains('cd-sidebar-collapsed')) return;
     const text = (targetEl.getAttribute('data-tooltip') || '').trim();
     if (!text) return;
 
@@ -428,7 +565,6 @@
   const resolveSidebarSectionForHref = (href) => {
     const p = normalizePath(href);
     if (p === '/trang-chu') return 'trang-chu';
-    if (p === '/sinh-vien/ho-so') return 'tai-khoan';
     if (
       p === '/sinh-vien/tkb' ||
       p === '/sinh-vien/lich-sinh-hoat' ||
@@ -474,11 +610,14 @@
   const renderSubnavItems = (sectionKey, activeHref) => {
     const subnav = document.getElementById('cd-sidebar-subnav');
     if (!subnav) return;
+    const subpanel = document.getElementById('cd-sidebar-subpanel');
+    const labelEl = document.getElementById('cd-sidebar-subnav-label');
 
     const tabs = SIDEBAR_SECTION_TABS[sectionKey];
     if (!Array.isArray(tabs) || tabs.length === 0) {
       subnav.replaceChildren();
       renderedSubnavSection = '';
+      if (subpanel) subpanel.hidden = true;
       document.body?.classList.remove('cd-subnav-open');
       return;
     }
@@ -488,16 +627,16 @@
       tabs.forEach((tab) => {
         const link = document.createElement('a');
         link.href = tab.href;
-        link.className = 'cd-subnav-item';
+        link.className = 'cd-sb-btn cd-subnav-item';
         link.dataset.subnavKey = tab.key;
         link.dataset.match = (tab.matches || [tab.href]).join(',');
 
         const iconWrap = document.createElement('span');
-        iconWrap.className = 'cd-subnav-icon';
+        iconWrap.className = 'cd-nav-icon cd-subnav-icon';
         iconWrap.dataset.icon = tab.icon;
 
         const labelSpan = document.createElement('span');
-        labelSpan.className = 'cd-subnav-label';
+        labelSpan.className = 'cd-sb-label cd-subnav-label';
         labelSpan.textContent = tab.label;
 
         link.append(iconWrap, labelSpan);
@@ -525,6 +664,14 @@
       renderSidebarIcons();
     }
 
+    if (labelEl) {
+      const nextLabel = SIDEBAR_SECTION_TITLES[sectionKey] || '';
+      if (labelEl.textContent !== nextLabel) labelEl.textContent = nextLabel;
+    }
+
+    const firstYear = isFirstYearStudent();
+    const tabByKey = new Map(tabs.map((tab) => [tab.key, tab]));
+
     subnav.querySelectorAll('.cd-subnav-item').forEach((link) => {
       const matches = String(link.dataset.match || '')
         .split(',')
@@ -534,8 +681,21 @@
       const isActive = matches.includes(activeHref);
       link.classList.toggle('active', isActive);
       link.setAttribute('aria-current', isActive ? 'page' : 'false');
+
+      const tab = tabByKey.get(link.dataset.subnavKey);
+      const isDisabled = Boolean(
+        firstYear &&
+        tab &&
+        matches.length > 0 &&
+        matches.every((m) => FIRST_YEAR_DISABLED_HREFS.has(m))
+      );
+      link.classList.toggle('cd-nav-disabled', isDisabled);
+      link.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
+      link.hidden = isDisabled;
+      link.tabIndex = isDisabled ? -1 : 0;
     });
 
+    if (subpanel) subpanel.hidden = false;
     document.body?.classList.add('cd-subnav-open');
   };
 
@@ -554,10 +714,10 @@
     if (openSubnavSection && Array.isArray(SIDEBAR_SECTION_TABS[openSubnavSection])) {
       renderSubnavItems(openSubnavSection, activeHref);
     } else {
+      const subpanel = document.getElementById('cd-sidebar-subpanel');
+      if (subpanel) subpanel.hidden = true;
       document.body?.classList.remove('cd-subnav-open');
     }
-
-    const highlightedSection = openSubnavSection || routeSection;
 
     document.querySelectorAll('#cd-sidebar .cd-rail-btn').forEach((item) => {
       const isDisabled = item.classList.contains('cd-nav-disabled');
@@ -565,16 +725,23 @@
       const rawHref = item.getAttribute('href');
       const href = rawHref ? normalizePath(rawHref) : '';
       const isExact = Boolean(href && href === activeHref);
-      const isActive =
-        !isDisabled &&
-        Boolean(section && section === highlightedSection);
-      item.classList.toggle('active', isActive);
+      const isCurrent = !isDisabled && Boolean(section && section === routeSection);
+      const isOpen = Boolean(section && openSubnavSection === section);
+      item.classList.toggle('active', isCurrent);
+      item.classList.toggle('is-open', isOpen && !isCurrent);
       item.setAttribute('aria-current', isExact ? 'page' : 'false');
       if (section && Array.isArray(SIDEBAR_SECTION_TABS[section])) {
         item.setAttribute('aria-expanded', openSubnavSection === section ? 'true' : 'false');
       }
       item.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
     });
+
+    const accountItem = document.getElementById('cd-sidebar-account');
+    if (accountItem) {
+      const isAccountActive = activeHref === '/sinh-vien/ho-so';
+      accountItem.classList.toggle('active', isAccountActive);
+      accountItem.setAttribute('aria-current', isAccountActive ? 'page' : 'false');
+    }
   };
 
   window.__showHoSoRouteLoader = (targetHref = '/sinh-vien/ho-so') => {
@@ -703,41 +870,14 @@
 
   const isFirstYearStudent = () => getStudentYearStatus().isFirstYear;
 
+  let lastFirstYearFlag = null;
   const updateFirstYearNavState = () => {
-    const nav = document.querySelector('#cd-sidebar .cd-nav');
-    if (!nav) return;
-
-    const disableGraduation = isFirstYearStudent();
-    nav.querySelectorAll('a[data-first-year-disabled="1"]').forEach((link) => {
-      link.classList.toggle('cd-nav-disabled', disableGraduation);
-      link.hidden = disableGraduation;
-      if (disableGraduation) {
-        link.setAttribute('aria-disabled', 'true');
-        link.setAttribute('aria-current', 'false');
-        link.tabIndex = -1;
-      } else {
-        link.removeAttribute('aria-disabled');
-        if (!link.classList.contains('active')) link.tabIndex = 0;
-      }
-    });
-
-    // Hide a group heading when every link in that group is disabled.
-    nav.querySelectorAll('.nav-group').forEach((group) => {
-      let sibling = group.nextElementSibling;
-      let hasVisibleLink = false;
-      while (sibling && !sibling.classList.contains('nav-group')) {
-        if (
-          sibling.tagName === 'A' &&
-          !sibling.classList.contains('cd-nav-disabled') &&
-          !sibling.hidden
-        ) {
-          hasVisibleLink = true;
-          break;
-        }
-        sibling = sibling.nextElementSibling;
-      }
-      group.classList.toggle('cd-nav-disabled', !hasVisibleLink);
-    });
+    const firstYear = isFirstYearStudent();
+    if (firstYear === lastFirstYearFlag) return;
+    lastFirstYearFlag = firstYear;
+    if (!openSubnavSection || !Array.isArray(SIDEBAR_SECTION_TABS[openSubnavSection])) return;
+    if (!document.getElementById('cd-sidebar-subnav')) return;
+    renderSubnavItems(openSubnavSection, pendingRouteHref || normalizePath(window.location.pathname));
   };
 
   const FALLBACK_RAIL_ICON_NODES = {
@@ -811,9 +951,9 @@
     const icons = window.__UIT_NAV_ICONS__ || {};
     document.querySelectorAll('#cd-sidebar [data-icon]').forEach((slot) => {
       const key = slot.getAttribute('data-icon');
-      const isSubnav = slot.classList.contains('cd-subnav-icon');
-      const size = isSubnav ? 14 : 20;
-      const strokeWidth = isSubnav ? 1.85 : 1.75;
+      const isChevron = slot.classList.contains('cd-sb-chevron');
+      const size = isChevron ? 14 : 16;
+      const strokeWidth = 1.8;
       const stamp = `lucide:${key}:${size}`;
       if (slot.dataset.iconRendered === stamp) return;
       const svg = (typeof window.__createLucideIcon === 'function'
@@ -2088,6 +2228,41 @@
       if (nameEl && effective.name) nameEl.textContent = effective.name;
       if (avatarEl && effective.avatar) avatarEl.src = effective.avatar;
       if (metaEl && typeof effective.meta === 'string') renderProfileMetaPills(metaEl, effective.meta);
+
+      const accountEl = document.getElementById('cd-sidebar-account');
+      if (accountEl) {
+        const displayName = String(effective.name || '').trim() || 'Sinh viên UIT';
+        const metaToken =
+          String(effective.meta || '')
+            .split('|')
+            .map((part) => part.trim())
+            .filter(Boolean)[0] || '';
+        const nameSlot = document.getElementById('cd-sb-account-name');
+        const metaSlot = document.getElementById('cd-sb-account-meta');
+        const initialsSlot = document.getElementById('cd-sb-account-initials');
+        const accountAvatar = document.getElementById('cd-sb-account-avatar');
+        if (nameSlot) nameSlot.textContent = displayName;
+        if (metaSlot) metaSlot.textContent = metaToken || 'Hồ sơ cá nhân';
+        if (initialsSlot) {
+          const words = displayName.split(/\s+/).filter(Boolean);
+          const initials = ((words[0]?.[0] || '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+          initialsSlot.textContent = initials || 'SV';
+        }
+        if (accountAvatar) {
+          if (effective.avatar) {
+            if (accountAvatar.getAttribute('src') !== effective.avatar) {
+              accountAvatar.src = effective.avatar;
+            }
+            accountAvatar.hidden = false;
+          } else {
+            accountAvatar.hidden = true;
+            accountAvatar.removeAttribute('src');
+          }
+        }
+        accountEl.setAttribute('data-tooltip', displayName);
+        accountEl.setAttribute('aria-label', displayName);
+      }
+
       window.__uitConfig?.bindTrangChuAnonEditor?.();
       updateFirstYearNavState();
     }
@@ -2139,12 +2314,75 @@
       document.body.insertAdjacentHTML('afterbegin', window.__UIT_SHELL_HTML__);
 
       renderedSubnavSection = '';
-      document.querySelectorAll('#cd-sidebar .cd-rail-btn').forEach((btn) => {
-        btn.addEventListener('mouseenter', () => showRailFloatingTooltip(btn));
-        btn.addEventListener('mouseleave', hideRailFloatingTooltip);
-        btn.addEventListener('focus', () => showRailFloatingTooltip(btn));
-        btn.addEventListener('blur', hideRailFloatingTooltip);
 
+      const navigateSidebarLink = (href, e, btn) => {
+        openSubnavSection = '';
+        const curPath = normalizePath(window.location.pathname);
+        if (href === curPath || btn?.classList.contains('cd-nav-disabled')) {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          syncSidebarActiveLinks(curPath);
+          return;
+        }
+
+        if (pendingRouteHref) {
+          window.__hideHoSoRouteLoader(false);
+        }
+
+        syncSidebarActiveLinks(href);
+        const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
+        if (nextLink) {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          nextLink.click();
+        }
+      };
+
+      document.querySelectorAll('#cd-sidebar [data-tooltip]').forEach((el) => {
+        el.addEventListener('mouseenter', () => showRailFloatingTooltip(el));
+        el.addEventListener('mouseleave', hideRailFloatingTooltip);
+        el.addEventListener('focus', () => showRailFloatingTooltip(el));
+        el.addEventListener('blur', hideRailFloatingTooltip);
+      });
+
+      document.getElementById('cd-sidebar-collapse-btn')?.addEventListener('click', () => {
+        setSidebarCollapsed(true);
+      });
+
+      document.getElementById('cd-sidebar-rail')?.addEventListener('click', () => {
+        setSidebarCollapsed(!isSidebarCollapsed);
+      });
+
+      const brandEl = document.getElementById('cd-sidebar-brand');
+      if (brandEl) {
+        brandEl.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          hideRailFloatingTooltip();
+          navigateSidebarLink('/trang-chu', e, brandEl);
+        });
+      }
+
+      const accountEl = document.getElementById('cd-sidebar-account');
+      if (accountEl) {
+        accountEl.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          hideRailFloatingTooltip();
+          navigateSidebarLink('/sinh-vien/ho-so', e, accountEl);
+        });
+      }
+
+      const accountAvatar = document.getElementById('cd-sb-account-avatar');
+      if (accountAvatar) {
+        accountAvatar.addEventListener('error', () => {
+          accountAvatar.hidden = true;
+        });
+      }
+
+      document.querySelectorAll('#cd-sidebar .cd-rail-btn').forEach((btn) => {
         const section = btn.getAttribute('data-section') || '';
         const rawHref = btn.getAttribute('href');
         const href = rawHref ? normalizePath(rawHref) : '';
@@ -2163,31 +2401,18 @@
           if (Array.isArray(SIDEBAR_SECTION_TABS[section])) {
             e.preventDefault();
             e.stopPropagation();
-            openSubnavSection = openSubnavSection === section ? '' : section;
+            if (isSidebarCollapsed) {
+              setSidebarCollapsed(false);
+              openSubnavSection = section;
+            } else {
+              openSubnavSection = openSubnavSection === section ? '' : section;
+            }
             syncSidebarActiveLinks(pendingRouteHref || normalizePath(window.location.pathname));
             return;
           }
 
           if (href) {
-            openSubnavSection = '';
-            const curPath = normalizePath(window.location.pathname);
-            if (href === curPath || btn.classList.contains('cd-nav-disabled')) {
-              e.preventDefault();
-              e.stopPropagation();
-              syncSidebarActiveLinks(curPath);
-              return;
-            }
-
-            if (pendingRouteHref) {
-              window.__hideHoSoRouteLoader(false);
-            }
-
-            syncSidebarActiveLinks(href);
-            const nextLink = document.querySelector(`nav[aria-label="Điều hướng chính"] a[href="${href}"]`);
-            if (nextLink) {
-              e.preventDefault();
-              nextLink.click();
-            }
+            navigateSidebarLink(href, e, btn);
           }
         });
       });
@@ -2272,7 +2497,7 @@
       document.documentElement?.removeAttribute('data-theme');
       document.getElementById('cd-custom-theme-style')?.remove();
       if (sidebar) sidebar.style.display = 'none';
-      document.body.classList.remove('with-custom-shell', 'is-trang-chu', 'is-tkb', 'is-drl', 'cd-sidebar-hidden', 'cd-subnav-open');
+      document.body.classList.remove('with-custom-shell', 'is-trang-chu', 'is-tkb', 'is-drl', 'cd-sidebar-hidden', 'cd-sidebar-collapsed', 'cd-subnav-open');
       hideRailFloatingTooltip();
       document.body.style.removeProperty('--cd-status-banner-height');
       Array.from(document.body.classList).forEach(cls => {

@@ -858,13 +858,24 @@ body.with-custom-shell > div[role="status"]:not(.fixed) {
 }
 
 /* Vùng nội dung chính có thể cuộn nằm dưới thanh tiêu đề và thanh trạng thái */
+body.with-custom-shell {
+  --cd-sb-w: 256px;
+  --cd-sb-w-icon: 48px;
+  --cd-sb-gap: 12px;
+  --cd-sb-current-w: var(--cd-sb-w);
+}
+
+body.with-custom-shell.cd-sidebar-collapsed {
+  --cd-sb-current-w: var(--cd-sb-w-icon);
+}
+
 html.uit-custom-shell body > div.flex.min-h-screen,
 body.with-custom-shell > div.flex.min-h-screen {
   position: fixed !important;
   top: calc(36px + var(--cd-status-banner-height, 0px)) !important;
   right: 14px !important;
   bottom: 14px !important;
-  left: 82px !important;
+  left: calc(var(--cd-sb-current-w, 256px) + var(--cd-sb-gap, 12px)) !important;
   /* Đặt cao hơn thanh bên khi có modal của portal mở để lớp phủ che toàn màn hình */
   z-index: 31 !important;
   overflow-x: hidden !important;
@@ -875,11 +886,6 @@ body.with-custom-shell > div.flex.min-h-screen {
   border: 1px solid var(--line-1) !important;
   border-radius: 12px !important;
   transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.15s ease;
-}
-
-html.uit-custom-shell body.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen,
-body.with-custom-shell.cd-subnav-open:not(.cd-sidebar-hidden) > div.flex.min-h-screen {
-  left: 282px !important;
 }
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
@@ -916,249 +922,400 @@ body:not(.is-drl) #cd-drl-view {
   display: none !important;
 }
 
-/* Thanh bên 2 cột: thanh icon 48px bên trái + cột tab con mở rộng bên phải */
+/* Thanh bên kiểu ReUI c-sidebar-2: panel đầy đủ 256px, thu gọn thành rail icon 48px */
 #cd-sidebar {
   position: fixed;
   top: calc(36px + var(--cd-status-banner-height, 0px));
-  bottom: 14px;
-  left: 11px;
+  bottom: 0;
+  left: 0;
   z-index: 30;
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  overflow: visible;
+  flex-direction: column;
   box-sizing: border-box;
+  width: var(--cd-sb-current-w, 256px);
+  overflow: visible;
   font-family: var(--font-sans);
-  background: transparent;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, top 0.15s ease;
+  color: var(--contrast-high);
+  background-color: var(--fill-0);
+  border-right: 1px solid var(--line-1);
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    top 0.15s ease;
   -moz-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Đường kẻ dọc phân tách toàn bộ cụm sidebar và khung main */
-#cd-sidebar::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: -12px;
-  bottom: 0;
-  width: 1px;
-  background-color: var(--line-1);
-  pointer-events: none;
-}
-
 body.with-custom-shell.cd-sidebar-hidden #cd-sidebar {
   opacity: 0;
-  transform: translateX(calc(-100% - 26px));
+  transform: translateX(-100%);
   pointer-events: none;
 }
 
-#cd-sidebar-rail {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: 48px;
-  background-color: var(--fill-0);
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  box-shadow: var(--shadow-nav, none);
-}
-
-.cd-nav {
+#cd-sidebar-panel {
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  overflow: visible;
-  box-sizing: border-box;
-  width: 100%;
   min-height: 0;
-  padding: 10px 0;
+  overflow: hidden;
 }
 
-.cd-rail-group {
+/* Đầu thanh bên: brand mark + tên cổng + nút thu gọn */
+#cd-sidebar-header {
   display: flex;
-  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+/* Nút menu dùng chung cho brand, menu chính, tab con và tài khoản */
+.cd-sb-btn {
+  position: relative;
+  display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
-}
-
-.cd-rail-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  color: var(--contrast-low);
-  text-decoration: none;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  outline: none;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-  cursor: pointer;
-}
-
-.cd-rail-btn:hover,
-.cd-rail-btn:focus-visible {
-  color: var(--contrast-high);
-  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent);
-}
-
-.cd-rail-btn.active {
-  color: var(--accent-contrast);
-  background-color: var(--accent-bg);
-  border-color: var(--accent-border);
-}
-
-.cd-nav-icon {
-  display: inline-flex;
-  flex: 0 0 20px;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  color: currentColor;
-  transition: color 0.15s ease;
-}
-
-.cd-nav-icon svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-
-/* Cột phụ thứ 2 hiển thị danh sách tab con của section */
-#cd-sidebar-subpanel {
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
   overflow: hidden;
-  box-sizing: border-box;
-  width: 0;
-  margin-left: 0;
-  opacity: 0;
-  transition:
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.16s ease;
-  pointer-events: none;
-}
-
-body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
-  width: 192px;
-  margin-left: 8px;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.cd-subnav {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  box-sizing: border-box;
-  width: 192px;
-  min-width: 192px;
-  padding: 6px 2px;
-}
-
-.cd-subnav-item {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 30px;
-  padding: 0 14px;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 400;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.25;
-  color: var(--contrast-low);
+  color: var(--contrast-mid);
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
   background-color: transparent;
-  border: 1px solid transparent;
-  border-radius: 7px;
+  border: none;
+  border-radius: 8px;
   outline: none;
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
   cursor: pointer;
 }
 
-.cd-subnav-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  width: 0;
-  height: 14px;
-  margin-right: 0;
-  color: currentColor;
-  opacity: 0;
-  transform: translateX(-6px) scale(0.85);
-  transition:
-    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.16s ease,
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+.cd-sb-btn:hover,
+.cd-sb-btn:focus-visible {
+  color: var(--contrast-high);
+  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent);
 }
 
-.cd-subnav-icon svg {
+.cd-sb-btn:active {
+  background-color: color-mix(in srgb, var(--contrast-high) 11%, transparent);
+}
+
+.cd-sb-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+
+.cd-sb-btn[hidden] {
+  display: none !important;
+}
+
+.cd-sb-btn.is-open {
+  color: var(--contrast-high);
+}
+
+.cd-sb-btn.is-open .cd-nav-icon {
+  color: var(--contrast-high);
+}
+
+.cd-sb-btn.active,
+.cd-sb-btn[aria-current="page"] {
+  color: var(--contrast-high);
+  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent);
+}
+
+.cd-sb-btn-lg {
+  height: 48px;
+  padding: 8px;
+}
+
+.cd-sb-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-nav-icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+
+.cd-nav-icon svg {
   display: block;
-  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.cd-sb-chevron {
+  display: inline-flex;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--contrast-low);
+  transition: transform 0.18s ease;
+}
+
+.cd-sb-chevron svg {
+  display: block;
   width: 14px;
   height: 14px;
 }
 
-.cd-subnav-label {
-  overflow: hidden;
+.cd-rail-btn[aria-expanded="true"] .cd-sb-chevron {
+  transform: rotate(180deg);
+}
+
+/* Khối thương hiệu */
+#cd-sidebar-brand {
+  flex: 1;
   min-width: 0;
+  padding: 8px 6px;
+}
+
+.cd-sb-brandmark {
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  color: #ffffff;
+  background-color: var(--accent);
+  border-radius: 10px;
+}
+
+#cd-sidebar-logo {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: none !important;
+}
+
+.cd-sb-brandtext {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.cd-sb-brandtitle {
+  overflow: hidden;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--contrast-high);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cd-subnav-item:hover,
-.cd-subnav-item:focus-visible,
-.cd-subnav-item.active {
+.cd-sb-brandsub {
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--contrast-high) 60%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cd-sidebar-collapse-btn {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--contrast-low);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  cursor: pointer;
+}
+
+#cd-sidebar-collapse-btn:hover,
+#cd-sidebar-collapse-btn:focus-visible {
   color: var(--contrast-high);
-  background-color: var(--fill-1);
-  border-color: var(--line-2);
+  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent);
 }
 
-[data-theme="light"] .cd-subnav-item:hover,
-[data-theme="light"] .cd-subnav-item:focus-visible,
-[data-theme="light"] .cd-subnav-item.active {
-  background-color: var(--fill-2);
-  border-color: var(--line-2);
+#cd-sidebar-collapse-btn[hidden] {
+  display: none !important;
 }
 
-.cd-subnav-item.active {
+#cd-sidebar-collapse-btn [data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+#cd-sidebar-collapse-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* Nội dung cuộn */
+#cd-sidebar-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#cd-sidebar-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+.cd-sb-group {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+}
+
+.cd-sb-group-label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 0.72rem;
   font-weight: 500;
-  color: var(--accent-contrast);
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--contrast-high) 58%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cd-subnav-item:hover .cd-subnav-icon,
-.cd-subnav-item:focus-visible .cd-subnav-icon,
-.cd-subnav-item.active .cd-subnav-icon {
-  width: 14px;
-  margin-right: 8px;
-  opacity: 1;
-  transform: translateX(0) scale(1);
+.cd-nav {
+  margin: 0;
+}
+
+.cd-sb-menu,
+.cd-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+#cd-sidebar-subpanel[hidden] {
+  display: none !important;
+}
+
+.cd-rail-btn.cd-nav-disabled,
+.cd-subnav-item.cd-nav-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Chân thanh bên: nút tài khoản */
+#cd-sidebar-account-wrap {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border-top: 1px solid var(--line-1);
+}
+
+.cd-sb-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--contrast-high);
+  background-color: color-mix(in srgb, var(--contrast-high) 12%, transparent);
+  border-radius: 999px;
+}
+
+.cd-sb-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+}
+
+.cd-sb-avatar img[hidden] {
+  display: none;
+}
+
+/* Thanh kéo cạnh phải để thu gọn / mở rộng (SidebarRail của ReUI) */
+#cd-sidebar-rail {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 2;
+  width: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: w-resize;
+}
+
+#cd-sidebar-rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background-color: transparent;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  transition: background-color 0.15s ease;
+}
+
+#cd-sidebar-rail:hover::after,
+#cd-sidebar-rail:focus-visible::after {
+  background-color: var(--line-3);
+}
+
+body.cd-sidebar-collapsed #cd-sidebar-rail {
+  cursor: e-resize;
 }
 
 /* Tooltip nổi gắn trực tiếp trên body (z-index 9500 cao hơn main z-index 31, không bao giờ bị che) */
@@ -1170,7 +1327,7 @@ body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
   visibility: hidden;
   padding: 5px 10px;
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--contrast-high);
@@ -1200,6 +1357,43 @@ body.with-custom-shell.cd-subnav-open #cd-sidebar-subpanel {
     opacity 0.13s ease,
     transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
+}
+
+/* Trạng thái thu gọn: chỉ còn rail icon 48px, nhãn ẩn, icon canh giữa */
+body.cd-sidebar-collapsed #cd-sidebar-collapse-btn,
+body.cd-sidebar-collapsed #cd-sidebar-subpanel,
+body.cd-sidebar-collapsed .cd-sb-group-label,
+body.cd-sidebar-collapsed .cd-sb-brandtext,
+body.cd-sidebar-collapsed .cd-sb-label,
+body.cd-sidebar-collapsed .cd-sb-chevron {
+  display: none !important;
+}
+
+body.cd-sidebar-collapsed #cd-sidebar-header {
+  justify-content: center;
+}
+
+body.cd-sidebar-collapsed .cd-sb-btn {
+  width: 32px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+body.cd-sidebar-collapsed .cd-sb-btn-lg {
+  height: 32px;
+  padding: 0;
+}
+
+body.cd-sidebar-collapsed .cd-sb-group,
+body.cd-sidebar-collapsed #cd-sidebar-header,
+body.cd-sidebar-collapsed #cd-sidebar-account-wrap {
+  align-items: center;
+}
+
+body.cd-sidebar-collapsed #cd-sidebar-brand {
+  flex: 0 0 32px;
 }
 
 /* Giữ lại nút chân thanh bên làm điểm gắn kết DOM */

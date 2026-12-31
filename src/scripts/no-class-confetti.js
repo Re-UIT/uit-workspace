@@ -4,7 +4,8 @@
 
   const STORAGE_KEY = 'uit_cfg_fun_no_class_confetti';
   const TITLEBAR_HEIGHT = 36;
-  const SIDEBAR_WIDTH = 82;
+  const SIDEBAR_WIDTH = 268;
+  const SIDEBAR_WIDTH_ICON = 60;
   const MAX_PARTICLES = 260;
   const CLICK_COOLDOWN_MS = 240;
 
@@ -346,8 +347,8 @@
       document.body?.classList.contains('with-custom-shell') &&
       !document.body?.classList.contains('cd-sidebar-hidden') &&
       window.innerWidth > 900;
-    const sidebarOffset = document.body?.classList.contains('cd-subnav-open')
-      ? 282
+    const sidebarOffset = document.body?.classList.contains('cd-sidebar-collapsed')
+      ? SIDEBAR_WIDTH_ICON
       : SIDEBAR_WIDTH;
     const left = sidebarVisible ? sidebarOffset : 0;
     const right = Math.max(left + 200, viewWidth);

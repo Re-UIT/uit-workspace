@@ -1,75 +1,120 @@
 <aside id="cd-sidebar" aria-label="Thanh điều hướng">
-  <div id="cd-sidebar-rail">
-    <nav class="cd-nav" aria-label="Danh mục chính">
-      <div class="cd-rail-group is-top">
-        <a
-          href="/trang-chu"
-          class="cd-rail-btn"
-          data-nav-key="trang-chu"
-          data-section="trang-chu"
-          data-tooltip="Trang chủ"
-          aria-label="Trang chủ"
-        >
-          <span class="cd-nav-icon" data-icon="house"></span>
-        </a>
-        <button
-          type="button"
-          class="cd-rail-btn"
-          data-section="cong-thong-tin"
-          data-tooltip="Cổng thông tin chung"
-          aria-label="Cổng thông tin chung"
-        >
-          <span class="cd-nav-icon" data-icon="portal-hub"></span>
-        </button>
-      </div>
+  <div id="cd-sidebar-panel">
+    <div id="cd-sidebar-header">
+      <a
+        href="/trang-chu"
+        id="cd-sidebar-brand"
+        class="cd-sb-btn cd-sb-btn-lg"
+        data-section="trang-chu"
+        data-tooltip="Cổng thông tin sinh viên"
+        aria-label="Cổng thông tin sinh viên"
+      >
+        <span class="cd-sb-brandmark">
+          <img id="cd-sidebar-logo" alt="" />
+        </span>
+        <span class="cd-sb-brandtext">
+          <span class="cd-sb-brandtitle">Cổng thông tin sinh viên</span>
+          <span id="cd-version-info" class="cd-sb-brandsub"></span>
+        </span>
+      </a>
+      <button
+        type="button"
+        id="cd-sidebar-collapse-btn"
+        aria-label="Thu gọn thanh bên"
+        title="Thu gọn thanh bên"
+      >
+        <span data-icon="panel-left-close"></span>
+      </button>
+    </div>
 
-      <div class="cd-rail-group is-mid">
-        <button
-          type="button"
-          class="cd-rail-btn"
-          data-section="hoc-vu"
-          data-tooltip="Học vụ"
-          aria-label="Học vụ"
-        >
-          <span class="cd-nav-icon" data-icon="book-open"></span>
-        </button>
-        <button
-          type="button"
-          class="cd-rail-btn"
-          data-section="hanh-chinh"
-          data-tooltip="Hành chính"
-          aria-label="Hành chính"
-        >
-          <span class="cd-nav-icon" data-icon="scroll-doc"></span>
-        </button>
-        <button
-          type="button"
-          class="cd-rail-btn"
-          data-section="tien-ich"
-          data-tooltip="Tiện ích"
-          aria-label="Tiện ích"
-        >
-          <span class="cd-nav-icon" data-icon="widgets"></span>
-        </button>
-      </div>
+    <div id="cd-sidebar-content">
+      <nav class="cd-nav cd-sb-group" aria-label="Danh mục chính">
+        <div class="cd-sb-group-label">Điều hướng</div>
+        <div class="cd-sb-menu">
+          <a
+            href="/trang-chu"
+            class="cd-rail-btn cd-sb-btn"
+            data-nav-key="trang-chu"
+            data-section="trang-chu"
+            data-tooltip="Trang chủ"
+            aria-label="Trang chủ"
+          >
+            <span class="cd-nav-icon" data-icon="house"></span>
+            <span class="cd-sb-label">Trang chủ</span>
+          </a>
+          <button
+            type="button"
+            class="cd-rail-btn cd-sb-btn"
+            data-section="hoc-vu"
+            data-tooltip="Học vụ"
+            aria-label="Học vụ"
+            aria-expanded="false"
+          >
+            <span class="cd-nav-icon" data-icon="book-open"></span>
+            <span class="cd-sb-label">Học vụ</span>
+            <span class="cd-sb-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            class="cd-rail-btn cd-sb-btn"
+            data-section="hanh-chinh"
+            data-tooltip="Hành chính"
+            aria-label="Hành chính"
+            aria-expanded="false"
+          >
+            <span class="cd-nav-icon" data-icon="scroll-doc"></span>
+            <span class="cd-sb-label">Hành chính</span>
+            <span class="cd-sb-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            class="cd-rail-btn cd-sb-btn"
+            data-section="tien-ich"
+            data-tooltip="Tiện ích"
+            aria-label="Tiện ích"
+            aria-expanded="false"
+          >
+            <span class="cd-nav-icon" data-icon="widgets"></span>
+            <span class="cd-sb-label">Tiện ích</span>
+            <span class="cd-sb-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </button>
+        </div>
+      </nav>
 
-      <div class="cd-rail-group is-bottom">
-        <button
-          type="button"
-          class="cd-rail-btn"
-          data-section="tai-khoan"
-          data-tooltip="Tài khoản"
-          aria-label="Tài khoản"
-        >
-          <span class="cd-nav-icon" data-icon="circle-user"></span>
-        </button>
+      <div id="cd-sidebar-subpanel" class="cd-sb-group" hidden>
+        <div id="cd-sidebar-subnav-label" class="cd-sb-group-label"></div>
+        <nav id="cd-sidebar-subnav" class="cd-subnav" aria-label="Danh mục con"></nav>
       </div>
-    </nav>
+    </div>
+
+    <div id="cd-sidebar-account-wrap">
+      <a
+        href="/sinh-vien/ho-so"
+        id="cd-sidebar-account"
+        class="cd-sb-btn cd-sb-btn-lg"
+        data-tooltip="Hồ sơ cá nhân"
+        aria-label="Hồ sơ cá nhân"
+        aria-current="false"
+      >
+        <span class="cd-sb-avatar">
+          <span id="cd-sb-account-initials">SV</span>
+          <img id="cd-sb-account-avatar" alt="" hidden />
+        </span>
+        <span class="cd-sb-brandtext">
+          <span id="cd-sb-account-name" class="cd-sb-brandtitle">Sinh viên UIT</span>
+          <span id="cd-sb-account-meta" class="cd-sb-brandsub">Hồ sơ cá nhân</span>
+        </span>
+      </a>
+    </div>
   </div>
 
-  <div id="cd-sidebar-subpanel" aria-label="Danh mục con">
-    <nav id="cd-sidebar-subnav" class="cd-subnav"></nav>
-  </div>
+  <button
+    type="button"
+    id="cd-sidebar-rail"
+    aria-label="Thu gọn thanh bên"
+    title="Thu gọn thanh bên"
+    aria-expanded="true"
+  ></button>
 
   <div id="cd-sidebar-footer" hidden></div>
 </aside>
