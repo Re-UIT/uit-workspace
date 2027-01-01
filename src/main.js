@@ -3,6 +3,7 @@ const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const { registerDrlService } = require('./services/drl-service');
+const { registerWecodeService } = require('./services/wecode-service');
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -885,10 +886,12 @@ const ASSETS = {
   shellCss: readAssetFromCandidates(['styles/shell.css', 'src/styles/shell.css', 'shell.css']),
   choiceDropdownCss: readAsset('styles/choice-dropdown.css'),
   trangChuCss: readAsset('styles/trang-chu.css'),
+  wecodeCss: readAsset('styles/wecode.css'),
   hoSoCss: readAsset('styles/ho-so.css'),
   tkbCss: readAsset('styles/tkb.css'),
   shellJs: readAssetFromCandidates(['scripts/shell.js', 'src/scripts/shell.js', 'shell.js']),
   trangChuJs: readAsset('scripts/trang-chu.js'),
+  wecodeJs: readAsset('scripts/wecode.js'),
   tkbJs: readAsset('scripts/tkb.js'),
   diemRenLuyenHtml: readAsset('layouts/diem-ren-luyen.html'),
   diemRenLuyenCss: readAsset('styles/diem-ren-luyen.css'),
@@ -1290,6 +1293,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.themeCss,
   ASSETS.shellCss,
   ASSETS.trangChuCss,
+  ASSETS.wecodeCss,
   ASSETS.hoSoCss,
   ASSETS.tkbCss,
   ASSETS.diemRenLuyenCss,
@@ -2341,6 +2345,7 @@ function injectCustomUI(webContents) {
       if (!window.__uitShellInitialized) {
         window.__uitShellInitialized = true;
         ${ASSETS.shellJs}
+        ${ASSETS.wecodeJs}
         ${ASSETS.trangChuJs}
         ${ASSETS.tkbJs}
         ${ASSETS.diemRenLuyenJs}
@@ -2456,6 +2461,7 @@ function createWindow() {
     mainWindow.webContents.send('uit-config:capture-lock');
   });
   primaryMainWindow = mainWindow;
+  registerWecodeService(mainWindow.webContents, isCustomShellUrl);
 
   mainWindow.on('close', (event) => {
     if (!isAppQuitting && appConfig.minimizeToTray) {

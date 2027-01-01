@@ -3193,6 +3193,7 @@
 
       customView.innerHTML = window.__UIT_TRANG_CHU_HTML__;
       window.__hydrateLucideIcons?.(customView);
+      window.__mountWecode(customView.querySelector("#cd-wecode"));
 
       if (window.__bindTrangChuControls) {
         window.__bindTrangChuControls();

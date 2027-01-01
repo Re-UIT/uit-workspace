@@ -42,10 +42,7 @@
   let cachedPortalVersion = sessionStorage.getItem('uit_portal_version') || '';
 
   let cachedProfile = null;
-  try {
-    cachedProfile = JSON.parse(sessionStorage.getItem('uit_user_profile'));
-  } catch {}
-  let profileFetchSettled = Boolean(cachedProfile) || isExcludedPage(window.location.pathname);
+  let profileFetchSettled = isExcludedPage(window.location.pathname);
 
   // 1. Single-pass boot curtain controller
   const curtainState = {
@@ -997,6 +994,7 @@
       e.preventDefault();
       e.stopPropagation();
       closeUserTooltipCard();
+      sessionStorage.removeItem('uit_user_profile');
       window.location.href = '/api/auth/logout';
     });
 
@@ -2857,12 +2855,17 @@
 
   let defaultPortalTitle = '';
 
+  const wecodeBase = 'https://khmt.uit.edu.vn/wecode25/it00x/';
+  let openRequest = 0;
   window.__closeExternalWebview = () => {
+    openRequest++;
     const container = document.getElementById('cd-webview-container');
+    const wasWecode = container?.querySelector('webview')?.partition?.startsWith('persist:wecode-');
     if (container) {
       container.remove();
     }
     document.documentElement?.classList.remove('uit-webview-active');
+    if (wasWecode) window.__refreshWecode?.();
 
     const navWrap = document.getElementById('cd-webview-nav-controls');
     if (navWrap) navWrap.hidden = true;
@@ -2875,8 +2878,20 @@
     syncTitlebarOverlayColor();
   };
 
-  window.__openInWebview = (targetUrl, initialTitle = '') => {
+  window.__openInWebview = async (targetUrl, initialTitle = '', connectWecode = false) => {
     if (!targetUrl || isNativePortalUrl(targetUrl)) return;
+    const request = ++openRequest;
+    let account;
+    if (targetUrl.startsWith(wecodeBase)) {
+      try {
+        account = await window.uitWecode.getSession();
+      } catch {
+        showShellToast('Chưa xác định được MSSV. Hãy tải lại Portal.');
+        return;
+      }
+      if (request !== openRequest) return;
+      if (targetUrl === wecodeBase + 'login') targetUrl = wecodeBase + 'assignments';
+    }
 
     mountTitlebar();
     const navWrap = document.getElementById('cd-webview-nav-controls');
@@ -2890,6 +2905,10 @@
 
     let container = document.getElementById('cd-webview-container');
     let wv = document.getElementById('cd-external-webview');
+    if (wv && (account || wv.partition)) {
+      wv.remove();
+      wv = null;
+    }
 
     if (!container) {
       container = document.createElement('div');
@@ -2901,6 +2920,10 @@
       wv = document.createElement('webview');
       wv.id = 'cd-external-webview';
       wv.setAttribute('allowpopups', '');
+      if (account) {
+        wv.setAttribute('partition', account.partition);
+        if (connectWecode) window.__bindWecodeLogin(wv, account.studentId);
+      }
       wv.addEventListener('page-title-updated', (e) => {
         const tEl = document.getElementById('cd-titlebar-title');
         if (tEl && e.title) tEl.textContent = e.title;
@@ -2946,13 +2969,15 @@
         syncNavHistoryButtons();
       });
 
+      wv.src = targetUrl;
       container.appendChild(wv);
+    } else {
+      wv.src = targetUrl;
     }
 
     container.hidden = false;
     document.documentElement?.classList.add('uit-webview-active');
     syncNavHistoryButtons();
-    wv.src = targetUrl;
   };
 
   if (!window.__uitExternalLinkInterceptorBound) {
@@ -3364,36 +3389,15 @@
   }
 
   if (!isExcludedPage(window.location.pathname)) {
-    if (cachedProfile) {
-      applyProfile(cachedProfile);
-    } else {
-      fetch('https://portal.uit.edu.vn/sinh-vien/')
-        .then(res => res.text())
-        .then(html => {
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          const nameEl = doc.querySelector('main header h2') || doc.querySelector('.font-heading.text-2xl');
-          const avatarEl = doc.querySelector('main header img') || doc.querySelector('img[src*="anh-the"]');
-          const metaContainer = nameEl?.nextElementSibling;
-          const metaSpans = metaContainer
-            ? Array.from(metaContainer.querySelectorAll('span:not([aria-hidden])')).map(s => s.textContent.trim())
-            : [];
-
-          const profile = {
-            name: nameEl ? nameEl.textContent.trim() : 'Sinh viên UIT',
-            avatar: avatarEl ? avatarEl.getAttribute('src') : '/api/sinh-vien/anh-the',
-            meta: metaSpans.join(' | ')
-          };
-
-          sessionStorage.setItem('uit_user_profile', JSON.stringify(profile));
-          applyProfile(profile);
-        })
-        .catch(() => {
-          const nameEl = document.getElementById('cd-user-name');
-          if (nameEl) nameEl.textContent = 'Sinh viên UIT';
-          profileFetchSettled = true;
-          window.__scheduleBootCurtainCheck();
-        });
-    }
+    window.uitProfile.get().then(profile => {
+      sessionStorage.setItem('uit_user_profile', JSON.stringify(profile));
+      applyProfile(profile);
+    }).catch(() => {
+      const nameEl = document.getElementById('cd-user-name');
+      if (nameEl) nameEl.textContent = 'Sinh viên UIT';
+      profileFetchSettled = true;
+      window.__scheduleBootCurtainCheck();
+    });
   }
 
   // 10. Route state updater

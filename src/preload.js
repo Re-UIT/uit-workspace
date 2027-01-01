@@ -1,5 +1,130 @@
 const { ipcRenderer, contextBridge } = require('electron');
 
+// Use the authenticated profile, never an editable display name or the last student's cached profile.
+let portalProfile;
+function getPortalProfile() {
+  if (!portalProfile) {
+    portalProfile = fetch('https://portal.uit.edu.vn/sinh-vien/', {
+      cache: 'no-store', signal: AbortSignal.timeout(15000)
+    }).then(async response => {
+      if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('profile');
+      const template = document.createElement('template');
+      template.innerHTML = await response.text();
+      const doc = template.content;
+      const name = doc.querySelector('main header h2') || doc.querySelector('.font-heading.text-2xl');
+      const avatar = doc.querySelector('main header img') || doc.querySelector('img[src*="anh-the"]');
+      const fields = name?.nextElementSibling?.querySelectorAll('span:not([aria-hidden])') || [];
+      const meta = [...fields].map(el => el.textContent.trim());
+      const studentId = meta.find(field => /^\d{6,12}$/.test(field));
+      if (!studentId) portalProfile = null;
+      return {
+        name: name?.textContent.trim() || 'Sinh viên UIT',
+        avatar: avatar?.getAttribute('src') || '/api/sinh-vien/anh-the',
+        meta: meta.join(' | '),
+        studentId
+      };
+    }).catch(error => {
+      portalProfile = null;
+      throw error;
+    });
+  }
+  return portalProfile;
+}
+
+// Parse remote HTML in the isolated world. Never expose the page, forms or tokens to the portal.
+function createWecodeReader() {
+  const base = 'https://khmt.uit.edu.vn/wecode25/it00x/assignment/';
+  const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim() || '';
+
+  async function getSession() {
+    const { studentId } = await getPortalProfile();
+    if (!studentId) throw new Error('profile');
+    const partition = await ipcRenderer.invoke('uit-wecode:session', studentId);
+    if (!partition) throw new Error('profile');
+    return { partition, studentId };
+  }
+
+  async function readPage(id) {
+    const { html, error } = await ipcRenderer.invoke('uit-wecode:read', id);
+    if (error) throw new Error(error);
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const page = template.content;
+    if (page.querySelector('form input[type="password"]')) throw new Error('login');
+    return page;
+  }
+
+  function assignments(page) {
+    const entries = new Map();
+    for (const row of page.querySelectorAll('tr[data-id]')) {
+      const id = Number(row.dataset.id);
+      const link = row.querySelector('a[href="' + base + id + '/0"]');
+      if (!link) continue;
+      const name = text(link.querySelector('strong')) || text(link);
+      const count = text(row.querySelector('a[href*="/submissions/assignment/"]')).match(/(\d+)\s*prob/i);
+      entries.set(id, { id, name, total: count ? Number(count[1]) : null });
+    }
+    const headers = [...page.querySelectorAll('th')].map(text);
+    if (!entries.size && !(headers.includes('Name') && headers.includes('Submit') &&
+        !page.querySelector('tr[data-id]'))) throw new Error('format');
+    return [...entries.values()];
+  }
+
+  function problems(page, assignment) {
+    const prefix = base + assignment.id + '/';
+    const rows = new Map();
+    for (const link of page.querySelectorAll('td a[href^="' + prefix + '"]')) {
+      const id = link.getAttribute('href').slice(prefix.length);
+      if (!/^[1-9]\d*$/.test(id)) continue;
+      const row = link.closest('tr');
+      const score = link.closest('td').nextElementSibling;
+      if (!score || !text(link) || !/^\d+$/.test(text(row.cells[0]))) continue;
+      // The displayed number is the problem's maximum, even for unattempted problems.
+      rows.set(id, { id, number: text(row.cells[0]), name: text(link), solved: score.classList.contains('bg-success') });
+    }
+    if (!rows.size || (assignment.total !== null && rows.size !== assignment.total)) {
+      throw new Error('format');
+    }
+    return { ...assignment, total: rows.size, remaining: [...rows.values()].filter(p => !p.solved) };
+  }
+
+  async function load() {
+    await getSession();
+    const entries = assignments(await readPage(null)).filter(entry => entry.total !== 0);
+    const results = [];
+    let failed = 0;
+    let expired = false;
+    // Bound the number of simultaneous requests, preserving WeCode's display order.
+    const queue = entries.entries();
+    async function worker() {
+      for (const [index, entry] of queue) {
+        if (expired) return;
+        try {
+          results[index] = problems(await readPage(entry.id), entry);
+        } catch (error) {
+          if (error.message === 'login') expired = true;
+          failed++;
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(entries.length, 3) }, worker));
+    if (expired) throw new Error('login');
+    return { items: results.filter(entry => entry.remaining.length), failed, total: entries.length };
+  }
+
+  let inFlight;
+  function getProgress() {
+    if (!inFlight) {
+      inFlight = load().catch(error => ({
+        error: ['login', 'profile'].includes(error.message) ? error.message : 'unavailable'
+      }))
+        .finally(() => { inFlight = null; });
+    }
+    return inFlight;
+  }
+  return { getSession, getProgress };
+}
+
 (() => {
   const protocol = window.location.protocol;
   if (protocol !== 'http:' && protocol !== 'https:') return;
@@ -82,6 +207,11 @@ const { ipcRenderer, contextBridge } = require('electron');
     Boolean(data.useCustomShell) &&
     window.location.hostname === 'portal.uit.edu.vn' &&
     (pathname.startsWith('/trang-chu') || pathname.startsWith('/sinh-vien'));
+
+  if (window === window.top && location.origin === 'https://portal.uit.edu.vn') {
+    contextBridge.exposeInMainWorld('uitProfile', { get: getPortalProfile });
+    contextBridge.exposeInMainWorld('uitWecode', createWecodeReader());
+  }
 
   const injectIntoRoot = (root) => {
     if (!root || root.dataset.uitBootstrapped === '1') return;
