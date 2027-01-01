@@ -1,0 +1,160 @@
+#cd-wecode {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-1);
+  color: var(--contrast-high);
+  font: 14px/1.5 var(--font-sans);
+}
+
+.cd-wecode-header,
+.cd-wecode-actions,
+#cd-wecode button,
+.cd-wecode-item summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cd-wecode-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+#cd-wecode-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.cd-wecode-header p {
+  margin: 2px 0 0;
+  color: var(--contrast-mid);
+}
+
+#cd-wecode button,
+.cd-wecode-item summary {
+  box-sizing: border-box;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+#cd-wecode .cd-wecode-actions button {
+  height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  background: var(--fill-2);
+  color: var(--accent-contrast);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  font-weight: 500;
+}
+
+#cd-wecode .cd-wecode-actions .cd-wecode-refresh {
+  padding: 0 8px;
+  color: var(--contrast-mid);
+}
+
+#cd-wecode .cd-wecode-refresh:disabled {
+  cursor: progress;
+  color: var(--contrast-low);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cd-wecode-refresh:disabled svg { animation: cd-wecode-spin 1s linear infinite; }
+  @keyframes cd-wecode-spin { to { transform: rotate(360deg); } }
+}
+
+.cd-wecode-list:not(:empty) {
+  overflow: hidden;
+  margin-top: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--fill-2);
+}
+
+.cd-wecode-item + .cd-wecode-item,
+#cd-wecode .cd-wecode-problem {
+  border-top: 1px solid var(--line-1);
+}
+
+.cd-wecode-item summary {
+  padding: 15px 16px;
+  list-style: none;
+  font-weight: 600;
+}
+
+.cd-wecode-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.cd-wecode-item progress {
+  appearance: none;
+  width: clamp(64px, 12vw, 150px);
+  height: 5px;
+  border: none;
+}
+
+.cd-wecode-item progress::-webkit-progress-bar {
+  background: var(--fill-track);
+  border-radius: 4px;
+}
+
+.cd-wecode-item progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.cd-wecode-count,
+.cd-wecode-number {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-contrast);
+}
+
+.cd-wecode-count {
+  min-width: 96px;
+  text-align: right;
+}
+
+.cd-wecode-item svg {
+  color: var(--contrast-low);
+}
+
+.cd-wecode-item[open] summary svg {
+  transform: rotate(180deg);
+}
+
+#cd-wecode .cd-wecode-problem {
+  width: 100%;
+  padding: 11px 17px;
+  border-inline: none;
+  border-bottom: none;
+  background: transparent;
+  color: var(--contrast-mid);
+}
+
+.cd-wecode-number {
+  min-width: 48px;
+  color: var(--contrast-low);
+}
+
+#cd-wecode button:enabled:hover,
+.cd-wecode-item summary:hover,
+.cd-wecode-item[open] summary {
+  background: var(--fill-3);
+  color: var(--accent-contrast);
+}
+
+#cd-wecode :is(button, summary):focus-visible {
+  outline: 2px solid var(--accent-contrast);
+  outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+  .cd-wecode-item progress { display: none; }
+}
