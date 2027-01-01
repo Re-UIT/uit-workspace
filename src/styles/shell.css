@@ -503,10 +503,11 @@ html.uit-webview-active #cd-search-toggle-btn {
 .cd-titlebar-dropdown,
 #cd-more-dropdown {
   position: absolute !important;
-  top: 100% !important;
+  top: calc(100% + 6px) !important;
   right: 0 !important;
   z-index: 2147483647 !important;
   display: flex !important;
+  visibility: hidden !important;
   flex-direction: column !important;
   gap: 0 !important;
   min-width: 185px !important;
@@ -514,17 +515,26 @@ html.uit-webview-active #cd-search-toggle-btn {
   padding: 0 !important;
   background-color: var(--fill-2) !important;
   border: 1px solid var(--line-2) !important;
-  border-radius: 0 !important;
+  border-radius: 10px !important;
   box-shadow: var(--shadow-dropdown) !important;
+  opacity: 0 !important;
+  transform: translateY(-6px) scale(0.97) !important;
+  transform-origin: top right !important;
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.18s !important;
+  pointer-events: none !important;
   -webkit-app-region: no-drag !important;
 }
 
 #cd-theme-dropdown {
   position: absolute !important;
-  top: 100% !important;
+  top: calc(100% + 6px) !important;
   right: 0 !important;
   z-index: 2147483647 !important;
   display: flex !important;
+  visibility: hidden !important;
   flex-direction: column !important;
   gap: 0 !important;
   min-width: 235px !important;
@@ -532,15 +542,37 @@ html.uit-webview-active #cd-search-toggle-btn {
   padding: 0 !important;
   background-color: var(--fill-2) !important;
   border: 1px solid var(--line-2) !important;
-  border-radius: 0 !important;
+  border-radius: 10px !important;
   box-shadow: var(--shadow-dropdown) !important;
+  opacity: 0 !important;
+  transform: translateY(-6px) scale(0.97) !important;
+  transform-origin: top right !important;
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.18s !important;
+  pointer-events: none !important;
   -webkit-app-region: no-drag !important;
+}
+
+.cd-titlebar-dropdown.is-open,
+#cd-more-dropdown.is-open,
+#cd-theme-dropdown.is-open {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s !important;
+  pointer-events: auto !important;
 }
 
 .cd-titlebar-dropdown[hidden],
 #cd-theme-dropdown[hidden],
 #cd-more-dropdown[hidden] {
   display: none !important;
+  visibility: hidden !important;
 }
 
 #cd-theme-pack-info {
@@ -941,7 +973,7 @@ body.with-custom-shell > div.flex.min-h-screen {
   top: calc(36px + var(--cd-status-banner-height, 0px)) !important;
   right: 14px !important;
   bottom: 14px !important;
-  left: 82px !important;
+  left: 76px !important;
   /* Đặt cao hơn thanh bên khi có modal của portal mở để lớp phủ che toàn màn hình */
   z-index: 31 !important;
   overflow-x: hidden !important;
@@ -956,7 +988,7 @@ body.with-custom-shell > div.flex.min-h-screen {
 
 html.uit-custom-shell body.cd-subnav-open:not(.cd-sidebar-hidden):not(.cd-subnav-collapsed) > div.flex.min-h-screen,
 body.with-custom-shell.cd-subnav-open:not(.cd-sidebar-hidden):not(.cd-subnav-collapsed) > div.flex.min-h-screen {
-  left: 282px !important;
+  left: 284px !important;
 }
 
 html.uit-custom-shell body.cd-sidebar-hidden > div.flex.min-h-screen,
@@ -1014,7 +1046,7 @@ body:not(.is-drl) #cd-drl-view {
   position: fixed;
   top: calc(36px + var(--cd-status-banner-height, 0px));
   bottom: 14px;
-  left: 11px;
+  left: 14px;
   z-index: 30;
   display: flex;
   flex-direction: row;
@@ -1041,7 +1073,7 @@ body:not(.is-drl) #cd-drl-view {
   right: -12px;
   bottom: 0;
   width: 1px;
-  background-color: var(--line-1);
+  background-color: transparent;
   transition: opacity 0.24s ease;
   pointer-events: none;
 }
@@ -1128,7 +1160,7 @@ body.with-custom-shell.cd-subnav-collapsed #cd-sidebar-rail {
   box-sizing: border-box;
   width: 100%;
   min-height: 0;
-  padding: 10px 0;
+  padding: 6px 0;
 }
 
 .cd-rail-group {
@@ -1163,8 +1195,16 @@ body.with-custom-shell.cd-subnav-collapsed #cd-sidebar-rail {
 
 .cd-rail-btn:hover,
 .cd-rail-btn:focus-visible {
+  color: var(--contrast-mid);
+  background-color: var(--fill-1);
+  border-color: var(--line-1);
+}
+
+[data-theme="light"] .cd-rail-btn:hover,
+[data-theme="light"] .cd-rail-btn:focus-visible {
   color: var(--contrast-high);
-  background-color: color-mix(in srgb, var(--contrast-high) 8%, transparent);
+  background-color: color-mix(in srgb, var(--fill-1) 75%, var(--fill-0));
+  border-color: var(--line-2);
 }
 
 .cd-rail-btn.active {
@@ -1188,6 +1228,41 @@ body.with-custom-shell.cd-subnav-collapsed #cd-sidebar-rail {
   display: block;
   width: 20px;
   height: 20px;
+}
+
+/* Avatar ảnh thật ở rail user button */
+.cd-rail-user-avatar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.cd-rail-user-avatar.is-loaded {
+  opacity: 1;
+}
+
+.cd-hide-rail-avatar .cd-rail-user-avatar,
+.cd-rail-user-avatar:not(.is-loaded) {
+  opacity: 0;
+}
+
+/* Khi avatar đã load, ẩn icon mặc định */
+#cd-rail-user-btn:has(.cd-rail-user-avatar.is-loaded):not(.cd-hide-rail-avatar *) .cd-nav-icon {
+  opacity: 0;
+}
+body:not(.cd-hide-rail-avatar) #cd-rail-user-btn .cd-nav-icon {
+  transition: opacity 0.2s ease;
+}
+body:not(.cd-hide-rail-avatar) #cd-rail-user-btn:has(.cd-rail-user-avatar.is-loaded) .cd-nav-icon {
+  opacity: 0;
 }
 
 /* Cột phụ thứ 2 hiển thị danh sách tab con của section */

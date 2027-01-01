@@ -17,11 +17,15 @@
     "semiAnon": false,
     "anonLocked": false,
     "maskStats": false,
-    "contentProtection": false
+    "contentProtection": false,
+    "hideRailAvatar": false
   },
   "experimental": {
     "funLootbox": false,
     "funLootboxLens": "shader",
-    "funNoClassConfetti": false
+    "funNoClassConfetti": false,
+    "funBossMode": false,
+    "funBossKey": "Escape",
+    "funBossKeyCount": 2
   }
 }

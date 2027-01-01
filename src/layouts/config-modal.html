@@ -120,6 +120,18 @@
                 <span class="cd-switch-slider"></span>
               </label>
             </div>
+            <div class="cd-config-item">
+              <div class="cd-config-item-info">
+                <label class="cd-config-item-label" for="cd-cfg-hide-rail-avatar">Ẩn ảnh đại diện ở thanh bên</label>
+                <p class="cd-config-item-desc">
+                  Hiển thị icon người dùng thay vì ảnh đại diện thật trên thanh điều hướng.
+                </p>
+              </div>
+              <label class="cd-switch">
+                <input type="checkbox" id="cd-cfg-hide-rail-avatar" />
+                <span class="cd-switch-slider"></span>
+              </label>
+            </div>
           </section>
 
           <!-- Section 2: Appearance -->
@@ -323,6 +335,45 @@
                 <input type="checkbox" id="cd-cfg-fun-confetti" />
                 <span class="cd-switch-slider"></span>
               </label>
+            </div>
+
+            <div class="cd-config-item">
+              <div class="cd-config-item-info">
+                <label class="cd-config-item-label" for="cd-cfg-fun-boss-mode">Phím tắt "thoát hiểm"</label>
+                <p class="cd-config-item-desc">
+                  Nhấn nhanh một phím nhiều lần để tắt toàn bộ chế độ giải trí tức thì. Có thể khôi phục lại bất cứ lúc nào.
+                </p>
+              </div>
+              <label class="cd-switch">
+                <input type="checkbox" id="cd-cfg-fun-boss-mode" />
+                <span class="cd-switch-slider"></span>
+              </label>
+            </div>
+
+            <div id="cd-cfg-fun-boss-key-box" class="cd-config-subpanel" hidden>
+              <div class="cd-config-subrow">
+                <div class="cd-config-subinfo">
+                  <label class="cd-config-subtitle" for="cd-cfg-fun-boss-key-count">Số lần nhấn</label>
+                  <span class="cd-config-subdesc">Nhấn bao nhiêu lần liên tiếp để kích hoạt.</span>
+                </div>
+                <select id="cd-cfg-fun-boss-key-count" class="cd-config-select">
+                  <option value="2">2 lần</option>
+                  <option value="3">3 lần</option>
+                  <option value="4">4 lần</option>
+                </select>
+              </div>
+              <div class="cd-config-subrow">
+                <div class="cd-config-subinfo">
+                  <label class="cd-config-subtitle">Phím kích hoạt</label>
+                  <span class="cd-config-subdesc">Nhấn nút để ghi lại phím mới.</span>
+                </div>
+                <button type="button" id="cd-cfg-fun-boss-key-btn" class="cd-config-btn">ESC</button>
+              </div>
+              <div class="cd-config-subpanel-actions">
+                <button type="button" id="cd-cfg-fun-boss-restore-btn" class="cd-config-btn" disabled>
+                  Chưa kích hoạt lần nào
+                </button>
+              </div>
             </div>
           </section>
         </div>

@@ -2153,9 +2153,11 @@
         e.preventDefault();
         const delta = e.key === 'ArrowDown' ? 1 : -1;
         activeIndex = (activeIndex + delta + currentMatches.length) % currentMatches.length;
-        searchResults.querySelectorAll('.cd-search-item').forEach((el, i) => {
+        const items = searchResults.querySelectorAll('.cd-search-item');
+        items.forEach((el, i) => {
           el.classList.toggle('is-selected', i === activeIndex);
         });
+        items[activeIndex]?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const chosen = currentMatches[activeIndex];
@@ -2214,15 +2216,8 @@
   const closeThemeDropdown = () => {
     const themeDropdown = document.getElementById('cd-theme-dropdown');
     const importBtn = document.getElementById('cd-import-theme-btn');
-    if (themeDropdown) themeDropdown.hidden = true;
+    if (themeDropdown) themeDropdown.classList.remove('is-open');
     if (importBtn) importBtn.setAttribute('aria-expanded', 'false');
-  };
-
-  const closeMoreDropdown = () => {
-    const moreDropdown = document.getElementById('cd-more-dropdown');
-    const moreBtn = document.getElementById('cd-more-menu-btn');
-    if (moreDropdown) moreDropdown.hidden = true;
-    if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
   };
 
   const themeSupportsMode = (state, mode) => {
@@ -2410,10 +2405,9 @@
       importBtn.dataset.bound = '1';
       importBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const willOpen = themeDropdown.hidden;
-        themeDropdown.hidden = !willOpen;
+        const willOpen = !themeDropdown.classList.contains('is-open');
+        themeDropdown.classList.toggle('is-open', willOpen);
         importBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) closeMoreDropdown();
       });
     }
 
@@ -2485,46 +2479,12 @@
 
   const bindTitlebarMoreMenu = () => {
     const moreBtn = document.getElementById('cd-more-menu-btn');
-    const moreDropdown = document.getElementById('cd-more-dropdown');
-    const openConfigBtn = document.getElementById('cd-open-config-btn');
-    const changePwdBtn = document.getElementById('cd-change-password-btn');
-    const logoutBtn = document.getElementById('cd-logout-btn');
 
-    if (moreBtn && moreDropdown && moreBtn.dataset.bound !== '1') {
+    if (moreBtn && moreBtn.dataset.bound !== '1') {
       moreBtn.dataset.bound = '1';
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const willOpen = moreDropdown.hidden;
-        moreDropdown.hidden = !willOpen;
-        moreBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) closeThemeDropdown();
-      });
-    }
-
-    if (openConfigBtn && openConfigBtn.dataset.bound !== '1') {
-      openConfigBtn.dataset.bound = '1';
-      openConfigBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeMoreDropdown();
         window.__uitConfig?.openModal?.();
-      });
-    }
-
-    if (changePwdBtn && changePwdBtn.dataset.bound !== '1') {
-      changePwdBtn.dataset.bound = '1';
-      changePwdBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeMoreDropdown();
-        window.location.href = 'https://portal.uit.edu.vn/api/auth/change-password';
-      });
-    }
-
-    if (logoutBtn && logoutBtn.dataset.bound !== '1') {
-      logoutBtn.dataset.bound = '1';
-      logoutBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeMoreDropdown();
-        window.location.href = '/api/auth/logout';
       });
     }
   };
@@ -3079,8 +3039,85 @@
     });
   };
 
-  const applyProfile = (profile) => {
-    if (!profile) return;
+  const syncRailUserAvatar = () => {
+    const avatarImg = document.getElementById('cd-rail-user-avatar');
+    const iconSlot = document.querySelector('#cd-rail-user-btn .cd-nav-icon[data-icon="circle-user"]');
+    if (!avatarImg) return;
+
+    const hideAvatar = window.__uitConfig?.isHideRailAvatarEnabled?.() ?? false;
+    if (hideAvatar) {
+      avatarImg.src = '';
+      avatarImg.classList.remove('is-loaded');
+      return;
+    }
+
+    const effective = window.__uitConfig?.getEffectiveProfile
+      ? window.__uitConfig.getEffectiveProfile(cachedProfile || { avatar: '/api/sinh-vien/anh-the' })
+      : cachedProfile;
+    const src = effective?.avatar || '/api/sinh-vien/anh-the';
+
+    if (avatarImg.dataset.currentSrc === src) return;
+    avatarImg.dataset.currentSrc = src;
+    avatarImg.classList.remove('is-loaded');
+
+    const tempImg = new Image();
+    tempImg.onload = () => {
+      if (avatarImg.dataset.currentSrc !== src) return;
+      avatarImg.src = src;
+      avatarImg.classList.add('is-loaded');
+    };
+    tempImg.onerror = () => {
+      avatarImg.src = '';
+      avatarImg.classList.remove('is-loaded');
+    };
+    tempImg.src = src;
+  };
+
+  window.__syncRailUserAvatar = syncRailUserAvatar;
+
+  // Boss Key listener — nhấn nhanh N lần để tắt toàn bộ chế độ giải trí
+  (() => {
+    let pressCount = 0;
+    let pressTimer = null;
+    const PRESS_WINDOW_MS = 600;
+
+    const triggerBossMode = () => {
+      window.__uitConfig?.setFunBossModeActive?.(true);
+      window.__uitConfig?.syncBodyPrivacyClasses?.();
+      window.__syncGradeLootboxButton?.();
+      window.__syncNoClassConfettiSetting?.(false);
+      window.__uitConfig?.syncBossModeRestoreBtn?.();
+    };
+
+    const handleBossKey = (e) => {
+      if (!window.__uitConfig?.isFunBossModeEnabled?.()) return;
+      if (window.__uitConfig?.isFunBossModeActive?.()) return;
+      const targetKey = window.__uitConfig?.getFunBossKey?.() ?? 'Escape';
+      if (e.key !== targetKey) { pressCount = 0; clearTimeout(pressTimer); return; }
+      // Bỏ qua khi đang ghi phím trong settings
+      if (document.querySelector('#cd-cfg-fun-boss-key-btn[data-recording]')) return;
+      pressCount += 1;
+      clearTimeout(pressTimer);
+      const needed = window.__uitConfig?.getFunBossKeyCount?.() ?? 2;
+      if (pressCount >= needed) {
+        pressCount = 0;
+        triggerBossMode();
+      } else {
+        pressTimer = setTimeout(() => { pressCount = 0; }, PRESS_WINDOW_MS);
+      }
+    };
+
+    window.__syncBossKeyListener = () => {
+      // Listener luôn gắn 1 lần — handleBossKey tự kiểm tra enabled/active
+    };
+
+    if (!window.__cdBossKeyBound) {
+      window.__cdBossKeyBound = true;
+      document.addEventListener('keydown', handleBossKey, true);
+    }
+  })();
+
+  const applyProfile = (profile) => {    if (!profile) return;
     cachedProfile = profile;
     profileFetchSettled = true;
     if (!isExcludedPage(window.location.pathname)) {
@@ -3098,6 +3135,7 @@
       window.__uitConfig?.bindTrangChuAnonEditor?.();
       updateFirstYearNavState();
       syncUserTooltipCardContent();
+      syncRailUserAvatar();
     }
     window.__scheduleBootCurtainCheck();
   };
@@ -3120,11 +3158,6 @@
   if (!window.__cdMenuDismissBound) {
     window.__cdMenuDismissBound = true;
     document.addEventListener('click', (e) => {
-      const accountWrap = document.getElementById('cd-more-menu-wrap');
-      if (accountWrap && !accountWrap.contains(e.target)) {
-        closeMoreDropdown();
-      }
-
       const themeWrap = document.getElementById('cd-theme-menu-wrap');
       if (themeWrap && !themeWrap.contains(e.target)) {
         closeThemeDropdown();
@@ -3146,7 +3179,6 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeMoreDropdown();
         closeThemeDropdown();
         if (isUserCardOpen) {
           closeUserTooltipCard();

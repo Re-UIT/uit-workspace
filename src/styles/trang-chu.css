@@ -961,23 +961,11 @@
   border-radius: 999px;
   opacity: 0;
   transform: scale(1, 1);
-  animation: cd-tkb-cancel-badge-radar 2.2s ease-out infinite;
   pointer-events: none;
 }
 
 .cd-tkb-cancel-wrap::after {
   animation-delay: 1.1s;
-}
-
-@keyframes cd-tkb-cancel-badge-radar {
-  0% {
-    opacity: 0.56;
-    transform: scale(1, 1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.42, 1.66);
-  }
 }
 
 .cd-tkb-cancel-badge-btn {
@@ -1100,7 +1088,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   width: 100%;
   max-height: 268px;
   margin: 0;
-  padding: 2px 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -1115,7 +1103,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 9px;
   padding: 10px 14px;
   background: transparent;
@@ -1170,15 +1158,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   background-color: var(--green);
 }
 
-[data-theme="light"] .cd-tkb-cancel-legend-dot.is-pending {
-  background-color: #f59e0b;
-}
-
-[data-theme="light"] .cd-tkb-cancel-legend-dot.is-scheduled {
-  background-color: #10b981;
-}
-
-/* Chấm màu trạng thái ở góc trên trái mỗi lớp nghỉ (vàng: chưa có lịch bù, xanh lá: đã có lịch bù) */
+/* Chấm màu trạng thái ở bên phải mỗi lớp nghỉ (chỉ hiện cho lớp có lịch bù) */
 .cd-tkb-cancel-dot-btn {
   --cancel-dot-bg: var(--yellow);
   --cancel-dot-fg: #070c18;
@@ -1197,24 +1177,19 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   border-radius: 50%;
   outline: none;
   cursor: pointer;
+  flex-shrink: 0;
+  order: 2;
 }
 
+/* Scheduled items luôn hiện nền xanh với mũi tên */
 .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
   --cancel-dot-bg: var(--green);
   --cancel-dot-fg: #070c18;
   --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
 }
 
-[data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
-  --cancel-dot-bg: #f59e0b;
-  --cancel-dot-fg: #0f1a2e;
-  --cancel-dot-ring: rgba(245, 158, 11, 0.24);
-}
-
-[data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
-  --cancel-dot-bg: #10b981;
-  --cancel-dot-fg: #071318;
-  --cancel-dot-ring: rgba(16, 185, 129, 0.24);
+.cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
+  display: none;
 }
 
 .cd-tkb-cancel-dot-btn::before {
@@ -1224,7 +1199,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   background-color: var(--cancel-dot-bg);
   border-radius: 50%;
   box-shadow: 0 0 0 0 var(--cancel-dot-ring);
-  transform: scale(0.54);
+  transform: scale(1);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.2s ease,
@@ -1245,24 +1220,17 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   width: 11px;
   height: 11px;
   color: var(--cancel-dot-fg);
-  opacity: 0;
-  transform: translate(-2px, 2px) scale(0.68);
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
   transition:
     opacity 0.16s ease,
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.cd-tkb-cancel-dot-btn:hover::before,
-.cd-tkb-cancel-dot-btn:focus-visible::before {
-  box-shadow: 0 0 0 3px var(--cancel-dot-ring);
-  transform: scale(1);
-}
-
-.cd-tkb-cancel-dot-btn:hover .cd-tkb-cancel-dot-arrow,
-.cd-tkb-cancel-dot-btn:focus-visible .cd-tkb-cancel-dot-arrow {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
+/* Lớp chưa có lịch bù không bao giờ hiện mũi tên */
+.cd-tkb-cancel-dot-btn[data-makeup-state="pending"] .cd-tkb-cancel-dot-arrow {
+  display: none;
 }
 
 .cd-tkb-cancel-item-body {
@@ -1272,6 +1240,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   gap: 5px;
   min-width: 0;
   text-align: left;
+  order: 1;
 }
 
 .cd-tkb-cancel-item-subject {
@@ -1823,6 +1792,16 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   background-color: var(--red);
 }
 
+#cd-schedule-content .cd-tkb-makeup-status-chip.is-highlight {
+  animation: cd-tkb-chip-flash 1.2s ease;
+}
+
+@keyframes cd-tkb-chip-flash {
+  0%, 100% { box-shadow: none; }
+  25%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 40%, transparent); }
+  75%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
+}
+
 /* Khối thời gian phía trên căn giữa với đường nét đứt */
 #cd-schedule-content .cd-tkb-tl-time-row {
   position: relative;
@@ -1900,6 +1879,9 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   top: 0;
   left: 50%;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 12px;
   height: 12px;
   background-color: var(--tl-dot-color);
@@ -1907,8 +1889,85 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--tl-dot-ring);
   transform: translate(-50%, -50%);
-  transition: background-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-width 0.2s ease;
   pointer-events: none;
+}
+
+/* Chấm của lớp nghỉ có lịch học bù → đổi thành chip mũi tên có thể nhấn */
+#cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot {
+  width: auto;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  color: var(--green-contrast);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--green) 18%, var(--fill-1));
+  border: 1.5px solid color-mix(in srgb, var(--green) 40%, transparent);
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+#cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] #cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot {
+  background-color: color-mix(in srgb, var(--green) 14%, var(--fill-2));
+}
+
+/* Floating tooltip cho phòng học — dùng chung style với titlebar tooltip */
+#cd-tkb-room-tooltip {
+  position: fixed;
+  z-index: 9500;
+  visibility: hidden;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--contrast-mid);
+  white-space: nowrap;
+  background-color: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transform-origin: top center;
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="light"] #cd-tkb-room-tooltip {
+  color: var(--contrast-high);
+  background-color: var(--fill-2);
+}
+
+#cd-tkb-room-tooltip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.13s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 /* Sóng radar lan ra từ bên dưới chấm mốc của môn đang học */

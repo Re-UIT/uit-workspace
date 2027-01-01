@@ -1966,6 +1966,88 @@
     return { activeItems, cancelledItems, allItems };
   };
 
+  /**
+   * Floating tooltip cho phòng học — dùng chung kiểu với titlebar tooltip.
+   */
+  const showRoomTooltip = (anchor, text) => {
+    let tip = document.getElementById('cd-tkb-room-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'cd-tkb-room-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tip);
+    }
+    tip.textContent = text;
+    tip.classList.remove('is-visible');
+    // Đo vị trí sau khi set text để có tipRect chính xác
+    requestAnimationFrame(() => {
+      const rect = anchor.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(
+        rect.left + rect.width / 2 - tipRect.width / 2,
+        window.innerWidth - tipRect.width - 8
+      ));
+      tip.style.top = `${Math.round(rect.bottom + 6)}px`;
+      tip.style.left = `${Math.round(left)}px`;
+      tip.classList.add('is-visible');
+    });
+  };
+
+  const hideRoomTooltip = () => {
+    document.getElementById('cd-tkb-room-tooltip')?.classList.remove('is-visible');
+  };
+
+  /**
+   * Giải mã mã phòng học UIT thành mô tả đầy đủ.
+   * Quy tắc:
+   *   A/B/C/E + số  → Toà X, tầng Y, phòng Z
+   *     Dạng Xab: a = tầng, bc = số phòng  (vd: B118 → tầng 1, phòng 18)
+   *     Dạng Xabc: a = tầng, bc = số phòng (vd: C111 → tầng 1, phòng 11)
+   *     Dạng X.a.bc (có dấu chấm): B1.18 → tầng 1, phòng 18
+   *   GD1/GD2/GD3/GĐC → Giảng đường 1/2/3 / Giảng đường chính
+   *   HTA              → Hội trường A
+   *   HTE              → Hội trường E
+   *   ITC-A.<số>       → Toà ITC, khu A, phòng <số>
+   *   ONLINE           → Học trực tuyến
+   *   Sân *            → Sân bãi Giáo dục thể chất
+   */
+  const describeRoom = (raw) => {
+    if (!raw) return '';
+    const s = raw.trim().toUpperCase();
+
+    if (s === 'ONLINE') return 'Học trực tuyến';
+
+    if (/^GD[123]$/.test(s)) return `Giảng đường ${s.slice(2)}`;
+    if (s === 'GĐC' || s === 'GDC') return 'Giảng đường chính';
+
+    if (s === 'HTA') return 'Hội trường A';
+    if (s === 'HTE') return 'Hội trường E';
+
+    // ITC-A.202 hoặc ITC-A202
+    const itcMatch = s.match(/^ITC-?([A-Z])[\.\-]?(\d+)$/);
+    if (itcMatch) return `Toà ITC, khu ${itcMatch[1]}, phòng ${itcMatch[2]}`;
+
+    // Sân bãi (Sân bóng đá, Sân cầu lông, Sân Pickleball...)
+    if (/^SÂN /i.test(raw.trim()) || /^SAN /i.test(s)) return 'Sân bãi Giáo dục thể chất';
+
+    // Toà A/B/C/E — dạng có dấu chấm: B1.18, C1.11
+    const dotMatch = s.match(/^([ABCE])(\d+)\.(\d+)$/);
+    if (dotMatch) {
+      const [, toa, tang, phong] = dotMatch;
+      return `Toà ${toa}, tầng ${parseInt(tang, 10)}, phòng ${phong}`;
+    }
+
+    // Toà A/B/C/E — dạng liền: B118, C111, A204, E302
+    const solidMatch = s.match(/^([ABCE])(\d)(\d{2,})$/);
+    if (solidMatch) {
+      const [, toa, tang, phong] = solidMatch;
+      return `Toà ${toa}, tầng ${parseInt(tang, 10)}, phòng ${phong}`;
+    }
+
+    return '';
+  };
+
   const renderScheduleEmptyMessage = (container, text) => {
     const emptyTemplate = document.getElementById("cd-tkb-empty-template");
     container.replaceChildren();
@@ -2352,6 +2434,33 @@
           if (item.makeupDetail) {
             makeupChipEl.title = item.makeupDetail;
           }
+
+          // Dot → chip mũi tên khi có lịch học bù
+          if (item.hasMakeupSchedule && dotEl && liEl) {
+            liEl.dataset.hasMakeup = "1";
+            dotEl.textContent = '';
+            const arrowIcon = window.__createLucideIcon?.('arrow-up-right', {
+              width: 10, height: 10, 'stroke-width': 2.5
+            });
+            if (arrowIcon) dotEl.appendChild(arrowIcon);
+            const makeupLabel = item.makeupDetail || 'Xem lịch học bù';
+            dotEl.setAttribute('aria-label', makeupLabel);
+            dotEl.setAttribute('title', makeupLabel);
+            dotEl.setAttribute('role', 'button');
+            dotEl.setAttribute('tabindex', '0');
+            dotEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (item.makeupDetail) {
+                const chip = liEl.querySelector('.cd-tkb-makeup-status-chip');
+                chip?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                chip?.classList.add('is-highlight');
+                setTimeout(() => chip?.classList.remove('is-highlight'), 1200);
+              }
+            });
+            dotEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') dotEl.click();
+            });
+          }
         }
       } else {
         makeupRowEl?.remove();
@@ -2367,7 +2476,16 @@
 
       if (item.room && roomEl) {
         const roomText = roomEl.querySelector(".cd-tkb-meta-text");
-        if (roomText) roomText.textContent = item.room;
+        if (roomText) {
+          roomText.textContent = item.room;
+          const desc = describeRoom(item.room);
+          if (desc) {
+            roomText.dataset.roomDesc = desc;
+            roomText.style.cursor = 'help';
+            roomText.addEventListener('mouseenter', () => showRoomTooltip(roomText, desc));
+            roomText.addEventListener('mouseleave', hideRoomTooltip);
+          }
+        }
       } else {
         roomEl?.remove();
       }
@@ -2977,6 +3095,13 @@
       "stroke-width": 2,
       class: "cd-shortcut-fallback-svg",
     }) || document.createElement("span");
+
+  window.__injectMockSchedule = (tiets) => {
+    const payload = { tiets };
+    window.__uitTkbCurrentPayload = payload;
+    window.__uitTkbCache = payload;
+    renderTodayScheduleFromApi(payload, window.__uitScheduleDayOffset || 0);
+  };
 
   const renderWebShortcuts = () => {
     const container = document.getElementById("cd-shortcuts-content");
