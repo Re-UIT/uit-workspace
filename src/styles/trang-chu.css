@@ -1197,6 +1197,14 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
 }
 
+.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]::before {
+  display: none;
+}
+
+.cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
+  display: none;
+}
+
 [data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
   --cancel-dot-bg: var(--yellow);
   --cancel-dot-fg: var(--on-hue);
@@ -1218,6 +1226,12 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 
 .cd-tkb-cancel-item:hover .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] .cd-tkb-cancel-dot-arrow,
 .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]:focus-visible .cd-tkb-cancel-dot-arrow {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* Scheduled items luôn hiện mũi tên */
+.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] .cd-tkb-cancel-dot-arrow {
   opacity: 1;
   transform: translate(0, 0) scale(1);
 }
@@ -1261,26 +1275,6 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 /* Lớp chưa có lịch bù không bao giờ hiện mũi tên */
 .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] .cd-tkb-cancel-dot-arrow {
   display: none;
-}
-
-.cd-tkb-cancel-dot-btn:hover::before,
-.cd-tkb-cancel-dot-btn:focus-visible::before {
-  box-shadow: 0 0 0 3px var(--cancel-dot-ring);
-  transform: scale(1);
-}
-
-/* Mũi tên chỉ hiện khi hover toàn item VÀ có lịch bù (xem rule bên dưới),
-   hoặc khi hover đúng vào chấm của lớp chưa có lịch bù (pending) */
-.cd-tkb-cancel-dot-btn[data-makeup-state="pending"]:hover::before,
-.cd-tkb-cancel-dot-btn[data-makeup-state="pending"]:focus-visible::before {
-  box-shadow: 0 0 0 3px var(--cancel-dot-ring);
-  transform: scale(1);
-}
-
-.cd-tkb-cancel-dot-btn:hover .cd-tkb-cancel-dot-arrow,
-.cd-tkb-cancel-dot-btn:focus-visible .cd-tkb-cancel-dot-arrow {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
 }
 
 .cd-tkb-cancel-item-body {
