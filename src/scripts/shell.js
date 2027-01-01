@@ -182,7 +182,7 @@
       curtain = document.getElementById('cd-boot-curtain');
       if (curtain) {
         curtain.style.cssText =
-          'position:fixed;inset:0;z-index:2147483646;background-color:var(--col-pri-bg, #0d1117);' +
+          'position:fixed;inset:0;z-index:2147483646;background-color:var(--fill-1);' +
           'opacity:1;display:flex;align-items:center;justify-content:center;pointer-events:none;';
       }
       const logo = document.getElementById('cd-boot-curtain-logo');
@@ -225,7 +225,7 @@
       probe.id = 'cd-overlay-color-probe';
       probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText =
-        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-titlebar-overlay-symbol, var(--col-titlebar-btn-text, var(--col-sec-text, #8b949e))) !important;';
+        'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;color:var(--col-titlebar-overlay-symbol) !important;';
       titlebar.appendChild(probe);
     }
 
@@ -888,11 +888,7 @@
 
     if (mssvEl) {
       const { mssv } = extractProfileMssvAndMeta(effective?.meta || '');
-      if (mssv) {
-        mssvEl.textContent = `MSSV: ${mssv}`;
-      } else {
-        mssvEl.textContent = profileFetchSettled ? 'MSSV: —' : 'Đang tải thông tin...';
-      }
+      mssvEl.textContent = mssv || (profileFetchSettled ? '—' : 'Đang tải thông tin...');
     }
 
     if (avatarImg) {
@@ -944,6 +940,10 @@
           <span class="cd-user-popover-action-label">Xem hồ sơ cá nhân</span>
           <span class="cd-user-popover-action-arrow" data-user-icon="chevron-right"></span>
         </a>
+        <button type="button" class="cd-user-popover-password-btn">
+          <span class="cd-user-popover-action-icon" data-user-icon="key-round"></span>
+          <span class="cd-user-popover-action-label">Đổi mật khẩu</span>
+        </button>
         <button type="button" class="cd-user-popover-logout-btn">
           <span class="cd-user-popover-action-icon" data-user-icon="log-out"></span>
           <span class="cd-user-popover-action-label">Đăng xuất</span>
@@ -983,6 +983,13 @@
       closeUserTooltipCard();
       setSidebarPeek(false);
       navigateAndSelectTab('/sinh-vien/ho-so', null);
+    });
+
+    card.querySelector('.cd-user-popover-password-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeUserTooltipCard();
+      setSidebarPeek(false);
+      window.location.href = 'https://portal.uit.edu.vn/api/auth/change-password';
     });
 
     const logoutBtn = card.querySelector('.cd-user-popover-logout-btn');
@@ -2392,6 +2399,36 @@
   window.__applySavedCustomTheme = () => applyThemeState(currentThemeState);
   window.__setThemeColorScheme = (nextMode) => setThemeColorScheme(nextMode);
 
+  const bindTitlebarLanguageMenu = () => {
+    const wrap = document.getElementById('cd-language-wrap');
+    const button = document.getElementById('cd-translate-btn');
+    const dropdown = document.getElementById('cd-language-dropdown');
+    if (!wrap || !button || !dropdown || button.dataset.bound === '1') return;
+    button.dataset.bound = '1';
+
+    const setOpen = (open) => {
+      dropdown.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+    };
+    button.addEventListener('click', () => {
+      closeThemeDropdown();
+      setOpen(!dropdown.classList.contains('is-open'));
+    });
+    dropdown.querySelector('.is-active').addEventListener('click', () => {
+      button.focus();
+      setOpen(false);
+    });
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && dropdown.classList.contains('is-open')) {
+        button.focus();
+        setOpen(false);
+      }
+    });
+    wrap.addEventListener('focusout', (event) => {
+      if (!wrap.contains(event.relatedTarget)) setOpen(false);
+    });
+  };
+
   const bindTitlebarThemeMenu = () => {
     const importBtn = document.getElementById('cd-import-theme-btn');
     const themeDropdown = document.getElementById('cd-theme-dropdown');
@@ -2759,6 +2796,7 @@
     }
 
     bindWebviewNavControls();
+    bindTitlebarLanguageMenu();
     bindTitlebarThemeMenu();
     bindTitlebarMoreMenu();
     bindTitlebarSearch();

@@ -54,18 +54,14 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   will-change: transform !important;
   width: min(880px, 100%) !important;
   height: min(620px, calc(100vh - 84px)) !important;
-  color: var(--contrast-high, var(--col-pri-text, #dce4f2)) !important;
-  background-color: var(--fill-0, var(--col-titlebar-bg, #04070f)) !important;
-  border: 1px solid var(--line-2, var(--col-out-box, #1c2a47)) !important;
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-0) !important;
+  border: 1px solid var(--line-2) !important;
   border-radius: 12px !important;
-  box-shadow: var(--shadow-dropdown, 0 20px 52px rgba(0, 0, 0, 0.52)) !important;
+  box-shadow: var(--shadow-dropdown) !important;
   -moz-user-select: none !important;
   user-select: none !important;
   -webkit-user-drag: none !important;
-}
-
-[data-theme="light"] .cd-config-modal {
-  box-shadow: var(--shadow-dropdown, 0 18px 44px rgba(15, 26, 46, 0.2)) !important;
 }
 
 /* Thanh tiêu đề của modal đồng bộ màu với #cd-titlebar của cửa sổ gốc */
@@ -78,8 +74,8 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   box-sizing: border-box !important;
   height: 36px !important;
   padding: 0 6px 0 14px !important;
-  color: var(--contrast-high, var(--col-titlebar-text, #dce4f2)) !important;
-  background-color: var(--fill-0, var(--col-titlebar-bg, #04070f)) !important;
+  color: var(--contrast-high) !important;
+  background-color: var(--fill-0) !important;
   border-bottom: none !important;
 }
 
@@ -94,7 +90,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   flex-shrink: 0 !important;
   width: 15px !important;
   height: 15px !important;
-  color: var(--contrast-mid, var(--col-titlebar-btn-text, #a0aec8)) !important;
+  color: var(--contrast-mid) !important;
 }
 
 .cd-config-title {
@@ -103,7 +99,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   font-size: 0.78rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.2px !important;
-  color: var(--contrast-high, var(--col-titlebar-text, #dce4f2)) !important;
+  color: var(--contrast-high) !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
@@ -124,7 +120,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   height: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
-  color: var(--contrast-mid, var(--col-titlebar-btn-text, #a0aec8)) !important;
+  color: var(--contrast-mid) !important;
   background-color: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 8px !important;
@@ -135,14 +131,14 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-header-btn:hover {
-  color: var(--contrast-high, var(--col-titlebar-btn-hover-text, #dce4f2)) !important;
-  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 10%, transparent) !important;
+  color: var(--contrast-high) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
   border-color: var(--line-1, transparent) !important;
 }
 
 .cd-config-header-btn:active {
-  color: var(--contrast-high, #ffffff) !important;
-  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 16%, transparent) !important;
+  color: var(--contrast-high) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 16%, transparent) !important;
 }
 
 .cd-config-header-btn svg {
@@ -171,7 +167,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   box-sizing: border-box !important;
   width: 216px !important;
   padding: 8px 10px 12px !important;
-  background-color: var(--fill-0, var(--col-pri-nav, #04070f)) !important;
+  background-color: var(--fill-0) !important;
   border-right: none !important;
   user-select: none !important;
 }
@@ -184,7 +180,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   font-size: 0.64rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
-  color: var(--contrast-mid, var(--col-sec-text, #a0aec8)) !important;
+  color: var(--contrast-mid) !important;
   text-transform: uppercase !important;
   opacity: 0.95 !important;
 }
@@ -201,7 +197,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   font-size: 0.855rem !important;
   font-weight: 500 !important;
   line-height: 1.3 !important;
-  color: var(--contrast-high, var(--col-pri-text, #dce4f2)) !important;
+  color: var(--contrast-high) !important;
   text-align: left !important;
   background: transparent !important;
   border: 1px solid transparent !important;
@@ -211,16 +207,16 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-tab:hover {
-  color: var(--contrast-high, var(--col-head-text, #dce4f2)) !important;
-  background-color: color-mix(in srgb, var(--contrast-high, #dce4f2) 7%, transparent) !important;
+  color: var(--contrast-high) !important;
+  background-color: color-mix(in srgb, var(--contrast-high) 7%, transparent) !important;
   border-color: transparent !important;
 }
 
 .cd-config-tab.is-active {
   font-weight: 600 !important;
-  color: var(--accent-contrast, var(--col-accent, #8cb4ff)) !important;
-  background-color: var(--accent-bg, color-mix(in srgb, var(--col-accent, #4d8dff) 16%, transparent)) !important;
-  border-color: var(--accent-border, color-mix(in srgb, var(--col-accent, #4d8dff) 45%, transparent)) !important;
+  color: var(--accent-contrast) !important;
+  background-color: var(--accent-bg) !important;
+  border-color: var(--accent-border) !important;
 }
 
 /* Vùng nội dung chính bên phải đồng bộ khung bo góc --fill-1 của main trên cửa sổ gốc */
@@ -235,16 +231,14 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   height: auto !important;
   min-height: 0 !important;
   margin: 0 10px 10px 0 !important;
-  background-color: var(--fill-1, var(--col-pri-bg, #070c18)) !important;
-  border: 1px solid var(--line-1, var(--col-out-box, rgba(140, 155, 184, 0.14))) !important;
+  background-color: var(--fill-1) !important;
+  border: 1px solid var(--line-1) !important;
   border-radius: 11px !important;
   scrollbar-width: none !important;
 }
 
 .cd-config-main::-webkit-scrollbar {
   display: none !important;
-  width: 0 !important;
-  height: 0 !important;
 }
 
 /* Thanh cuộn nổi của cửa sổ cài đặt (đồng bộ hiệu ứng với main và sidebar) */
@@ -273,7 +267,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   right: 2px !important;
   left: 2px !important;
   min-height: 28px !important;
-  background-color: var(--line-3, var(--col-accent-scroll, rgba(140, 155, 184, 0.28))) !important;
+  background-color: var(--line-3) !important;
   border-radius: 999px !important;
   transition: background-color 160ms ease, left 120ms ease, right 120ms ease !important;
 }
@@ -282,7 +276,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-config-ov-scroll.is-dragging .cd-config-ov-scroll-thumb {
   right: 1px !important;
   left: 1px !important;
-  background-color: var(--contrast-low, var(--col-sec-text, rgba(140, 155, 184, 0.52))) !important;
+  background-color: var(--contrast-low) !important;
 }
 
 .cd-config-content {
@@ -532,8 +526,8 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   font-size: 0.72rem !important;
   font-weight: 600 !important;
   color: var(--col-accent) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
-  border: 1px solid color-mix(in srgb, var(--col-accent) 40%, var(--col-out-box)) !important;
+  background-color: var(--accent-bg) !important;
+  border: 1px solid var(--accent-border) !important;
   border-radius: 6px !important;
 }
 
@@ -627,7 +621,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-btn-lock.is-locked {
   color: var(--col-accent) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
+  background-color: var(--accent-bg) !important;
   border-color: var(--col-accent) !important;
 }
 
@@ -641,7 +635,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-btn:hover:not(:disabled) {
   color: var(--col-head-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 10%, var(--col-sec-box)) !important;
+  background-color: var(--accent-bg) !important;
   border-color: var(--col-accent) !important;
 }
 
@@ -659,8 +653,8 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-btn-primary:hover:not(:disabled) {
   color: var(--col-pri-bg) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
 }
 
 .cd-config-btn-danger {
@@ -669,7 +663,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 
 .cd-config-btn-danger:hover:not(:disabled) {
   color: var(--col-danger) !important;
-  background-color: color-mix(in srgb, var(--col-danger) 12%, var(--col-sec-box)) !important;
+  background-color: var(--red-bg) !important;
   border-color: var(--col-danger) !important;
 }
 
@@ -734,8 +728,8 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   padding: 10px 14px !important;
   font-size: 0.82rem !important;
   color: var(--col-head-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-pri-box)) !important;
-  border: 1px solid color-mix(in srgb, var(--col-accent) 55%, var(--col-out-box)) !important;
+  background-color: var(--accent-bg) !important;
+  border: 1px solid var(--accent-border) !important;
   border-radius: 8px !important;
 }
 
@@ -786,7 +780,7 @@ body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-p
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-name:hover,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-greeting:hover,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:hover {
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
+  background-color: var(--accent-bg) !important;
   outline: 1px dashed var(--col-accent) !important;
   outline-offset: 0 !important;
 }
@@ -800,7 +794,7 @@ body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-greeting[contentedit
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:focus,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill:focus-visible,
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-meta .cd-user-meta-pill[contenteditable] {
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent) !important;
+  background-color: var(--accent-bg) !important;
   outline: 1px solid var(--col-accent) !important;
   outline-offset: 0 !important;
   box-shadow: none !important;
@@ -815,84 +809,6 @@ body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-avatar {
 
 body.cd-semi-anon-active:not(.cd-semi-anon-locked) #cd-user-avatar:hover {
   outline-color: var(--col-accent) !important;
-}
-
-/* Làm mờ điểm, lịch học và thông tin cá nhân chưa tùy chỉnh trên /trang-chu */
-body.cd-mask-stats-active #cd-schedule-content {
-  overflow: hidden !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked) #cd-schedule-content:hover {
-  overflow-y: auto !important;
-}
-
-body.cd-mask-feature-enabled #cd-user-stats .cd-user-stat-value,
-body.cd-mask-feature-enabled #cd-stats-grid .cd-stat-card h2,
-body.cd-mask-feature-enabled #cd-user-name,
-body.cd-mask-feature-enabled #cd-user-avatar,
-body.cd-mask-feature-enabled #cd-user-meta .cd-user-meta-pill,
-body.cd-mask-feature-enabled #cd-schedule-content > * {
-  transform: translateZ(0) !important;
-  will-change: filter !important;
-}
-
-body.cd-mask-stats-active #cd-user-stats .cd-user-stat-value,
-body.cd-mask-stats-active #cd-stats-grid .cd-stat-card h2 {
-  filter: blur(7px) !important;
-  transition: none !important;
-  user-select: none !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked) #cd-user-stats .cd-user-stat-card:hover .cd-user-stat-value,
-body.cd-mask-stats-active:not(.cd-capture-locked) #cd-stats-grid .cd-stat-card:hover h2 {
-  filter: none !important;
-  transition: none !important;
-}
-
-body.cd-mask-stats-active #cd-schedule-content > * {
-  filter: blur(8px) !important;
-  transition: none !important;
-  user-select: none !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked) #cd-schedule-content:hover > * {
-  filter: none !important;
-  transition: none !important;
-}
-
-body.cd-mask-stats-active.cd-mask-unmodified-name #cd-user-name {
-  filter: blur(7px) !important;
-  transition: none !important;
-  user-select: none !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-name #cd-user-name:hover,
-body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-name #cd-user-name:focus {
-  filter: none !important;
-  transition: none !important;
-}
-
-body.cd-mask-stats-active.cd-mask-unmodified-avatar #cd-user-avatar {
-  filter: blur(9px) !important;
-  transition: none !important;
-  user-select: none !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-avatar #cd-user-avatar:hover {
-  filter: none !important;
-  transition: none !important;
-}
-
-body.cd-mask-stats-active.cd-mask-unmodified-meta #cd-user-meta .cd-user-meta-pill {
-  filter: blur(6px) !important;
-  transition: none !important;
-  user-select: none !important;
-}
-
-body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-meta #cd-user-meta:hover .cd-user-meta-pill,
-body.cd-mask-stats-active:not(.cd-capture-locked).cd-mask-unmodified-meta #cd-user-meta .cd-user-meta-pill:focus {
-  filter: none !important;
-  transition: none !important;
 }
 
 @media (max-width: 680px) {

@@ -50,16 +50,33 @@
     >
       <i data-lucide="search" width="14" height="14" stroke-width="2"></i>
     </button>
-    <button
-      type="button"
-      id="cd-translate-btn"
-      class="cd-titlebar-btn cd-titlebar-btn-inert"
-      data-tooltip="Dịch trang (sắp ra mắt)"
-      aria-label="Dịch trang (sắp ra mắt)"
-      aria-disabled="true"
-    >
-      <i data-lucide="languages" width="16" height="16" stroke-width="1.8"></i>
-    </button>
+    <div id="cd-language-wrap">
+      <button
+        type="button"
+        id="cd-translate-btn"
+        class="cd-titlebar-btn"
+        data-tooltip="Ngôn ngữ"
+        aria-label="Ngôn ngữ"
+        aria-controls="cd-language-dropdown"
+        aria-expanded="false"
+      >
+        <i data-lucide="languages" width="16" height="16" stroke-width="1.8"></i>
+      </button>
+      <div id="cd-language-dropdown" class="cd-choice-dropdown" role="group" aria-label="Ngôn ngữ">
+        <button type="button" class="cd-choice-option is-active" aria-pressed="true">
+          Tiếng Việt
+          <i data-lucide="check" width="13" height="13" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="cd-choice-option" disabled>
+          English
+          <i data-lucide="lock" width="13" height="13" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="cd-choice-option" disabled>
+          ພາສາລາວ
+          <i data-lucide="lock" width="13" height="13" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
     <div id="cd-theme-menu-wrap">
       <button
         type="button"

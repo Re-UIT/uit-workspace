@@ -462,6 +462,25 @@
     return span;
   };
 
+  const bindFolderPage = (card, region = card) => {
+    const setRevealed = (reveal) => {
+      if (card.classList.contains("is-revealed") === reveal) return;
+      card.classList.toggle("is-revealed", reveal);
+    };
+
+    // Chỉ mở khi chuột di chuyển trên thẻ, tránh tự mở khi dropdown biến mất.
+    card.addEventListener("mousemove", () => {
+      if (!region.classList.contains("is-menu-open")) setRevealed(true);
+    });
+    region.addEventListener("mouseleave", () => setRevealed(card.matches(":focus-visible")));
+    card.addEventListener("focus", () => {
+      if (card.matches(":focus-visible")) setRevealed(true);
+    });
+    card.addEventListener("blur", () => {
+      if (!region.matches(":hover")) setRevealed(false);
+    });
+  };
+
   const closeAllGpaDropdowns = () => {
     document
       .querySelectorAll(".cd-user-stat-card-wrap.is-menu-open")
@@ -533,7 +552,7 @@
 
     const menu = document.createElement("div");
     menu.id = menuId;
-    menu.className = "cd-gpa-dropdown";
+    menu.className = "cd-gpa-dropdown cd-choice-dropdown";
     menu.setAttribute("role", "listbox");
     menu.setAttribute("aria-label", `Chọn thang điểm ${shortTitle}`);
 
@@ -574,7 +593,7 @@
     GPA_SCALE_OPTIONS.forEach((opt) => {
       const optBtn = document.createElement("button");
       optBtn.type = "button";
-      optBtn.className = "cd-gpa-option";
+      optBtn.className = "cd-gpa-option cd-choice-option";
       optBtn.dataset.scale = opt.value;
       optBtn.setAttribute("role", "option");
       optBtn.setAttribute("aria-selected", "false");
@@ -607,7 +626,8 @@
       setOpen(willOpen);
     });
 
-    converter.appendChild(toggleBtn);
+    const fillet = card.querySelector(".cd-folder-fillet").cloneNode(true);
+    converter.append(fillet, toggleBtn);
     converter.appendChild(menu);
 
     wrap.appendChild(card);
@@ -764,7 +784,6 @@
         });
       } else if (card) {
         card.removeAttribute("href");
-        card.querySelector(".cd-link-arrow")?.remove();
         linkHintEl?.remove();
       }
 
@@ -775,10 +794,11 @@
         const storageKey = isGpaTichLuy
           ? GPA_SCALE_STORAGE_KEY
           : GPA_PREV_SCALE_STORAGE_KEY;
-        container.appendChild(
-          wrapGpaStatCard(card, item, valueEl, { menuId, storageKey }),
-        );
+        const wrap = wrapGpaStatCard(card, item, valueEl, { menuId, storageKey });
+        bindFolderPage(card, wrap);
+        container.appendChild(wrap);
       } else {
+        if (card) bindFolderPage(card);
         container.appendChild(fragment);
       }
     });
@@ -1365,26 +1385,6 @@
       }
       updateScheduleStatuses();
     }, 15000);
-  };
-
-  const ensureMakeupBadgeStyles = () => {
-    if (document.getElementById("cd-tkb-makeup-style")) return;
-    const style = document.createElement("style");
-    style.id = "cd-tkb-makeup-style";
-    style.textContent = `
-      .cd-tkb-makeup-badge {
-        background: rgba(245, 158, 11, 0.14);
-        color: #b45309;
-        border-color: rgba(245, 158, 11, 0.34);
-      }
-      html.dark .cd-tkb-makeup-badge,
-      [data-theme="dark"] .cd-tkb-makeup-badge {
-        background: rgba(251, 191, 36, 0.16);
-        color: #fbbf24;
-        border-color: rgba(251, 191, 36, 0.36);
-      }
-    `;
-    (document.head || document.documentElement).appendChild(style);
   };
 
   const isMakeupTiet = (tiet) => {
@@ -2403,7 +2403,6 @@
       }
 
       if (item.isMakeup && badgesEl) {
-        ensureMakeupBadgeStyles();
         if (liEl) liEl.dataset.tkbMakeup = "1";
         const makeupBadge = document.createElement("span");
         makeupBadge.className = "cd-tkb-method-badge cd-tkb-makeup-badge";

@@ -12,7 +12,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   overflow: visible;
   margin-bottom: 24px;
   padding: 6px 0 26px;
@@ -63,7 +63,7 @@
   width: 84px;
   height: 84px;
   background-color: var(--fill-3);
-  border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  border: 2px solid var(--accent-border);
   border-radius: 50%;
   object-fit: cover;
   object-position: 0 0;
@@ -116,13 +116,16 @@
 
 /* Lưới 4 thẻ thư mục tổng quan điểm số */
 .cd-user-stats {
+  --stat-card-height: 148px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 20px 18px;
   overflow: visible;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-1);
+}
+
+body.cd-mask-stats-active .cd-user-stats {
+  --stat-card-height: 128px;
 }
 
 .cd-user-stats:empty {
@@ -144,11 +147,9 @@
 
 /* Khung thẻ thư mục (tờ điểm bên trong và nắp bìa phía trước) */
 .cd-user-stat-card.cd-folder-card {
-  --folder-bg-top: #16233d;
-  --folder-bg-bot: #0f182c;
-  --folder-bg-seam: #15213a;
-  --folder-border: #283a5d;
-  --folder-border-hover: #3a5280;
+  --folder-bg-top: var(--fill-4);
+  --folder-bg-bot: var(--fill-3);
+  --folder-border: var(--line-3);
   position: relative;
   z-index: 1;
   display: block;
@@ -157,7 +158,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 148px;
+  height: var(--stat-card-height);
   padding: 0;
   color: inherit;
   text-decoration: none;
@@ -166,15 +167,11 @@
   border-radius: 13px;
   outline: none;
   box-shadow: none;
-  perspective: 920px;
 }
 
 [data-theme="light"] .cd-user-stat-card.cd-folder-card {
-  --folder-bg-top: #ffffff;
-  --folder-bg-bot: #edf2fb;
-  --folder-bg-seam: #f5f8fd;
-  --folder-border: var(--line-3);
-  --folder-border-hover: var(--accent-border);
+  --folder-bg-top: var(--fill-2);
+  --folder-bg-bot: var(--fill-4);
 }
 
 .cd-user-stat-card.cd-folder-card.is-link {
@@ -199,22 +196,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
-  gap: 4px;
   box-sizing: border-box;
-  padding: 10px 16px 11px;
-  background: var(--fill-3);
-  border: 1px solid var(--line-3);
+  border: 1px solid transparent;
   border-radius: 13px;
   box-shadow: none;
-  opacity: 0;
-  transform: translateY(6px);
-  transform-origin: bottom center;
-  transition:
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s ease,
-    border-color 0.24s ease,
-    box-shadow 0.28s ease;
+  pointer-events: none;
 }
 
 .cd-folder-sheet-head {
@@ -249,12 +235,6 @@
   display: grid;
   grid-template-columns: auto 12px minmax(0, 1fr);
   grid-template-rows: 31px 12px minmax(0, 1fr);
-  opacity: 1;
-  transform: rotateX(0deg) translateY(0px);
-  transform-origin: 50% 100%;
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
   pointer-events: none;
 }
 
@@ -268,10 +248,9 @@
   max-width: 100%;
   height: 31px;
   padding: 2px 13px 0 12px;
-  background-color: var(--folder-bg-top);
   background-image: linear-gradient(180deg, var(--folder-bg-top) 0%, var(--folder-bg-bot) 100%);
   background-position: 0 0;
-  background-size: 100% 148px;
+  background-size: 100% var(--stat-card-height);
   background-repeat: no-repeat;
   border-top: 1px solid var(--folder-border);
   border-right: 1px solid var(--folder-border);
@@ -300,7 +279,7 @@
 }
 
 .cd-folder-fillet-fill {
-  fill: var(--folder-bg-seam);
+  fill: var(--folder-bg-top);
 }
 
 .cd-folder-fillet-stroke {
@@ -311,10 +290,9 @@
   grid-column: 1 / 3;
   grid-row: 2;
   box-sizing: border-box;
-  background-color: var(--folder-bg-seam);
   background-image: linear-gradient(180deg, var(--folder-bg-top) 0%, var(--folder-bg-bot) 100%);
   background-position: 0 -31px;
-  background-size: 100% 148px;
+  background-size: 100% var(--stat-card-height);
   background-repeat: no-repeat;
   border-left: 1px solid var(--folder-border);
 }
@@ -323,10 +301,9 @@
   grid-column: 3;
   grid-row: 2;
   box-sizing: border-box;
-  background-color: var(--folder-bg-seam);
   background-image: linear-gradient(180deg, var(--folder-bg-top) 0%, var(--folder-bg-bot) 100%);
   background-position: 0 -31px;
-  background-size: 100% 148px;
+  background-size: 100% var(--stat-card-height);
   background-repeat: no-repeat;
   border-top: 1px solid var(--folder-border);
   border-right: 1px solid var(--folder-border);
@@ -343,10 +320,9 @@
   overflow: hidden;
   box-sizing: border-box;
   padding: 6px 14px 12px;
-  background-color: var(--folder-bg-bot);
   background-image: linear-gradient(180deg, var(--folder-bg-top) 0%, var(--folder-bg-bot) 100%);
   background-position: 0 -43px;
-  background-size: 100% 148px;
+  background-size: 100% var(--stat-card-height);
   background-repeat: no-repeat;
   border-top: none;
   border-right: 1px solid var(--folder-border);
@@ -361,7 +337,6 @@
   font-weight: 400;
   line-height: 1.42;
   color: var(--contrast-low);
-  transition: opacity 0.2s ease;
 }
 
 .cd-folder-link-hint {
@@ -389,29 +364,119 @@
   display: none;
 }
 
-/* Trạng thái mở thư mục khi di chuột, focus hoặc đang mở menu đổi thang điểm */
-.cd-user-stat-card.cd-folder-card:hover .cd-folder-front,
-.cd-user-stat-card.cd-folder-card:focus-visible .cd-folder-front,
-.cd-user-stat-card-wrap.is-menu-open .cd-folder-front,
-.cd-user-stat-card-wrap:hover .cd-folder-front {
-  opacity: 0;
-  transform: rotateX(-58deg) translateY(14px);
+body.cd-mask-stats-active .cd-folder-sheet-head {
+  display: none;
 }
 
-.cd-user-stat-card.cd-folder-card:hover .cd-folder-sheet,
-.cd-user-stat-card.cd-folder-card:focus-visible .cd-folder-sheet,
-.cd-user-stat-card-wrap.is-menu-open .cd-folder-sheet,
-.cd-user-stat-card-wrap:hover .cd-folder-sheet {
+body.cd-mask-stats-active .cd-folder-sheet {
   z-index: 3;
-  border-color: color-mix(in srgb, var(--stat-tone-bar, var(--accent)) 45%, var(--line-3));
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
-  opacity: 1;
-  transform: translateY(-10px);
+  padding: 4px 16px 12px;
+  gap: 9px;
+  opacity: 0;
+  visibility: hidden;
 }
 
-.cd-user-stat-card.cd-folder-card:focus-visible .cd-folder-sheet {
-  border-color: color-mix(in srgb, var(--accent-bright) 68%, var(--contrast-high));
+body.cd-mask-stats-active .cd-folder-sheet .cd-user-stat-desc {
+  margin-top: auto;
+}
+
+body.cd-mask-stats-active .cd-folder-sheet .cd-user-stat-desc + .cd-user-stat-progress {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.cd-mask-stats-active:not(.cd-capture-locked) :is(.cd-folder-note, .cd-folder-link-hint) {
+    transition: opacity 240ms ease, visibility 240ms;
+  }
+
+  body.cd-mask-stats-active:not(.cd-capture-locked) .cd-folder-sheet {
+    transform: translateY(10px);
+    transition:
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 240ms ease,
+      visibility 240ms;
+  }
+
+  body.cd-mask-stats-active:not(.cd-capture-locked) .cd-folder-card.is-revealed .cd-folder-sheet {
+    transform: translateY(0);
+  }
+}
+
+body.cd-mask-stats-active:not(.cd-capture-locked) .cd-folder-card.is-revealed .cd-folder-sheet {
+  opacity: 1;
+  visibility: visible;
+}
+
+body.cd-mask-stats-active:not(.cd-capture-locked) .cd-folder-card.is-revealed :is(.cd-folder-note, .cd-folder-link-hint) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body:not(.cd-mask-stats-active) .cd-folder-front {
+  display: none;
+}
+
+body:not(.cd-mask-stats-active) .cd-folder-sheet {
+  top: 0;
+  gap: 7px;
+  padding: 15px 20px 18px;
+  background: var(--fill-2);
+  transition: border-color 0.2s ease;
+}
+
+body:not(.cd-mask-stats-active) .cd-folder-sheet-kicker {
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--contrast-mid);
+}
+
+body:not(.cd-mask-stats-active) .cd-user-stat-value {
+  font-size: 2.65rem;
+}
+
+body:not(.cd-mask-stats-active) .cd-gpa-scale-hint {
+  font-size: 1.35rem;
+}
+
+body:not(.cd-mask-stats-active) .cd-user-stat-desc {
+  font-size: 0.85rem;
+}
+
+body:not(.cd-mask-stats-active) .cd-user-stat-progress {
+  height: 5px;
+}
+
+body:not(.cd-mask-stats-active) .cd-gpa-converter {
+  top: 13px;
+  right: 18px;
+}
+
+body:not(.cd-mask-stats-active) .cd-gpa-convert-btn {
+  width: 25px;
+  height: 25px;
+  color: var(--contrast-mid);
+  background: var(--fill-3);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+body:not(.cd-mask-stats-active) .cd-gpa-convert-btn:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--contrast-high);
+  border-color: var(--accent);
+}
+
+body:not(.cd-mask-stats-active) .cd-folder-card.is-link:hover .cd-folder-sheet {
+  border-color: var(--line-3);
+}
+
+body:not(.cd-mask-stats-active) .cd-user-stat-card.cd-folder-card:focus-visible .cd-folder-sheet {
+  border-color: var(--accent-bright);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+body.cd-mask-stats-active .cd-folder-card:focus-visible {
+  outline: 2px solid var(--accent);
 }
 
 .cd-user-stat-label {
@@ -429,31 +494,11 @@
   text-transform: uppercase;
 }
 
-.cd-user-stat-label-text,
-.cd-link-title-text {
+.cd-user-stat-label-text {
   overflow: hidden;
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cd-link-arrow {
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--accent-contrast);
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.cd-user-stat-card.is-link:hover .cd-link-arrow,
-.cd-user-stat-card.is-link:focus-visible .cd-link-arrow,
-.cd-user-stat-card-wrap:hover .cd-user-stat-card.is-link .cd-link-arrow,
-.cd-user-stat-card-wrap.is-menu-open .cd-user-stat-card.is-link .cd-link-arrow {
-  opacity: 1;
-  transform: translateX(0);
 }
 
 .cd-user-stat-value {
@@ -1044,7 +1089,7 @@
   background-color: var(--fill-2);
   border: 1px solid var(--line-2);
   border-radius: 13px;
-  box-shadow: var(--shadow-dropdown, 0 14px 34px rgba(0, 0, 0, 0.42));
+  box-shadow: var(--shadow-dropdown);
   opacity: 0;
   transform: translateY(-6px) scale(0.97);
   transform-origin: top right;
@@ -1053,10 +1098,6 @@
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0.18s;
   pointer-events: none;
-}
-
-[data-theme="light"] .cd-tkb-cancel-dropdown {
-  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(15, 26, 46, 0.14));
 }
 
 @media (max-width: 560px) {
@@ -1161,7 +1202,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 /* Chấm màu trạng thái ở bên phải mỗi lớp nghỉ (chỉ hiện cho lớp có lịch bù) */
 .cd-tkb-cancel-dot-btn {
   --cancel-dot-bg: var(--yellow);
-  --cancel-dot-fg: #070c18;
+  --cancel-dot-fg: var(--on-hue);
   --cancel-dot-ring: color-mix(in srgb, var(--yellow) 24%, transparent);
   position: relative;
   display: inline-flex;
@@ -1184,7 +1225,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
 /* Scheduled items luôn hiện nền xanh với mũi tên */
 .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
   --cancel-dot-bg: var(--green);
-  --cancel-dot-fg: #070c18;
+  --cancel-dot-fg: var(--on-hue);
   --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
 }
 
@@ -1361,15 +1402,15 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0px,
-    #000 28px,
-    #000 calc(100% - 28px),
+    currentColor 28px,
+    currentColor calc(100% - 28px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0px,
-    #000 28px,
-    #000 calc(100% - 28px),
+    currentColor 28px,
+    currentColor calc(100% - 28px),
     transparent 100%
   );
   cursor: grab;
@@ -1663,19 +1704,19 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 /* Trạng thái thẻ môn nghỉ lớp */
 #cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item[data-tkb-cancelled="1"],
 #cd-schedule-content ul.cd-tkb-timeline[data-day="tomorrow"] > li.cd-tkb-tl-item[data-tkb-cancelled="1"] {
-  --tl-card-bg: color-mix(in srgb, var(--red) 17%, var(--fill-2));
-  --tl-card-border: color-mix(in srgb, var(--red) 48%, var(--line-2));
+  --tl-card-bg: var(--red-bg);
+  --tl-card-border: var(--red-border);
   --tl-card-shadow: 0 8px 22px color-mix(in srgb, var(--red) 12%, transparent);
-  --tl-subject-color: color-mix(in srgb, var(--contrast-high) 88%, var(--red-contrast) 12%);
+  --tl-subject-color: var(--contrast-high);
   --tl-code-color: var(--red-contrast);
   --tl-time-color: var(--red-contrast);
-  --tl-body-bg: color-mix(in srgb, var(--red) 10%, var(--fill-2));
-  --tl-body-border: color-mix(in srgb, var(--red) 28%, var(--line-2));
+  --tl-body-bg: var(--red-bg);
+  --tl-body-border: var(--red-border);
   --tl-body-text: var(--contrast-high);
   --tl-body-label: var(--contrast-mid);
-  --tl-body-divider: color-mix(in srgb, var(--red) 24%, var(--line-1));
-  --tl-badge-bg: color-mix(in srgb, var(--red) 18%, transparent);
-  --tl-badge-border: color-mix(in srgb, var(--red) 38%, transparent);
+  --tl-body-divider: var(--red-border);
+  --tl-badge-bg: var(--red-bg);
+  --tl-badge-border: var(--red-border);
   --tl-badge-text: var(--red-contrast);
   --tl-dot-color: var(--red);
   --tl-dot-ring: color-mix(in srgb, var(--red) 55%, transparent);
@@ -1684,23 +1725,16 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 [data-theme="light"] #cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item[data-tkb-cancelled="1"],
 [data-theme="light"] #cd-schedule-content ul.cd-tkb-timeline[data-day="tomorrow"] > li.cd-tkb-tl-item[data-tkb-cancelled="1"] {
-  --tl-card-bg: color-mix(in srgb, var(--red) 11%, var(--fill-2));
-  --tl-card-border: color-mix(in srgb, var(--red) 42%, var(--line-2));
   --tl-card-shadow: 0 6px 18px color-mix(in srgb, var(--red) 10%, transparent);
-  --tl-subject-color: var(--contrast-high);
-  --tl-body-bg: color-mix(in srgb, var(--red) 6%, var(--fill-2));
-  --tl-body-border: color-mix(in srgb, var(--red) 24%, var(--line-2));
-  --tl-badge-bg: color-mix(in srgb, var(--red) 12%, transparent);
-  --tl-badge-border: color-mix(in srgb, var(--red) 34%, transparent);
 }
 
 #cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item[data-tkb-cancelled="1"]:has(.cd-tkb-tl-card:hover) .cd-tkb-tl-card {
-  border-color: color-mix(in srgb, var(--red) 68%, var(--line-3));
+  border-color: var(--red);
 }
 
 #cd-schedule-content ul.cd-tkb-timeline > li.cd-tkb-tl-item[data-tkb-cancelled="1"] .cd-tkb-tl-subject {
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--red-contrast) 85%, currentColor);
+  text-decoration-color: var(--red-contrast);
   text-decoration-thickness: 1.8px;
 }
 
@@ -1774,7 +1808,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content .cd-tkb-makeup-status-chip[data-makeup-state="scheduled"] {
   color: var(--green-contrast);
-  background-color: color-mix(in srgb, var(--green) 16%, var(--fill-2));
+  background-color: var(--green-bg);
   border: 1px solid color-mix(in srgb, var(--green) 42%, transparent);
 }
 
@@ -1784,7 +1818,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content .cd-tkb-makeup-status-chip[data-makeup-state="pending"] {
   color: var(--red-contrast);
-  background-color: color-mix(in srgb, var(--red) 18%, var(--fill-2));
+  background-color: var(--red-bg);
   border: 1px solid color-mix(in srgb, var(--red) 42%, transparent);
 }
 
@@ -1798,7 +1832,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 @keyframes cd-tkb-chip-flash {
   0%, 100% { box-shadow: none; }
-  25%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 40%, transparent); }
+  25%  { box-shadow: 0 0 0 3px var(--green-border); }
   75%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
 }
 
@@ -1909,8 +1943,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   font-size: 0.68rem;
   font-weight: 600;
   white-space: nowrap;
-  background-color: color-mix(in srgb, var(--green) 18%, var(--fill-1));
-  border: 1.5px solid color-mix(in srgb, var(--green) 40%, transparent);
+  background-color: var(--green-bg);
+  border: 1.5px solid var(--green-border);
   border-radius: 999px;
   box-shadow: none;
   cursor: pointer;
@@ -1924,7 +1958,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 }
 
 [data-theme="light"] #cd-schedule-content li.cd-tkb-tl-item[data-tkb-cancelled="1"][data-has-makeup="1"] .cd-tkb-tl-dot {
-  background-color: color-mix(in srgb, var(--green) 14%, var(--fill-2));
+  background-color: var(--green-bg);
 }
 
 /* Floating tooltip cho phòng học — dùng chung style với titlebar tooltip */
@@ -2174,14 +2208,14 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content ul.cd-tkb-timeline .cd-tkb-makeup-badge {
   color: var(--green-contrast);
-  background-color: color-mix(in srgb, var(--green) 16%, transparent);
-  border-color: color-mix(in srgb, var(--green) 40%, transparent);
+  background-color: var(--green-bg);
+  border-color: var(--green-border);
 }
 
 [data-theme="light"] #cd-schedule-content ul.cd-tkb-timeline .cd-tkb-makeup-badge {
   color: var(--green-contrast);
   background-color: color-mix(in srgb, var(--green) 12%, transparent);
-  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+  border-color: var(--green-border);
 }
 
 /* Hàng 2 cột cũ: Thông báo chung và Lối tắt trang web */
@@ -2255,7 +2289,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 }
 
 #cd-trang-chu-view .cd-shortcut-item:focus-visible .cd-shortcut-icon-box {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  border-color: var(--accent-border);
 }
 
 .cd-shortcut-icon-box {
@@ -2269,13 +2303,13 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   background-color: var(--fill-3);
   border: 1px solid var(--line-2);
   border-radius: 14px;
-  box-shadow: var(--shadow-widget);
+  box-shadow: var(--shadow-widget, none);
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cd-shortcut-item:hover .cd-shortcut-icon-box {
-  background-color: color-mix(in srgb, var(--accent) 12%, var(--fill-3));
-  box-shadow: var(--shadow-widget);
+  background-color: var(--accent-bg);
+  box-shadow: var(--shadow-widget, none);
 }
 
 .cd-shortcut-icon {
@@ -2320,8 +2354,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 /* Màu sắc thẻ thông báo chung */
 #cd-announcements-content article {
   color: var(--yellow-contrast) !important;
-  background-color: color-mix(in srgb, var(--yellow) var(--hue-bg-pct), transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--yellow) var(--hue-border-pct), transparent) !important;
+  background-color: var(--yellow-bg) !important;
+  border: 1px solid var(--yellow-border) !important;
   border-radius: 10px !important;
 }
 
@@ -2364,7 +2398,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 .cd-user-meta-pill.is-copyable:focus-visible {
   color: var(--contrast-high);
   background-color: color-mix(in srgb, var(--fill-3) 85%, transparent);
-  border-color: color-mix(in srgb, var(--contrast-high) 35%, var(--line-2));
+  border-color: var(--line-3);
 }
 
 .cd-user-meta-pill.is-copyable:focus-visible {
@@ -2374,8 +2408,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 .cd-user-meta-pill.is-copyable.is-copied {
   color: var(--green-contrast);
-  background-color: color-mix(in srgb, var(--green) 8%, var(--fill-3));
-  border-color: color-mix(in srgb, var(--green) 55%, var(--line-2));
+  background-color: var(--green-bg);
+  border-color: var(--green-border);
 }
 
 .cd-mssv-icon {
@@ -2441,26 +2475,16 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   display: none;
 }
 
-/* Nút tròn chuyển đổi thang điểm GPA ở góc trên phải thẻ thư mục */
+/* Nút chuyển đổi thang điểm GPA */
 .cd-user-stat-card-wrap {
   position: relative;
   display: flex;
   min-width: 0;
-  height: 148px;
+  height: var(--stat-card-height);
 }
 
 .cd-user-stat-card-wrap.is-menu-open {
   z-index: 40;
-}
-
-.cd-user-stat-card-wrap > .cd-user-stat-card {
-  width: 100%;
-  height: 148px;
-}
-
-.cd-user-stat-card-wrap .cd-user-stat-label {
-  box-sizing: border-box;
-  padding-right: 0;
 }
 
 .cd-user-stat-card-wrap .cd-folder-sheet-head {
@@ -2500,8 +2524,8 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 .cd-gpa-converter {
   position: absolute;
-  top: 14px;
-  right: -8px;
+  top: 0;
+  right: 0;
   z-index: 30;
 }
 
@@ -2509,38 +2533,110 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
   padding: 0;
-  color: #070c18;
-  background-color: #dce4f2;
-  border: 1px solid var(--line-3);
-  border-radius: 50%;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
-  transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.22s ease,
-    color 0.18s ease;
   cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.cd-gpa-convert-btn:hover,
-.cd-gpa-convert-btn:focus-visible,
-.cd-gpa-convert-btn[aria-expanded='true'] {
-  color: #070c18;
-  background-color: #f0f4fa;
-  border-color: var(--accent);
-  outline: none;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.32),
-    0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
-  transform: scale(1.06);
-}
-
-.cd-gpa-convert-btn:active {
+body:not(.cd-mask-stats-active) .cd-gpa-convert-btn:active {
   transform: scale(0.96);
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap {
+  --scale-tab-width: 42px;
+  display: grid;
+  grid-template-columns: auto 12px minmax(0, 1fr);
+  grid-template-rows: 31px 1fr;
+  --scale-button-bg: var(--fill-2);
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap > .cd-folder-card {
+  grid-template-rows: subgrid;
+  pointer-events: none;
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap .cd-folder-tab {
+  pointer-events: auto;
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap > .cd-folder-card::after {
+  content: "";
+  position: absolute;
+  inset: 31px 0 0;
+  pointer-events: auto;
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap > .cd-folder-card,
+body.cd-mask-stats-active .cd-user-stat-card-wrap .cd-folder-front {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-columns: subgrid;
+}
+
+body.cd-mask-stats-active .cd-gpa-converter {
+  position: relative;
+  grid-area: 1 / 2 / 2 / -1;
+  width: var(--scale-tab-width);
+}
+
+.cd-gpa-converter > .cd-folder-fillet {
+  display: none;
+}
+
+body.cd-mask-stats-active .cd-gpa-converter > .cd-folder-fillet {
+  display: block;
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+}
+
+.cd-gpa-converter .cd-folder-fillet-fill {
+  /* Chừa 1px cho viền ngang của thân thẻ dưới đường cong. */
+  clip-path: inset(0 0 1px);
+  fill: var(--scale-button-bg);
+  transition: fill 0.18s ease;
+}
+
+.cd-gpa-converter .cd-folder-fillet-stroke {
+  stroke: var(--line-3);
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap:has(.cd-gpa-convert-btn:is(:hover, :focus-visible, [aria-expanded='true'])) {
+  --scale-button-bg: var(--fill-3);
+}
+
+body.cd-mask-stats-active .cd-user-stat-card-wrap .cd-folder-front::before {
+  content: "";
+  grid-column: 2 / -1;
+  grid-row: 1;
+  justify-self: start;
+  box-sizing: border-box;
+  margin-left: -13px;
+  width: calc(var(--scale-tab-width) + 13px);
+  background: var(--scale-button-bg);
+  border-top: 1px solid var(--line-3);
+  border-right: 1px solid var(--line-3);
+  border-radius: 0 13px 0 0;
+  transition: background-color 0.18s ease;
+}
+
+body.cd-mask-stats-active .cd-gpa-convert-btn {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--contrast-high);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+body.cd-mask-stats-active .cd-gpa-convert-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .cd-gpa-convert-btn svg {
@@ -2553,93 +2649,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 .cd-gpa-convert-btn[aria-expanded='true'] svg {
   transform: rotate(180deg);
-}
-
-.cd-gpa-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 40;
-  display: flex;
-  visibility: hidden;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  box-sizing: border-box;
-  min-width: 152px;
-  padding: 0;
-  background-color: var(--fill-2);
-  border: 1px solid var(--line-2);
-  border-radius: 13px;
-  box-shadow: var(--shadow-dropdown, 0 14px 34px rgba(0, 0, 0, 0.42));
-  opacity: 0;
-  transform: translateY(-6px) scale(0.97);
-  transform-origin: top right;
-  transition:
-    opacity 0.16s ease,
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.18s;
-  pointer-events: none;
-}
-
-[data-theme="light"] .cd-gpa-dropdown {
-  box-shadow: var(--shadow-dropdown, 0 12px 28px rgba(15, 26, 46, 0.14));
-}
-
-.cd-gpa-dropdown.is-open {
-  visibility: visible;
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition:
-    opacity 0.16s ease,
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
-  pointer-events: auto;
-}
-
-.cd-gpa-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 9px 14px;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--contrast-high);
-  text-align: left;
-  white-space: nowrap;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  cursor: pointer;
-}
-
-.cd-gpa-option + .cd-gpa-option {
-  border-top: 1px solid var(--line-1);
-}
-
-.cd-gpa-option:hover,
-.cd-gpa-option:focus-visible {
-  color: var(--contrast-high);
-  background-color: color-mix(in srgb, var(--fill-3) 65%, transparent);
-  outline: none;
-}
-
-.cd-gpa-option.is-active {
-  font-weight: 600;
-  color: var(--accent-contrast);
-  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.cd-gpa-option.is-active:hover,
-.cd-gpa-option.is-active:focus-visible {
-  color: var(--accent-contrast);
-  background-color: color-mix(in srgb, var(--accent) 15%, var(--fill-3));
 }
 
 .cd-gpa-option-check {
@@ -2727,38 +2736,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   -webkit-text-fill-color: transparent;
 }
 
-.cd-class-btn,
-[data-cd-class-tab="true"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: #DCE4F2;
-  background: rgba(140, 180, 255, 0.10);
-  border: 1px solid rgba(140, 180, 255, 0.28);
-  border-radius: 999px;
-  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-  cursor: pointer;
-}
-.cd-class-btn:hover,
-[data-cd-class-tab="true"]:hover {
-  background: rgba(140, 180, 255, 0.18);
-  border-color: rgba(140, 180, 255, 0.52);
-}
-
-#cd-user-mssv,
-.cd-mssv-plain {
-  padding: 0 !important;
-  font-family: var(--font-mono) !important;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted, rgba(220, 228, 242, 0.68));
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
 /* Ẩn thẻ Khoa trên dòng thông tin sinh viên */
 .cd-user-meta-pill:not(.is-copyable):not([data-cd-class-btn="1"]):not(:has(.font-mono)) {
   display: none !important;
@@ -2772,15 +2749,15 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   gap: 6px;
   padding: 5px 12px !important;
   font-family: var(--font-mono) !important;
-  color: #DCE4F2 !important;
-  background: rgba(140, 180, 255, 0.10) !important;
-  border: 1px solid rgba(140, 180, 255, 0.28) !important;
+  color: var(--contrast-high) !important;
+  background: var(--accent-bg) !important;
+  border: 1px solid var(--accent-border) !important;
   border-radius: 999px !important;
   cursor: pointer;
 }
 .cd-user-meta-pill.is-copyable:hover {
-  background: rgba(140, 180, 255, 0.18) !important;
-  border-color: rgba(140, 180, 255, 0.52) !important;
+  background: var(--fill-4) !important;
+  border-color: var(--accent) !important;
 }
 
 /* Nhãn MSSV ở vị trí cuối không nền và không viền */
@@ -2849,7 +2826,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   align-items: center;
   gap: 0;
   padding: 0 2px !important;
-  color: #8C9BB8;
+  color: var(--contrast-mid);
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -2861,7 +2838,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-user-card .cd-user-meta > :nth-child(1)[data-copied="true"],
 #cd-user-card .cd-user-meta > :nth-child(1).is-copied,
 #cd-user-card .cd-user-meta > :nth-child(1).copied {
-  color: #34D399 !important;
+  color: var(--green-contrast) !important;
 }
 
 /* Ẩn nhãn Khoa */
@@ -2928,15 +2905,9 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 }
 
 /* Ẩn mũi tên liên kết bên trong tiêu đề khối thời khóa biểu */
-#cd-widget-schedule .cd-link-arrow,
 #cd-widget-schedule [class*="link-arrow"],
-#cd-widget-schedule .cd-tkb-heading-lg::after,
-#cd-widget-schedule:hover .cd-link-arrow,
-#cd-widget-schedule:hover [class*="link-arrow"] {
-  content: none !important;
+#cd-widget-schedule .cd-tkb-heading-lg::after {
   display: none !important;
-  width: 0 !important;
-  opacity: 0 !important;
 }
 
 /* Kiểu chữ tiêu đề khối thời khóa biểu */
@@ -3011,7 +2982,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-schedule-content .cd-tkb-contact-btn.is-feedback {
   color: var(--yellow-contrast);
-  border-color: color-mix(in srgb, var(--yellow) 40%, transparent);
+  border-color: var(--yellow-border);
   animation: cd-tkb-mail-nudge 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3092,7 +3063,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 
 #cd-widget-schedule .cd-tkb-day-swap:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 0 2px var(--accent-border);
 }
 
 #cd-widget-schedule .cd-tkb-day-window {
@@ -3156,178 +3127,4 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-user-stats .cd-user-stat-value,
 #cd-user-stats .cd-gpa-scale-hint {
   font-family: "Space Grotesk", sans-serif !important;
-}
-
-/* GPA Scale Converter on GPA tích lũy card */
-.cd-user-stat-card-wrap {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  height: 100%;
-}
-
-.cd-user-stat-card-wrap.is-menu-open {
-  z-index: 30;
-}
-
-.cd-user-stat-card-wrap > .cd-user-stat-card {
-  width: 100%;
-  height: 100%;
-}
-
-.cd-user-stat-card-wrap .cd-user-stat-label {
-  padding-right: 30px;
-  box-sizing: border-box;
-}
-
-.cd-gpa-value-row {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
-}
-
-.cd-gpa-value-row .cd-user-stat-value {
-  width: auto;
-  flex-shrink: 0;
-  overflow: visible;
-}
-
-.cd-gpa-scale-hint {
-  margin: 0;
-  width: auto;
-  flex-shrink: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--col-sec-text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cd-gpa-scale-hint[hidden] {
-  display: none;
-}
-
-.cd-gpa-converter {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  z-index: 5;
-}
-
-.cd-gpa-convert-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1px solid var(--col-out-box);
-  background-color: var(--col-pri-box);
-  color: var(--col-sec-text);
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.cd-gpa-convert-btn:hover,
-.cd-gpa-convert-btn:focus-visible,
-.cd-gpa-convert-btn[aria-expanded='true'] {
-  color: var(--col-accent, var(--col--accent));
-  border-color: color-mix(in srgb, var(--col-accent, var(--col--accent)) 55%, var(--col-out-box));
-  background-color: color-mix(in srgb, var(--col-accent, var(--col--accent)) 10%, var(--col-pri-box));
-  outline: none;
-}
-
-.cd-gpa-convert-btn svg {
-  display: block;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-
-.cd-gpa-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 134px;
-  padding: 5px;
-  border-radius: 9px;
-  background-color: var(--col-pri-box);
-  border: 1px solid var(--col-out-box);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 40;
-
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-4px) scale(0.97);
-  transform-origin: top right;
-  transition:
-    opacity 0.14s ease,
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.14s;
-}
-
-.cd-gpa-dropdown.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-  transition:
-    opacity 0.14s ease,
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
-}
-
-.cd-gpa-option {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 10px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--col-pri-text);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.cd-gpa-option:hover,
-.cd-gpa-option:focus-visible {
-  background-color: var(--col-sec-box);
-  color: var(--col-head-text);
-  outline: none;
-}
-
-.cd-gpa-option.is-active {
-  color: var(--col-accent, var(--col--accent));
-  background-color: color-mix(in srgb, var(--col-accent, var(--col--accent)) 10%, transparent);
-}
-
-.cd-gpa-option-check {
-  display: block;
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  opacity: 0;
-  color: var(--col-accent, var(--col--accent));
-}
-
-.cd-gpa-option.is-active .cd-gpa-option-check {
-  opacity: 1;
 }

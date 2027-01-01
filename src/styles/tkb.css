@@ -5,72 +5,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: none !important;
 }
 
-/* Bảng màu môn học trên trang thời khóa biểu */
-:root,
-[data-theme="dark"] {
-  --cd-tkb-pal-0-bg: #4b96d2;
-  --cd-tkb-pal-0-border: #3d83bd;
-  --cd-tkb-pal-0-accent: #7cc4fa;
-  --cd-tkb-pal-0-text: #091522;
-
-  --cd-tkb-pal-1-bg: #e2788e;
-  --cd-tkb-pal-1-border: #cc6379;
-  --cd-tkb-pal-1-accent: #f472b6;
-  --cd-tkb-pal-1-text: #1c0910;
-
-  --cd-tkb-pal-2-bg: #958ce6;
-  --cd-tkb-pal-2-border: #7f76d1;
-  --cd-tkb-pal-2-accent: #a78bfa;
-  --cd-tkb-pal-2-text: #100b26;
-
-  --cd-tkb-pal-3-bg: #e4b649;
-  --cd-tkb-pal-3-border: #cc9f35;
-  --cd-tkb-pal-3-accent: #fbbf24;
-  --cd-tkb-pal-3-text: #1c1303;
-
-  --cd-tkb-pal-4-bg: #48b885;
-  --cd-tkb-pal-4-border: #38a171;
-  --cd-tkb-pal-4-accent: #34d399;
-  --cd-tkb-pal-4-text: #061c12;
-
-  --cd-tkb-pal-5-bg: #e68c4c;
-  --cd-tkb-pal-5-border: #cf7738;
-  --cd-tkb-pal-5-accent: #fb923c;
-  --cd-tkb-pal-5-text: #1f0e04;
-}
-
-[data-theme="light"] {
-  --cd-tkb-pal-0-bg: #039be5;
-  --cd-tkb-pal-0-border: #0288d1;
-  --cd-tkb-pal-0-accent: #0284c7;
-  --cd-tkb-pal-0-text: #ffffff;
-
-  --cd-tkb-pal-1-bg: #dd6472;
-  --cd-tkb-pal-1-border: #c95361;
-  --cd-tkb-pal-1-accent: #db2777;
-  --cd-tkb-pal-1-text: #ffffff;
-
-  --cd-tkb-pal-2-bg: #6f7cc9;
-  --cd-tkb-pal-2-border: #5e6bb8;
-  --cd-tkb-pal-2-accent: #7c3aed;
-  --cd-tkb-pal-2-text: #ffffff;
-
-  --cd-tkb-pal-3-bg: #f5be2e;
-  --cd-tkb-pal-3-border: #dfa81b;
-  --cd-tkb-pal-3-accent: #d97706;
-  --cd-tkb-pal-3-text: #1e1604;
-
-  --cd-tkb-pal-4-bg: #2ba86e;
-  --cd-tkb-pal-4-border: #22935e;
-  --cd-tkb-pal-4-accent: #059669;
-  --cd-tkb-pal-4-text: #ffffff;
-
-  --cd-tkb-pal-5-bg: #ef6c35;
-  --cd-tkb-pal-5-border: #da5a24;
-  --cd-tkb-pal-5-accent: #ea580c;
-  --cd-tkb-pal-5-text: #ffffff;
-}
-
 #cd-tkb-view {
   box-sizing: border-box;
   padding: 24px 32px;
@@ -321,7 +255,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-tab-btn.is-active {
   color: var(--col-accent);
   background-color: var(--col-sec-box);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6%, transparent);
 }
 
 /* Cụm nút thao tác (Đề cương, Google Calendar, Hướng dẫn) */
@@ -460,7 +394,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   font-weight: 600;
   color: var(--col-accent);
   background-color: var(--col-accent-soft);
-  border: 1px solid color-mix(in srgb, var(--col-accent) 45%, var(--col-out-box));
+  border: 1px solid var(--accent-border);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -601,7 +535,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--col-text-notification);
-  background-color: rgba(245, 158, 11, 0.22);
+  background-color: color-mix(in srgb, var(--yellow) 22%, transparent);
   border-radius: 999px;
 }
 
@@ -729,7 +663,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--on-hue);
   background-color: var(--col-danger);
   border-radius: 6px;
 }
@@ -745,11 +679,11 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   overflow: hidden;
   padding: 8px 10px;
   font-family: inherit;
-  color: var(--cd-tkb-ev-text, #091522);
+  color: var(--cd-tkb-ev-text, var(--contrast-high));
   text-align: left;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cd-tkb-ev-bg, var(--col-sec-box)) 84%, #ffffff) 0%,
+    color-mix(in srgb, var(--cd-tkb-ev-bg, var(--col-sec-box)) 84%, var(--fill-2)) 0%,
     var(--cd-tkb-ev-bg, var(--col-sec-box)) 100%
   );
   border: 1px solid var(--cd-tkb-ev-border, transparent);
@@ -761,7 +695,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-event-card:hover {
   z-index: 8 !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--shadow-color) 22%, transparent);
   filter: brightness(1.04);
   transform: translateY(-1px);
 }
@@ -772,14 +706,14 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-event-card.is-highlighted {
   z-index: 7 !important;
-  box-shadow: 0 0 0 2px var(--col-head-text), 0 6px 18px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 0 0 2px var(--col-head-text), 0 6px 18px color-mix(in srgb, var(--shadow-color) 24%, transparent);
 }
 
 .cd-tkb-event-card.is-cancelled {
   color: var(--col-pri-text);
-  background: color-mix(in srgb, var(--col-danger) 14%, var(--col-sec-box));
+  background: var(--red-bg);
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--col-danger) 60%, var(--col-out-box));
+  border-color: var(--red-border);
   opacity: 0.72;
 }
 
@@ -793,13 +727,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-event-card.is-cancelled .cd-tkb-event-time {
   text-decoration: line-through;
 }
-
-.cd-tkb-event-card[data-pal="0"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-0-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-0-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-0-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-0-text); }
-.cd-tkb-event-card[data-pal="1"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-1-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-1-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-1-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-1-text); }
-.cd-tkb-event-card[data-pal="2"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-2-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-2-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-2-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-2-text); }
-.cd-tkb-event-card[data-pal="3"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-3-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-3-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-3-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-3-text); }
-.cd-tkb-event-card[data-pal="4"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-4-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-4-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-4-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-4-text); }
-.cd-tkb-event-card[data-pal="5"] { --cd-tkb-ev-bg: var(--cd-tkb-pal-5-bg); --cd-tkb-ev-border: var(--cd-tkb-pal-5-border); --cd-tkb-ev-accent: var(--cd-tkb-pal-5-accent); --cd-tkb-ev-text: var(--cd-tkb-pal-5-text); }
 
 .cd-tkb-event-top {
   display: flex;
@@ -817,7 +744,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.28;
-  color: var(--cd-tkb-ev-text, #091522);
+  color: var(--cd-tkb-ev-text, var(--contrast-high));
   word-break: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -876,8 +803,8 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   color: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-color: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  background-color: color-mix(in srgb, var(--shadow-color) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--shadow-color) 16%, transparent);
   border-radius: 6px;
 }
 
@@ -889,8 +816,8 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-event-badge.is-makeup {
   color: inherit;
-  background-color: rgba(0, 0, 0, 0.22);
-  border-color: rgba(0, 0, 0, 0.22);
+  background-color: color-mix(in srgb, var(--shadow-color) 22%, transparent);
+  border-color: color-mix(in srgb, var(--shadow-color) 22%, transparent);
 }
 
 .cd-tkb-event-badge.is-exam {
@@ -918,7 +845,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   font-size: 0.74rem;
   font-weight: 500;
   line-height: 1.25;
-  color: var(--cd-tkb-ev-text, #091522);
+  color: var(--cd-tkb-ev-text, var(--contrast-high));
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -972,8 +899,8 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: none;
   width: 34px;
   height: 34px;
-  border: 3px solid color-mix(in srgb, var(--col-hi-text, #64748b) 18%, transparent);
-  border-top-color: var(--col-accent, #2563eb);
+  border: 3px solid color-mix(in srgb, var(--col-hi-text) 18%, transparent);
+  border-top-color: var(--col-accent);
   border-radius: 50%;
   animation: cd-tkb-grid-spin 0.75s linear infinite;
 }
@@ -1182,7 +1109,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 [data-theme="light"] .cd-tkb-mini-day.is-in-week {
-  background-color: color-mix(in srgb, var(--col-accent) 12%, transparent);
+  background-color: var(--accent-bg);
   border-radius: 0;
 }
 [data-theme="light"] .cd-tkb-mini-day.is-week-start {
@@ -1236,13 +1163,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   border-radius: 50%;
 }
 
-.cd-tkb-mini-dot[data-pal="0"] { background-color: var(--cd-tkb-pal-0-accent); }
-.cd-tkb-mini-dot[data-pal="1"] { background-color: var(--cd-tkb-pal-1-accent); }
-.cd-tkb-mini-dot[data-pal="2"] { background-color: var(--cd-tkb-pal-2-accent); }
-.cd-tkb-mini-dot[data-pal="3"] { background-color: var(--cd-tkb-pal-3-accent); }
-.cd-tkb-mini-dot[data-pal="4"] { background-color: var(--cd-tkb-pal-4-accent); }
-.cd-tkb-mini-dot[data-pal="5"] { background-color: var(--cd-tkb-pal-5-accent); }
-
 .cd-tkb-aside-empty {
   margin: 0;
   padding: 6px 2px;
@@ -1278,7 +1198,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-subject-quick-item:hover {
-  background-color: color-mix(in srgb, var(--col-accent) 8%, var(--col-sec-box));
+  background-color: var(--accent-bg);
   border-color: var(--col-out-box);
 }
 
@@ -1293,13 +1213,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   height: 9px;
   border-radius: 50%;
 }
-
-.cd-tkb-subject-dot[data-pal="0"] { background-color: var(--cd-tkb-pal-0-accent); }
-.cd-tkb-subject-dot[data-pal="1"] { background-color: var(--cd-tkb-pal-1-accent); }
-.cd-tkb-subject-dot[data-pal="2"] { background-color: var(--cd-tkb-pal-2-accent); }
-.cd-tkb-subject-dot[data-pal="3"] { background-color: var(--cd-tkb-pal-3-accent); }
-.cd-tkb-subject-dot[data-pal="4"] { background-color: var(--cd-tkb-pal-4-accent); }
-.cd-tkb-subject-dot[data-pal="5"] { background-color: var(--cd-tkb-pal-5-accent); }
 
 .cd-tkb-subject-quick-info {
   display: flex;
@@ -1382,7 +1295,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-dkhp-table tbody tr:hover {
-  background-color: color-mix(in srgb, var(--col-accent) 5%, var(--col-sec-box));
+  background-color: var(--accent-bg);
 }
 
 .cd-tkb-dkhp-table .col-idx {
@@ -1496,7 +1409,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background-color: rgba(0, 0, 0, 0.52);
+  background-color: color-mix(in srgb, var(--shadow-color) 52%, transparent);
 }
 
 .cd-tkb-modal-overlay[hidden] {
@@ -1514,7 +1427,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   background-color: var(--col-pri-box);
   border: 1px solid var(--col-out-box);
   border-radius: 12px;
-  box-shadow: var(--shadow-dropdown, 0 16px 38px rgba(0, 0, 0, 0.4));
+  box-shadow: var(--shadow-dropdown);
 }
 
 .cd-tkb-modal-card-wide {

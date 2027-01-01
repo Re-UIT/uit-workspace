@@ -232,18 +232,6 @@
     }, durationMs);
   };
 
-  const getModifiedProfileFlags = () => {
-    if (!isSemiAnonEnabled()) {
-      return { nameModified: false, avatarModified: false, metaModified: false };
-    }
-    const overrides = getAnonOverrides();
-    return {
-      nameModified: typeof overrides.name === 'string' && overrides.name.trim().length > 0,
-      avatarModified: typeof overrides.avatar === 'string' && overrides.avatar.trim().length > 0,
-      metaModified: typeof overrides.meta === 'string' && overrides.meta.trim().length > 0
-    };
-  };
-
   const syncNativeContentProtection = (enabled) => {
     if (typeof window.uitConfig?.setContentProtection === 'function') {
       window.uitConfig.setContentProtection(Boolean(enabled)).catch(() => {});
@@ -262,16 +250,11 @@
       document.hidden ||
       !document.hasFocus()
     );
-    const { nameModified, avatarModified, metaModified } = getModifiedProfileFlags();
 
     document.body.classList.toggle('cd-semi-anon-active', semiAnon);
     document.body.classList.toggle('cd-semi-anon-locked', anonLocked);
-    document.body.classList.toggle('cd-mask-feature-enabled', maskEnabled);
     document.body.classList.toggle('cd-mask-stats-active', maskEnabled);
     document.body.classList.toggle('cd-capture-locked', isLocked);
-    document.body.classList.toggle('cd-mask-unmodified-name', maskEnabled && !nameModified);
-    document.body.classList.toggle('cd-mask-unmodified-avatar', maskEnabled && !avatarModified);
-    document.body.classList.toggle('cd-mask-unmodified-meta', maskEnabled && !metaModified);
     document.body.classList.toggle('cd-fun-lootbox-enabled', isFunLootboxActive());
     document.body.classList.toggle('cd-fun-confetti-enabled', isFunNoClassConfettiActive());
     document.body.classList.toggle('cd-hide-rail-avatar', isHideRailAvatarEnabled());
