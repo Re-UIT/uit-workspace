@@ -3994,3 +3994,47 @@
   const link = document.createElement("link"); link.id = "cd-google-fonts-link"; link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
   (document.head || document.documentElement).append(pre1, pre2, link);
 })();
+
+// Language dropdown handler
+(() => {
+  const setupLanguageDropdown = () => {
+    const btn = document.getElementById('cd-translate-btn');
+    const dropdown = document.getElementById('cd-language-dropdown');
+    if (!btn || !dropdown) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', dropdown.classList.contains('is-open'));
+    });
+
+    dropdown.querySelectorAll('.cd-language-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (item.classList.contains('is-disabled')) return;
+        
+        // Update active state
+        dropdown.querySelectorAll('.cd-language-item').forEach(i => i.classList.remove('is-active'));
+        item.classList.add('is-active');
+        
+        // Close dropdown
+        dropdown.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupLanguageDropdown);
+  } else {
+    setupLanguageDropdown();
+  }
+})();
