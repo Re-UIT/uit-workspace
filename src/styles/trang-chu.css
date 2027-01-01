@@ -3101,8 +3101,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   flex-direction: column;
   align-items: center;
   overflow: hidden;
-  position: relative;
-  width: max-content;
 }
 
 #cd-widget-schedule .cd-tkb-day-item {
@@ -3114,9 +3112,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
     opacity 240ms ease;
   font-weight: 700;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
 }
 
 #cd-widget-schedule .cd-tkb-day-underline {
@@ -3125,7 +3120,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   height: 1px;
   background-color: currentColor;
   opacity: 0.5;
-  margin-top: 4px;
 }
 
 /* Mặc định hiển thị "hôm nay", di chuột xem trước "ngày mai" */
