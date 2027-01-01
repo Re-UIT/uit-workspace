@@ -1122,6 +1122,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   border: none;
   border-radius: 0;
   transition: background-color 0.15s ease;
+  justify-content: space-between;
 }
 
 .cd-tkb-cancel-item + .cd-tkb-cancel-item {
@@ -1183,13 +1184,13 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   width: 18px;
   height: 18px;
   margin-top: 1px;
-  margin-left: auto;
   padding: 0;
   background: transparent;
   border: none;
   border-radius: 50%;
   outline: none;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 /* Scheduled items luôn hiện nền xanh với mũi tên */
