@@ -26,7 +26,7 @@
 
 .cd-fun-lootbox-btn:hover {
   color: var(--col-hi-text);
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box));
+  background-color: var(--accent-bg);
 }
 
 .cd-fun-lootbox-btn svg {
@@ -128,7 +128,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   background-color: var(--col-pri-box) !important;
   border: 1px solid var(--col-out-box) !important;
   border-radius: 10px !important;
-  box-shadow: var(--shadow-dropdown, 0 10px 28px rgba(0, 0, 0, 0.45)) !important;
+  box-shadow: var(--shadow-dropdown) !important;
   user-select: none !important;
 }
 
@@ -155,7 +155,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   padding: 0 0 0 14px !important;
   color: var(--col-pri-bg) !important;
   background-color: var(--col-accent) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--col-pri-bg) 16%, var(--col-accent)) !important;
+  border-bottom: 1px solid var(--accent-pressed) !important;
 }
 
 .cd-lb-overlay[data-view="stage"] .cd-lb-header,
@@ -283,7 +283,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   flex-shrink: 0 !important;
   width: 8px !important;
   height: 8px !important;
-  background-color: var(--tile-rarity, #64748b) !important;
+  background-color: var(--tile-rarity, var(--contrast-low)) !important;
   border-radius: 2px !important;
 }
 
@@ -421,11 +421,11 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-subject-row:hover {
   background-color: var(--col-sec-box) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 45%, var(--col-out-box)) !important;
+  border-color: var(--accent-border) !important;
 }
 
 .cd-lb-subject-row.is-selected {
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
+  background-color: var(--accent-bg) !important;
   border-color: var(--col-accent) !important;
 }
 
@@ -538,8 +538,8 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-badge-accent {
   color: var(--col-accent) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 12%, var(--col-sec-box)) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 40%, var(--col-out-box)) !important;
+  background-color: var(--accent-bg) !important;
+  border-color: var(--accent-border) !important;
 }
 
 .cd-lb-empty {
@@ -587,7 +587,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-btn:hover:not(:disabled) {
   color: var(--col-head-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 10%, var(--col-sec-box)) !important;
+  background-color: var(--accent-bg) !important;
   border-color: var(--col-accent) !important;
 }
 
@@ -605,8 +605,8 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-btn-primary:hover:not(:disabled) {
   color: var(--col-pri-bg) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 88%, #ffffff) !important;
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
 }
 
 /* Sân khấu vòng quay mở điểm */
@@ -639,7 +639,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 }
 
 .cd-lb-unlock-icon {
-  color: #eab308 !important;
+  color: var(--yellow) !important;
   animation: cd-lb-key-turn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
 }
 
@@ -662,15 +662,15 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    #000 110px,
-    #000 calc(100% - 110px),
+    currentColor 110px,
+    currentColor calc(100% - 110px),
     transparent 100%
   ) !important;
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    #000 110px,
-    #000 calc(100% - 110px),
+    currentColor 110px,
+    currentColor calc(100% - 110px),
     transparent 100%
   ) !important;
 }
@@ -687,23 +687,15 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   z-index: 5 !important;
   width: 2px !important;
   height: 146px !important;
-  background-color: #e5e510 !important;
+  background-color: var(--yellow) !important;
   transform: translate(-50%, -50%) !important;
   transition: transform 0.16s ease, background-color 0.16s ease !important;
   pointer-events: none !important;
 }
 
-[data-theme="light"] .cd-lb-reel-needle {
-  background-color: #d97706 !important;
-}
-
 .cd-lb-reel-needle.is-snapping {
-  background-color: #fef08a !important;
+  background-color: var(--yellow-contrast) !important;
   transform: translate(-50%, -50%) scaleY(1.08) !important;
-}
-
-[data-theme="light"] .cd-lb-reel-needle.is-snapping {
-  background-color: #f59e0b !important;
 }
 
 /* Dải thẻ điểm cuộn ngang */
@@ -728,27 +720,27 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   box-sizing: border-box !important;
   width: 148px !important;
   height: 146px !important;
-  background: linear-gradient(to top, var(--tile-grad, rgba(100, 116, 139, 0.34)) 0%, rgba(28, 33, 44, 0.86) 56%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-bottom: 5px solid var(--tile-rarity, #64748b) !important;
+  background: linear-gradient(to top, var(--tile-grad, color-mix(in srgb, var(--contrast-low) 34%, transparent)) 0%, color-mix(in srgb, var(--fill-3) 86%, transparent) 56%) !important;
+  border: 1px solid color-mix(in srgb, var(--contrast-high) 10%, transparent) !important;
+  border-bottom: 5px solid var(--tile-rarity, var(--contrast-low)) !important;
   border-radius: 3px !important;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
 }
 
 [data-theme="light"] .cd-lb-tile {
-  background: linear-gradient(to top, var(--tile-grad, rgba(100, 116, 139, 0.22)) 0%, var(--col-pri-box) 62%) !important;
+  background: linear-gradient(to top, var(--tile-grad, color-mix(in srgb, var(--contrast-low) 22%, transparent)) 0%, var(--col-pri-box) 62%) !important;
   border-color: var(--col-out-box) !important;
-  border-bottom-color: var(--tile-rarity, #64748b) !important;
+  border-bottom-color: var(--tile-rarity, var(--contrast-low)) !important;
 }
 
 /* Thẻ bí ẩn vàng cho mức điểm hiếm */
 .cd-lb-tile.is-mystery {
-  background: linear-gradient(to top, rgba(234, 179, 8, 0.45) 0%, rgba(42, 33, 14, 0.9) 62%) !important;
+  background: linear-gradient(to top, color-mix(in srgb, var(--yellow) 45%, transparent) 0%, color-mix(in srgb, var(--fill-2) 90%, transparent) 62%) !important;
   border-color: color-mix(in srgb, var(--tile-rarity) 65%, transparent) !important;
 }
 
 [data-theme="light"] .cd-lb-tile.is-mystery {
-  background: linear-gradient(to top, rgba(234, 179, 8, 0.34) 0%, #fffbeb 66%) !important;
+  background: linear-gradient(to top, color-mix(in srgb, var(--yellow) 34%, transparent) 0%, var(--fill-2) 66%) !important;
 }
 
 .cd-lb-mystery-emblem {
@@ -757,11 +749,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  color: #facc15 !important;
-}
-
-[data-theme="light"] .cd-lb-mystery-emblem {
-  color: #d97706 !important;
+  color: var(--yellow-contrast) !important;
 }
 
 .cd-lb-mystery-emblem[hidden] {
@@ -780,7 +768,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   font-variant-numeric: tabular-nums !important;
   font-weight: 800 !important;
   line-height: 1 !important;
-  color: #ffffff !important;
+  color: var(--contrast-high) !important;
   text-align: center !important;
 }
 
@@ -788,13 +776,9 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   display: none !important;
 }
 
-[data-theme="light"] .cd-lb-tile-score {
-  color: var(--col-head-text) !important;
-}
-
 .cd-lb-tile.is-winner {
   border-width: 2px !important;
-  border-color: var(--tile-rarity, #eab308) !important;
+  border-color: var(--tile-rarity, var(--yellow)) !important;
   border-bottom-width: 5px !important;
   transform: scale(1.05) !important;
 }
@@ -809,28 +793,28 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 }
 
 /* Màu nhấn theo cấp độ hiếm */
-.cd-lb-rarity-gold   { --tile-rarity: #eab308; --tile-grad: rgba(234, 179, 8, 0.38); }
-.cd-lb-rarity-red    { --tile-rarity: #ef4444; --tile-grad: rgba(239, 68, 68, 0.38); }
-.cd-lb-rarity-pink   { --tile-rarity: #ec4899; --tile-grad: rgba(236, 72, 153, 0.36); }
-.cd-lb-rarity-purple { --tile-rarity: #a855f7; --tile-grad: rgba(168, 85, 247, 0.36); }
-.cd-lb-rarity-blue   { --tile-rarity: #3b82f6; --tile-grad: rgba(59, 130, 246, 0.36); }
-.cd-lb-rarity-gray   { --tile-rarity: #94a3b8; --tile-grad: rgba(148, 163, 184, 0.30); }
+.cd-lb-rarity-gold   { --tile-rarity: var(--yellow); --tile-grad: color-mix(in srgb, var(--tile-rarity) 38%, transparent); }
+.cd-lb-rarity-red    { --tile-rarity: var(--red); --tile-grad: color-mix(in srgb, var(--tile-rarity) 38%, transparent); }
+.cd-lb-rarity-pink   { --tile-rarity: var(--pink); --tile-grad: color-mix(in srgb, var(--tile-rarity) 36%, transparent); }
+.cd-lb-rarity-purple { --tile-rarity: var(--violet); --tile-grad: color-mix(in srgb, var(--tile-rarity) 36%, transparent); }
+.cd-lb-rarity-blue   { --tile-rarity: var(--blue); --tile-grad: color-mix(in srgb, var(--tile-rarity) 36%, transparent); }
+.cd-lb-rarity-gray   { --tile-rarity: var(--contrast-low); --tile-grad: color-mix(in srgb, var(--tile-rarity) 30%, transparent); }
 
-[data-theme="light"] .cd-lb-rarity-gold   { --tile-rarity: #d97706; --tile-grad: rgba(234, 179, 8, 0.24); }
-[data-theme="light"] .cd-lb-rarity-red    { --tile-rarity: #dc2626; --tile-grad: rgba(239, 68, 68, 0.22); }
-[data-theme="light"] .cd-lb-rarity-pink   { --tile-rarity: #db2777; --tile-grad: rgba(236, 72, 153, 0.20); }
-[data-theme="light"] .cd-lb-rarity-purple { --tile-rarity: #9333ea; --tile-grad: rgba(168, 85, 247, 0.20); }
-[data-theme="light"] .cd-lb-rarity-blue   { --tile-rarity: #2563eb; --tile-grad: rgba(59, 130, 246, 0.20); }
-[data-theme="light"] .cd-lb-rarity-gray   { --tile-rarity: #64748b; --tile-grad: rgba(100, 116, 139, 0.18); }
+[data-theme="light"] .cd-lb-rarity-gold   { --tile-grad: color-mix(in srgb, var(--tile-rarity) 24%, transparent); }
+[data-theme="light"] .cd-lb-rarity-red    { --tile-grad: color-mix(in srgb, var(--tile-rarity) 22%, transparent); }
+[data-theme="light"] .cd-lb-rarity-pink   { --tile-grad: color-mix(in srgb, var(--tile-rarity) 20%, transparent); }
+[data-theme="light"] .cd-lb-rarity-purple { --tile-grad: color-mix(in srgb, var(--tile-rarity) 20%, transparent); }
+[data-theme="light"] .cd-lb-rarity-blue   { --tile-grad: color-mix(in srgb, var(--tile-rarity) 20%, transparent); }
+[data-theme="light"] .cd-lb-rarity-gray   { --tile-grad: color-mix(in srgb, var(--tile-rarity) 18%, transparent); }
 
 /* Thẻ chi tiết điểm sau khi quay xong */
 .cd-lb-inspect-card {
   overflow: hidden !important;
   width: min(460px, 100%) !important;
   background-color: var(--col-pri-bg) !important;
-  border: 2px solid var(--tile-rarity, #3b82f6) !important;
+  border: 2px solid var(--tile-rarity, var(--blue)) !important;
   border-radius: 12px !important;
-  box-shadow: var(--shadow-dropdown, 0 12px 30px rgba(0, 0, 0, 0.48)) !important;
+  box-shadow: var(--shadow-dropdown) !important;
   animation: cd-lb-inspect-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
@@ -853,12 +837,8 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   justify-content: space-between !important;
   gap: 10px !important;
   padding: 11px 18px !important;
-  color: #0d1117 !important;
-  background-color: var(--tile-rarity, #3b82f6) !important;
-}
-
-[data-theme="light"] .cd-lb-inspect-banner {
-  color: #ffffff !important;
+  color: var(--on-hue) !important;
+  background-color: var(--tile-rarity, var(--blue)) !important;
 }
 
 .cd-lb-inspect-tier,
@@ -897,13 +877,13 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   font-size: 2.05rem !important;
   font-variant-numeric: tabular-nums !important;
   font-weight: 800 !important;
-  color: var(--col-pri-bg, #000) !important;
-  background-color: var(--tile-rarity, #3b82f6) !important;
+  color: var(--on-hue) !important;
+  background-color: var(--tile-rarity, var(--blue)) !important;
   border-radius: 10px !important;
 }
 
 [data-theme="light"] .cd-lb-inspect-score {
-  background-color: var(--tile-rarity, #3b82f6) !important;
+  background-color: var(--tile-rarity, var(--blue)) !important;
 }
 
 .cd-lb-inspect-details {
@@ -976,12 +956,12 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   border-bottom-right-radius: 999px !important;
 }
 
-.cd-lb-float-gray   { background-color: #64748b !important; }
-.cd-lb-float-blue   { background-color: #3b82f6 !important; }
-.cd-lb-float-purple { background-color: #a855f7 !important; }
-.cd-lb-float-pink   { background-color: #ec4899 !important; }
-.cd-lb-float-red    { background-color: #ef4444 !important; }
-.cd-lb-float-gold   { background-color: #eab308 !important; }
+.cd-lb-float-gray   { background-color: var(--contrast-low) !important; }
+.cd-lb-float-blue   { background-color: var(--blue) !important; }
+.cd-lb-float-purple { background-color: var(--violet) !important; }
+.cd-lb-float-pink   { background-color: var(--pink) !important; }
+.cd-lb-float-red    { background-color: var(--red) !important; }
+.cd-lb-float-gold   { background-color: var(--yellow) !important; }
 
 .cd-lb-float-marker {
   position: absolute !important;
@@ -1044,19 +1024,19 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-ghost-btn:hover {
   color: var(--col-hi-text) !important;
-  background-color: color-mix(in srgb, var(--col-head-text) 8%, var(--col-pri-box)) !important;
-  border-color: color-mix(in srgb, var(--col-head-text) 28%, var(--col-out-box)) !important;
+  background-color: var(--fill-3) !important;
+  border-color: var(--line-3) !important;
 }
 
 .cd-lb-ghost-btn-accent {
   color: var(--col-hi-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 16%, var(--col-pri-box)) !important;
-  border-color: color-mix(in srgb, var(--col-accent) 55%, var(--col-out-box)) !important;
+  background-color: var(--accent-bg) !important;
+  border-color: var(--accent-border) !important;
 }
 
 .cd-lb-ghost-btn-accent:hover {
   color: var(--col-hi-text) !important;
-  background-color: color-mix(in srgb, var(--col-accent) 26%, var(--col-pri-box)) !important;
+  background-color: var(--fill-4) !important;
   border-color: var(--col-accent) !important;
 }
 
@@ -1085,15 +1065,15 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   justify-content: space-between !important;
   gap: 16px !important;
   padding: 10px 14px !important;
-  background: linear-gradient(to right, var(--tile-grad, rgba(100, 116, 139, 0.2)) 0%, transparent 85%) !important;
+  background: linear-gradient(to right, var(--tile-grad, color-mix(in srgb, var(--contrast-low) 20%, transparent)) 0%, transparent 85%) !important;
   border: none !important;
-  border-left: 3px solid var(--tile-rarity, #64748b) !important;
+  border-left: 3px solid var(--tile-rarity, var(--contrast-low)) !important;
 }
 
 [data-theme="light"] .cd-lb-summary-item {
   background: linear-gradient(
     to right,
-    var(--tile-grad, rgba(100, 116, 139, 0.18)) 0%,
+    var(--tile-grad, color-mix(in srgb, var(--contrast-low) 18%, transparent)) 0%,
     color-mix(in srgb, var(--col-pri-box) 70%, transparent) 85%
   ) !important;
 }

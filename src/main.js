@@ -914,10 +914,10 @@ function getGlobalTitlebarCss() {
       left: 0 !important;
       right: 0 !important;
       height: 36px !important;
-      background-color: var(--col-titlebar-bg, var(--col-pri-nav, #161b22)) !important;
+      background-color: var(--col-titlebar-bg) !important;
       border-bottom: none !important;
       box-shadow: var(--shadow-titlebar, var(--shadow-nav, none)) !important;
-      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
+      color: var(--col-titlebar-text) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
@@ -946,7 +946,7 @@ function getGlobalTitlebarCss() {
       min-width: 0 !important;
       margin-left: 8px !important;
       padding-left: 10px !important;
-      border-left: 1px solid color-mix(in srgb, var(--col-out-nav, #30363d) 70%, transparent) !important;
+      border-left: 1px solid var(--line-1) !important;
       overflow: hidden !important;
     }
 
@@ -966,7 +966,7 @@ function getGlobalTitlebarCss() {
       font-size: 0.78rem !important;
       font-weight: 600 !important;
       letter-spacing: 0.2px !important;
-      color: var(--col-titlebar-text, var(--col-head-text, #f0f6fc)) !important;
+      color: var(--col-titlebar-text) !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -996,7 +996,7 @@ function getGlobalTitlebarCss() {
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
-      color: var(--col-titlebar-btn-text, var(--contrast-low, #7d8daa)) !important;
+      color: var(--col-titlebar-btn-text) !important;
       cursor: pointer !important;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
       -webkit-app-region: no-drag !important;
@@ -1012,30 +1012,30 @@ function getGlobalTitlebarCss() {
     }
 
     .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
-      background-color: var(--fill-1, #070c18) !important;
-      border-color: var(--line-1, rgba(140, 155, 184, 0.16)) !important;
-      color: var(--contrast-mid, #8c9bb8) !important;
+      background-color: var(--fill-1) !important;
+      border-color: var(--line-1) !important;
+      color: var(--contrast-mid) !important;
     }
 
     .cd-titlebar-btn:active:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert),
     .cd-titlebar-btn[aria-expanded="true"],
     body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled),
     #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled) {
-      background-color: var(--fill-1, #070c18) !important;
-      border-color: var(--line-2, #1c2a47) !important;
-      color: var(--contrast-mid, #8c9bb8) !important;
+      background-color: var(--fill-1) !important;
+      border-color: var(--line-2) !important;
+      color: var(--contrast-mid) !important;
     }
 
     .cd-titlebar-btn[aria-expanded="true"]:hover,
     body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):hover,
     #cd-toggle-sidebar-btn.is-toggled:not(:disabled):not(.is-disabled):hover {
-      background-color: var(--fill-2, #0c1424) !important;
-      border-color: var(--line-3, #2f4168) !important;
-      color: var(--contrast-high, #dce4f2) !important;
+      background-color: var(--fill-2) !important;
+      border-color: var(--line-3) !important;
+      color: var(--contrast-high) !important;
     }
 
     [data-theme="light"] .cd-titlebar-btn:hover:not(:disabled):not(.is-disabled):not(.cd-titlebar-btn-inert) {
-      background-color: color-mix(in srgb, var(--fill-1) 75%, var(--fill-0)) !important;
+      background-color: var(--fill-1) !important;
       border-color: var(--line-2) !important;
       color: var(--contrast-high) !important;
     }
@@ -1064,7 +1064,7 @@ function getGlobalTitlebarCss() {
       cursor: not-allowed !important;
       background-color: transparent !important;
       border-color: transparent !important;
-      color: var(--col-titlebar-btn-text, var(--contrast-low, #7d8daa)) !important;
+      color: var(--col-titlebar-btn-text) !important;
     }
 
     #cd-titlebar-floating-tooltip {
@@ -1079,12 +1079,12 @@ function getGlobalTitlebarCss() {
       font-size: 0.76rem;
       font-weight: 500;
       line-height: 1.25;
-      color: var(--contrast-mid, #8c9bb8);
+      color: var(--contrast-mid);
       white-space: nowrap;
-      background-color: var(--fill-0, #04070f);
-      border: 1px solid var(--line-2, #1c2a47);
+      background-color: var(--fill-0);
+      border: 1px solid var(--line-2);
       border-radius: 8px;
-      box-shadow: var(--shadow-dropdown, 0 8px 22px rgba(0, 0, 0, 0.38));
+      box-shadow: var(--shadow-dropdown);
       opacity: 0;
       transform: translateY(-4px) scale(0.96);
       transition:
@@ -1096,10 +1096,10 @@ function getGlobalTitlebarCss() {
     }
 
     [data-theme="light"] #cd-titlebar-floating-tooltip {
-      color: var(--contrast-high, #0f1a2e);
-      background-color: var(--fill-2, #ffffff);
-      border-color: var(--line-2, #dce4f2);
-      box-shadow: var(--shadow-dropdown, 0 8px 20px rgba(15, 26, 46, 0.14));
+      color: var(--contrast-high);
+      background-color: var(--fill-2);
+      border-color: var(--line-2);
+      box-shadow: var(--shadow-dropdown);
     }
 
     #cd-titlebar-floating-tooltip.is-visible {
@@ -1165,7 +1165,7 @@ function getGlobalTitlebarCss() {
       width: 100vw !important;
       height: calc(100vh - 36px) !important;
       z-index: 2147483640 !important;
-      background-color: var(--col-pri-bg, #0d1117) !important;
+      background-color: var(--col-pri-bg) !important;
       display: flex !important;
     }
 
@@ -1281,7 +1281,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
       position: fixed !important;
       inset: 0 !important;
       z-index: 2147483646 !important;
-      background-color: var(--col-pri-bg, #0d1117) !important;
+      background-color: var(--col-pri-bg) !important;
     }
   `,
   getGlobalTitlebarCss(),
@@ -1297,7 +1297,14 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.lootboxLensCss
 ]);
 
+// External pages only need theme variables on the app's own controls.
+const themeDeclarations = ASSETS.themeCss.replace(/\/\*[\s\S]*?\*\//g, '');
+const externalThemeVars = [...themeDeclarations.matchAll(/:root(?:\[data-theme="dark"\])?\s*\{([^{}]*)\}/g)]
+  .map(([, declarations]) => declarations)
+  .join('\n');
+
 const EXTERNAL_COMBINED_CSS = [
+  `#cd-titlebar, #cd-titlebar-floating-tooltip, #cd-config-modal-overlay, #cd-webview-container, #cd-boot-curtain { ${externalThemeVars} }`,
   getGlobalTitlebarCss(),
   ASSETS.choiceDropdownCss,
   ASSETS.configModalCss

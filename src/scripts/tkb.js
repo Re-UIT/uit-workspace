@@ -224,7 +224,7 @@
   };
 
   // Subject color palette (config: config/subject-colors.json)
-  const DEFAULT_PALETTE_SIZE = 6;
+  const DEFAULT_HUES = ['blue', 'pink', 'violet', 'yellow', 'green', 'orange'];
   const MAX_MINI_CAL_DOTS = 6;
 
   const SUBJECT_COLOR_SOURCE = (() => {
@@ -267,10 +267,20 @@
     if (!rawEntry) return null;
     const raw = typeof rawEntry === 'string' ? { light: rawEntry, dark: rawEntry } : rawEntry;
     if (!raw || typeof raw !== 'object') return null;
+    const id = cleanCode(raw.id || raw.name || `pal-${idx}`).toLowerCase() || `pal-${idx}`;
+    if (/^(?:(?:blue|pink|violet|yellow|green|orange|cyan|indigo|red)(?:-contrast)?|contrast-low)$/.test(raw.theme)) {
+      const hue = 'var(--' + raw.theme + ')';
+      const variant = {
+        bg: 'color-mix(in srgb, ' + hue + ' 30%, var(--fill-2))',
+        border: hue,
+        accent: hue,
+        text: 'var(--contrast-high)'
+      };
+      return { id, light: variant, dark: variant };
+    }
     const light = normalizePaletteVariant(raw.light || raw.default || raw);
     const dark = normalizePaletteVariant(raw.dark || raw.light || raw.default || raw);
     if (!light && !dark) return null;
-    const id = cleanCode(raw.id || raw.name || `pal-${idx}`).toLowerCase() || `pal-${idx}`;
     return { id, light: light || dark, dark: dark || light };
   };
 
@@ -281,7 +291,7 @@
       const normalized = normalizePaletteEntry(entry, idx);
       if (normalized) palette.push(normalized);
     });
-    return palette;
+    return palette.length ? palette : DEFAULT_HUES.map((theme, idx) => normalizePaletteEntry({ theme }, idx));
   };
 
   const subjectPalette = buildConfiguredPalette();
@@ -307,7 +317,6 @@
 
   const paletteIndexFromValue = (value) => {
     if (typeof value === 'number' && Number.isFinite(value)) {
-      if (subjectPalette.length === 0) return Math.abs(Math.trunc(value)) % DEFAULT_PALETTE_SIZE;
       return ((Math.trunc(value) % subjectPalette.length) + subjectPalette.length) % subjectPalette.length;
     }
 
@@ -351,18 +360,13 @@
       document.documentElement.appendChild(styleEl);
     }
 
-    if (subjectPalette.length === 0) {
-      styleEl.textContent = '';
-      return;
-    }
-
     const darkVars = [];
     const lightVars = [];
     const rules = [];
     subjectPalette.forEach((entry, idx) => {
       darkVars.push(`--cd-tkb-pal-${idx}-bg:${entry.dark.bg};--cd-tkb-pal-${idx}-border:${entry.dark.border};--cd-tkb-pal-${idx}-accent:${entry.dark.accent};--cd-tkb-pal-${idx}-text:${entry.dark.text};`);
       lightVars.push(`--cd-tkb-pal-${idx}-bg:${entry.light.bg};--cd-tkb-pal-${idx}-border:${entry.light.border};--cd-tkb-pal-${idx}-accent:${entry.light.accent};--cd-tkb-pal-${idx}-text:${entry.light.text};`);
-      rules.push(`.cd-tkb-event-card[data-pal="${idx}"]{--cd-tkb-ev-bg:var(--cd-tkb-pal-${idx}-bg);--cd-tkb-ev-border:var(--cd-tkb-pal-${idx}-border);--cd-tkb-ev-accent:var(--cd-tkb-pal-${idx}-accent);--cd-tkb-ev-text:var(--cd-tkb-pal-${idx}-text);}`);
+      rules.push(`.cd-tkb-event-card[data-pal="${idx}"]{--cd-tkb-ev-bg:var(--cd-tkb-pal-${idx}-bg);--cd-tkb-ev-border:var(--cd-tkb-pal-${idx}-border);--cd-tkb-ev-text:var(--cd-tkb-pal-${idx}-text);}`);
       rules.push(`.cd-tkb-mini-dot[data-pal="${idx}"],.cd-tkb-subject-dot[data-pal="${idx}"]{background-color:var(--cd-tkb-pal-${idx}-accent);}`);
     });
 
@@ -548,7 +552,7 @@
     return extractSubjectBase(cleanClass, subjectCode);
   };
 
-  const getSubjectPaletteSize = () => Math.max(DEFAULT_PALETTE_SIZE, subjectPalette.length);
+  const getSubjectPaletteSize = () => subjectPalette.length;
 
   const findAvailablePaletteIndex = (used) => {
     const size = getSubjectPaletteSize();

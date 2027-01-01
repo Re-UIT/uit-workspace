@@ -466,12 +466,6 @@
     const setRevealed = (reveal) => {
       if (card.classList.contains("is-revealed") === reveal) return;
       card.classList.toggle("is-revealed", reveal);
-      card.classList.toggle(
-        "is-covering",
-        !reveal &&
-          document.body.matches(".cd-mask-stats-active:not(.cd-capture-locked)") &&
-          !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      );
     };
 
     // Chỉ mở khi chuột di chuyển trên thẻ, tránh tự mở khi dropdown biến mất.
@@ -485,14 +479,6 @@
     card.addEventListener("blur", () => {
       if (!region.matches(":hover")) setRevealed(false);
     });
-
-    const finishCover = (event) => {
-      if (event.animationName === "cd-tear-page" && event.target.matches(".cd-folder-sheet")) {
-        card.classList.remove("is-covering");
-      }
-    };
-    card.addEventListener("animationend", finishCover);
-    card.addEventListener("animationcancel", finishCover);
   };
 
   const closeAllGpaDropdowns = () => {
@@ -798,7 +784,6 @@
         });
       } else if (card) {
         card.removeAttribute("href");
-        card.querySelector(".cd-link-arrow")?.remove();
         linkHintEl?.remove();
       }
 
@@ -1400,26 +1385,6 @@
       }
       updateScheduleStatuses();
     }, 15000);
-  };
-
-  const ensureMakeupBadgeStyles = () => {
-    if (document.getElementById("cd-tkb-makeup-style")) return;
-    const style = document.createElement("style");
-    style.id = "cd-tkb-makeup-style";
-    style.textContent = `
-      .cd-tkb-makeup-badge {
-        background: rgba(245, 158, 11, 0.14);
-        color: #b45309;
-        border-color: rgba(245, 158, 11, 0.34);
-      }
-      html.dark .cd-tkb-makeup-badge,
-      [data-theme="dark"] .cd-tkb-makeup-badge {
-        background: rgba(251, 191, 36, 0.16);
-        color: #fbbf24;
-        border-color: rgba(251, 191, 36, 0.36);
-      }
-    `;
-    (document.head || document.documentElement).appendChild(style);
   };
 
   const isMakeupTiet = (tiet) => {
@@ -2438,7 +2403,6 @@
       }
 
       if (item.isMakeup && badgesEl) {
-        ensureMakeupBadgeStyles();
         if (liEl) liEl.dataset.tkbMakeup = "1";
         const makeupBadge = document.createElement("span");
         makeupBadge.className = "cd-tkb-method-badge cd-tkb-makeup-badge";

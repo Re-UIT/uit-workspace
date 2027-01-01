@@ -8,6 +8,10 @@
 :root[data-theme="dark"] {
 
   /* ---------- FILL: nền theo tầng, tầng càng cao càng sáng ---------- */
+  --hue-bg-pct: 16%;
+  --hue-border-pct: 40%;
+  --shadow-color: var(--fill-0);
+  --shadow-dropdown: 0 14px 34px color-mix(in srgb, var(--shadow-color) 48%, transparent);
   --fill-0: #04070F;  /* Tầng thấp nhất: TitleBar, vùng chìm sâu hơn nền app */
   --fill-1: #070C18;  /* Nền app/Main (base của gradient), nền sidebar */
   --fill-2: #0C1424;  /* Nền thẻ (card) cấp 1, popover, dropdown */
@@ -74,6 +78,10 @@
 :root[data-theme="light"] {
 
   /* ---------- FILL ---------- */
+  --hue-bg-pct: 12%;
+  --hue-border-pct: 35%;
+  --shadow-color: var(--contrast-high);
+  --shadow-dropdown: 0 12px 28px color-mix(in srgb, var(--shadow-color) 14%, transparent);
   --fill-0: #E9EFF8;  /* Tầng thấp nhất: TitleBar, vùng chìm */
   --fill-1: #F4F7FC;  /* Nền app/Main (base của gradient), sidebar */
   --fill-2: #FFFFFF;  /* Nền thẻ cấp 1, popover, dropdown */
@@ -129,14 +137,20 @@
 }
 
 /* ============================================================
-   3. ALIAS TẠM CHO BIẾN CŨ (xóa dần khi refactor từng file CSS)
+   3. Biến dùng chung và tên tương thích cho các theme cũ
    ============================================================ */
 :root {
-  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-  --font-heading: "Space Grotesk", "Be Vietnam Pro", "Segoe UI", sans-serif;
-  --font-mono:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --red-bg: color-mix(in srgb, var(--red) var(--hue-bg-pct), transparent);
+  --red-border: color-mix(in srgb, var(--red) var(--hue-border-pct), transparent);
+  --green-bg: color-mix(in srgb, var(--green) var(--hue-bg-pct), transparent);
+  --green-border: color-mix(in srgb, var(--green) var(--hue-border-pct), transparent);
+  --yellow-bg: color-mix(in srgb, var(--yellow) var(--hue-bg-pct), transparent);
+  --yellow-border: color-mix(in srgb, var(--yellow) var(--hue-border-pct), transparent);
+
   /* Màu nền cơ bản */
   --col-bg: var(--fill-1);
   --col-pri-bg: var(--fill-1);
@@ -152,7 +166,7 @@
   /* Thanh tiêu đề cửa sổ */
   --col-titlebar-bg: var(--fill-0);
   --col-titlebar-border: var(--line-1);
-  --shadow-titlebar: var(--shadow-nav);
+  --shadow-titlebar: var(--shadow-nav, none);
   --col-titlebar-text: var(--contrast-high);
 
   /* Nút thanh tiêu đề và điều khiển cửa sổ */
@@ -283,13 +297,6 @@ h6,
   letter-spacing: -0.02em;
 }
 
-code,
-pre,
-kbd,
-samp {
-  font-family: var(--font-mono);
-}
-
 /* Áp dụng phông tiêu đề và mono cho các thành phần hiển thị trên cổng thông tin */
 #cd-user-name,
 #cd-user-card .cd-user-name,
@@ -312,29 +319,6 @@ samp {
   font-family: var(--font-mono) !important;
 }
 
-/* Khai báo vai trò phông chữ mở rộng */
-:root {
-  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
-  --font-heading: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-body {
-  font-family: var(--font-sans);
-}
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.cd-heading,
-#cd-user-name,
-.cd-user-name,
-.cd-section-title,
-.cd-widget-title,
-.cd-card-title {
-  font-family: var(--font-heading);
-}
 code,
 pre,
 kbd,

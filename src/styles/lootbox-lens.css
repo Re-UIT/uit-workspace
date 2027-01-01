@@ -16,14 +16,14 @@
 .cd-config-subtitle {
   font-size: 0.87rem;
   font-weight: 600;
-  color: var(--col-head-text, #f0f6fc);
+  color: var(--col-head-text);
   cursor: pointer;
 }
 
 .cd-config-subdesc {
   font-size: 0.79rem;
   line-height: 1.4;
-  color: var(--col-sec-text, #8b949e);
+  color: var(--col-sec-text);
 }
 
 /* Khung vòng quay, kim chỉ động và thấu kính quang học trung tâm */
@@ -61,16 +61,16 @@
   height: var(--cd-lb-lens-glass-size, 306px);
   background: radial-gradient(
     circle at 32% 28%,
-    rgba(255, 255, 255, 0.055) 0%,
-    rgba(255, 255, 255, 0.01) 48%,
-    rgba(0, 0, 0, 0.07) 100%
+    color-mix(in srgb, var(--contrast-high) 5.5%, transparent) 0%,
+    color-mix(in srgb, var(--contrast-high) 1%, transparent) 48%,
+    color-mix(in srgb, var(--shadow-color) 7%, transparent) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, var(--contrast-high) 8%, transparent);
   border-radius: 50%;
   box-shadow:
-    inset 0 0 18px rgba(255, 255, 255, 0.045),
-    inset 0 8px 14px rgba(255, 255, 255, 0.055),
-    0 0 22px rgba(0, 0, 0, 0.18);
+    inset 0 0 18px color-mix(in srgb, var(--contrast-high) 4.5%, transparent),
+    inset 0 8px 14px color-mix(in srgb, var(--contrast-high) 5.5%, transparent),
+    0 0 22px color-mix(in srgb, var(--shadow-color) 18%, transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
