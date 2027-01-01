@@ -3129,17 +3129,26 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]):not(.is-hover-locked):hover .cd-tkb-day-item.is-today {
   opacity: 0;
   transform: translateY(-100%);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]):not(.is-hover-locked):hover .cd-tkb-day-item.is-tomorrow {
   opacity: 1;
   transform: translateY(0%);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* Khi đang xem ngày mai, di chuột xem trước "hôm nay" */
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"] .cd-tkb-day-item.is-tomorrow {
   opacity: 1;
   transform: translateY(0%);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"] .cd-tkb-day-item.is-today {
@@ -3150,11 +3159,17 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"]:not(.is-hover-locked):hover .cd-tkb-day-item.is-tomorrow {
   opacity: 0;
   transform: translateY(100%);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"]:not(.is-hover-locked):hover .cd-tkb-day-item.is-today {
   opacity: 1;
   transform: translateY(0%);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* Phông chữ giá trị điểm trong thẻ tổng quan */
