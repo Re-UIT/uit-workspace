@@ -933,6 +933,7 @@
       '<span class="cd-tkb-day-window">' +
       '<span class="cd-tkb-day-item is-today">hôm nay</span>' +
       '<span class="cd-tkb-day-item is-tomorrow">ngày mai</span>' +
+      '<span class="cd-tkb-day-underline"></span>' +
       "</span>" +
       '<i data-lucide="chevron-right" class="cd-tkb-day-chevron is-next" width="15" height="15" stroke-width="2.2"></i>' +
       "</button>";
