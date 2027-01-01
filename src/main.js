@@ -89,6 +89,7 @@ function readSubjectColorConfig() {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
     return {
       palette: Array.isArray(parsed.palette) ? parsed.palette : [],
+      exam: parsed.exam,
       subjects: parsed.subjects && typeof parsed.subjects === 'object' && !Array.isArray(parsed.subjects)
         ? parsed.subjects
         : {}

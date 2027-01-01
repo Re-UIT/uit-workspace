@@ -1,5 +1,5 @@
 {
-  "_help": "theme dùng tên biến màu trong theme.css. Có thể thay bằng light và dark chứa mã hex. subjects nhận chỉ số, id hoặc màu riêng theo mã môn.",
+  "_help": "theme dùng tên biến màu trong theme.css. Có thể thay bằng light và dark chứa mã hex. subjects nhận chỉ số, id hoặc màu riêng theo mã môn. exam chọn màu dùng chung cho lịch thi.",
   "palette": [
     { "id": "blue", "theme": "blue" },
     { "id": "rose", "theme": "pink" },
@@ -12,7 +12,9 @@
     { "id": "brown", "theme": "orange-contrast" },
     { "id": "slate", "theme": "contrast-low" },
     { "id": "lime", "theme": "green-contrast" },
-    { "id": "fuchsia", "theme": "pink-contrast" }
+    { "id": "fuchsia", "theme": "pink-contrast" },
+    { "id": "red", "theme": "red" }
   ],
+  "exam": "red",
   "subjects": {}
 }

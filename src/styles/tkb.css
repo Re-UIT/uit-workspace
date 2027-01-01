@@ -783,7 +783,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: none;
 }
 
-.cd-tkb-event-tags:has(.is-danger, .is-makeup) {
+.cd-tkb-event-tags:has(.is-danger, .is-makeup, .is-exam) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -818,6 +818,16 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   color: inherit;
   background-color: color-mix(in srgb, var(--shadow-color) 22%, transparent);
   border-color: color-mix(in srgb, var(--shadow-color) 22%, transparent);
+}
+
+.cd-tkb-event-badge.is-exam {
+  background-color: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  font-weight: 700;
 }
 
 .cd-tkb-event-bottom {
