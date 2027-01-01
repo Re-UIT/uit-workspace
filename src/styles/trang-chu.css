@@ -3102,7 +3102,6 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   align-items: center;
   overflow: hidden;
   position: relative;
-  width: max-content;
 }
 
 #cd-widget-schedule .cd-tkb-day-item {
@@ -3113,10 +3112,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
     transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 240ms ease;
   font-weight: 700;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  position: relative;
 }
 
 #cd-widget-schedule .cd-tkb-day-underline {
@@ -3125,18 +3121,21 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
   height: 1px;
   background-color: currentColor;
   opacity: 0.5;
-  margin-top: 4px;
 }
 
 /* Mặc định hiển thị "hôm nay", di chuột xem trước "ngày mai" */
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]) .cd-tkb-day-item.is-today {
   opacity: 1;
   transform: translateY(0%);
+  order: 1;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]) .cd-tkb-day-item.is-tomorrow {
   opacity: 0;
   transform: translateY(100%);
+  order: 2;
+  position: absolute;
+  pointer-events: none;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]):not(.is-hover-locked):hover .cd-tkb-day-item.is-today {
@@ -3147,17 +3146,22 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-widget-schedule .cd-tkb-day-swap:not([data-day="tomorrow"]):not(.is-hover-locked):hover .cd-tkb-day-item.is-tomorrow {
   opacity: 1;
   transform: translateY(0%);
+  position: relative;
 }
 
 /* Khi đang xem ngày mai, di chuột xem trước "hôm nay" */
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"] .cd-tkb-day-item.is-tomorrow {
   opacity: 1;
   transform: translateY(0%);
+  order: 1;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"] .cd-tkb-day-item.is-today {
   opacity: 0;
   transform: translateY(-100%);
+  order: 2;
+  position: absolute;
+  pointer-events: none;
 }
 
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"]:not(.is-hover-locked):hover .cd-tkb-day-item.is-tomorrow {
@@ -3168,6 +3172,7 @@ body.cd-fun-confetti-enabled #cd-schedule-content .cd-tkb-empty-day:active {
 #cd-widget-schedule .cd-tkb-day-swap[data-day="tomorrow"]:not(.is-hover-locked):hover .cd-tkb-day-item.is-today {
   opacity: 1;
   transform: translateY(0%);
+  position: relative;
 }
 
 /* Phông chữ giá trị điểm trong thẻ tổng quan */
