@@ -1122,7 +1122,6 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   border: none;
   border-radius: 0;
   transition: background-color 0.15s ease;
-  justify-content: space-between;
 }
 
 .cd-tkb-cancel-item + .cd-tkb-cancel-item {
@@ -1191,6 +1190,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   outline: none;
   cursor: pointer;
   flex-shrink: 0;
+  order: 2;
 }
 
 /* Scheduled items luôn hiện nền xanh với mũi tên */
@@ -1252,6 +1252,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   gap: 5px;
   min-width: 0;
   text-align: left;
+  order: 1;
 }
 
 .cd-tkb-cancel-item-subject {
