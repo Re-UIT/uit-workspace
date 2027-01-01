@@ -2470,7 +2470,8 @@ body.with-custom-shell *:not([data-cd-overlay-scroll="true"]):not(.cd-nav)::-web
   -webkit-app-region: no-drag !important;
 }
 
-#cd-language-dropdown.is-open {
+#cd-language-dropdown.is-open,
+.cd-titlebar-dropdown.is-open {
   visibility: visible !important;
   opacity: 1 !important;
   transform: translateY(0) scale(1) !important;
