@@ -2392,6 +2392,36 @@
   window.__applySavedCustomTheme = () => applyThemeState(currentThemeState);
   window.__setThemeColorScheme = (nextMode) => setThemeColorScheme(nextMode);
 
+  const bindTitlebarLanguageMenu = () => {
+    const wrap = document.getElementById('cd-language-wrap');
+    const button = document.getElementById('cd-translate-btn');
+    const dropdown = document.getElementById('cd-language-dropdown');
+    if (!wrap || !button || !dropdown || button.dataset.bound === '1') return;
+    button.dataset.bound = '1';
+
+    const setOpen = (open) => {
+      dropdown.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+    };
+    button.addEventListener('click', () => {
+      closeThemeDropdown();
+      setOpen(!dropdown.classList.contains('is-open'));
+    });
+    dropdown.querySelector('.is-active').addEventListener('click', () => {
+      button.focus();
+      setOpen(false);
+    });
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && dropdown.classList.contains('is-open')) {
+        button.focus();
+        setOpen(false);
+      }
+    });
+    wrap.addEventListener('focusout', (event) => {
+      if (!wrap.contains(event.relatedTarget)) setOpen(false);
+    });
+  };
+
   const bindTitlebarThemeMenu = () => {
     const importBtn = document.getElementById('cd-import-theme-btn');
     const themeDropdown = document.getElementById('cd-theme-dropdown');
@@ -2759,6 +2789,7 @@
     }
 
     bindWebviewNavControls();
+    bindTitlebarLanguageMenu();
     bindTitlebarThemeMenu();
     bindTitlebarMoreMenu();
     bindTitlebarSearch();

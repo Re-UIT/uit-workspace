@@ -1605,24 +1605,6 @@ body.with-custom-shell.cd-sidebar-hidden .cd-subnav {
   white-space: nowrap;
 }
 
-/* Tôn trọng chế độ làm mờ thông tin cá nhân trên card User */
-body.cd-mask-unmodified-avatar .cd-user-popover-avatar {
-  filter: blur(7px);
-  transition: filter 0.18s ease;
-}
-
-body.cd-mask-unmodified-name .cd-user-popover-name,
-body.cd-mask-unmodified-meta .cd-user-popover-mssv {
-  filter: blur(5px);
-  transition: filter 0.18s ease;
-}
-
-body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-avatar,
-body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-name,
-body:not(.cd-capture-locked) #cd-user-tooltip-card:hover .cd-user-popover-mssv {
-  filter: none;
-}
-
 .cd-user-popover-divider {
   height: 1px;
   margin: 9px 0 8px;

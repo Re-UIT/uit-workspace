@@ -462,6 +462,39 @@
     return span;
   };
 
+  const bindFolderPage = (card, region = card) => {
+    const setRevealed = (reveal) => {
+      if (card.classList.contains("is-revealed") === reveal) return;
+      card.classList.toggle("is-revealed", reveal);
+      card.classList.toggle(
+        "is-covering",
+        !reveal &&
+          document.body.matches(".cd-mask-stats-active:not(.cd-capture-locked)") &&
+          !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+    };
+
+    // Chỉ mở khi chuột di chuyển trên thẻ, tránh tự mở khi dropdown biến mất.
+    card.addEventListener("mousemove", () => {
+      if (!region.classList.contains("is-menu-open")) setRevealed(true);
+    });
+    region.addEventListener("mouseleave", () => setRevealed(card.matches(":focus-visible")));
+    card.addEventListener("focus", () => {
+      if (card.matches(":focus-visible")) setRevealed(true);
+    });
+    card.addEventListener("blur", () => {
+      if (!region.matches(":hover")) setRevealed(false);
+    });
+
+    const finishCover = (event) => {
+      if (event.animationName === "cd-tear-page" && event.target.matches(".cd-folder-sheet")) {
+        card.classList.remove("is-covering");
+      }
+    };
+    card.addEventListener("animationend", finishCover);
+    card.addEventListener("animationcancel", finishCover);
+  };
+
   const closeAllGpaDropdowns = () => {
     document
       .querySelectorAll(".cd-user-stat-card-wrap.is-menu-open")
@@ -533,7 +566,7 @@
 
     const menu = document.createElement("div");
     menu.id = menuId;
-    menu.className = "cd-gpa-dropdown";
+    menu.className = "cd-gpa-dropdown cd-choice-dropdown";
     menu.setAttribute("role", "listbox");
     menu.setAttribute("aria-label", `Chọn thang điểm ${shortTitle}`);
 
@@ -574,7 +607,7 @@
     GPA_SCALE_OPTIONS.forEach((opt) => {
       const optBtn = document.createElement("button");
       optBtn.type = "button";
-      optBtn.className = "cd-gpa-option";
+      optBtn.className = "cd-gpa-option cd-choice-option";
       optBtn.dataset.scale = opt.value;
       optBtn.setAttribute("role", "option");
       optBtn.setAttribute("aria-selected", "false");
@@ -607,7 +640,8 @@
       setOpen(willOpen);
     });
 
-    converter.appendChild(toggleBtn);
+    const fillet = card.querySelector(".cd-folder-fillet").cloneNode(true);
+    converter.append(fillet, toggleBtn);
     converter.appendChild(menu);
 
     wrap.appendChild(card);
@@ -775,10 +809,11 @@
         const storageKey = isGpaTichLuy
           ? GPA_SCALE_STORAGE_KEY
           : GPA_PREV_SCALE_STORAGE_KEY;
-        container.appendChild(
-          wrapGpaStatCard(card, item, valueEl, { menuId, storageKey }),
-        );
+        const wrap = wrapGpaStatCard(card, item, valueEl, { menuId, storageKey });
+        bindFolderPage(card, wrap);
+        container.appendChild(wrap);
       } else {
+        if (card) bindFolderPage(card);
         container.appendChild(fragment);
       }
     });

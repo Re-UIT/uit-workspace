@@ -882,6 +882,7 @@ const ASSETS = {
   tkbHtml: readAsset('layouts/tkb.html'),
   themeCss: readAssetFromCandidates(['styles/theme.css', 'src/styles/theme.css', 'theme.css']),
   shellCss: readAssetFromCandidates(['styles/shell.css', 'src/styles/shell.css', 'shell.css']),
+  choiceDropdownCss: readAsset('styles/choice-dropdown.css'),
   trangChuCss: readAsset('styles/trang-chu.css'),
   hoSoCss: readAsset('styles/ho-so.css'),
   tkbCss: readAsset('styles/tkb.css'),
@@ -1284,6 +1285,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
     }
   `,
   getGlobalTitlebarCss(),
+  ASSETS.choiceDropdownCss,
   ASSETS.themeCss,
   ASSETS.shellCss,
   ASSETS.trangChuCss,
@@ -1297,6 +1299,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
 
 const EXTERNAL_COMBINED_CSS = [
   getGlobalTitlebarCss(),
+  ASSETS.choiceDropdownCss,
   ASSETS.configModalCss
 ].join('\n');
 
