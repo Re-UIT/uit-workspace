@@ -50,11 +50,11 @@ function readAssetFromCandidates(relativePaths) {
   for (const relativePath of relativePaths) {
     const fullPath = path.join(__dirname, relativePath);
     if (fs.existsSync(fullPath)) {
-      console.info(`[UIT Wrapper] Loaded asset: ${relativePath}`);
+      console.info(`[UIT Workspace] Loaded asset: ${relativePath}`);
       return fs.readFileSync(fullPath, 'utf8');
     }
   }
-  console.warn(`[UIT Wrapper] Asset not found in: ${relativePaths.join(', ')}`);
+  console.warn(`[UIT Workspace] Asset not found in: ${relativePaths.join(', ')}`);
   return '';
 }
 
@@ -75,7 +75,7 @@ function readJsonAsset(relativePath, fallback = { items: [], excludeTitles: [] }
     }
     return fallback;
   } catch (err) {
-    console.error(`[UIT Wrapper] Failed to parse ${relativePath}:`, err);
+    console.error(`[UIT Workspace] Failed to parse ${relativePath}:`, err);
     return fallback;
   }
 }
@@ -96,7 +96,7 @@ function readSubjectColorConfig() {
         : {}
     };
   } catch (err) {
-    console.error('[UIT Wrapper] Failed to parse config/subject-colors.json:', err);
+    console.error('[UIT Workspace] Failed to parse config/subject-colors.json:', err);
     return fallback;
   }
 }
@@ -174,7 +174,7 @@ function readDefaultSettings() {
       }
     };
   } catch (err) {
-    console.error('[UIT Wrapper] Failed to parse config/default-settings.json:', err);
+    console.error('[UIT Workspace] Failed to parse config/default-settings.json:', err);
     return fallback;
   }
 }
@@ -344,7 +344,7 @@ function writePersistedThemeConfig(config) {
       'utf8'
     );
   } catch (err) {
-    console.error('[UIT Wrapper] Failed to persist theme pack config:', err);
+    console.error('[UIT Workspace] Failed to persist theme pack config:', err);
   }
 }
 
@@ -558,7 +558,7 @@ function loadActiveThemeState(forceReload = false) {
   try {
     activeThemeState = inspectThemeFolder(persisted.themeDir, { enabled: persisted.enabled });
   } catch (err) {
-    console.warn('[UIT Wrapper] Resetting unavailable theme pack:', err.message);
+    console.warn('[UIT Workspace] Resetting unavailable theme pack:', err.message);
     writePersistedThemeConfig({ themeDir: '', enabled: false });
     activeThemeState = {
       hasTheme: false,
@@ -598,7 +598,7 @@ function getResolvedWebShortcuts() {
         list = parsed.items;
       }
     } catch (err) {
-      console.error('[UIT Wrapper] Failed to parse config/web-shortcuts.json:', err);
+      console.error('[UIT Workspace] Failed to parse config/web-shortcuts.json:', err);
     }
   }
 
@@ -2033,7 +2033,7 @@ function writeAppConfig(nextConfig) {
     fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
     fs.writeFileSync(cfgPath, JSON.stringify(nextConfig, null, 2), 'utf8');
   } catch (err) {
-    console.error('[UIT Wrapper] Failed to persist app config:', err);
+    console.error('[UIT Workspace] Failed to persist app config:', err);
   }
 }
 
@@ -2587,14 +2587,16 @@ function createWindow() {
 if (!appConfig.hardwareAcceleration) {
   app.disableHardwareAcceleration();
 }
-app.commandLine.appendSwitch(
-  'disable-features',
-  'BackForwardCache,MediaRouter,OptimizationHints,Translate,CalculateNativeWinOcclusion,DirectCompositionVideoOverlays'
-);
+const disabledFeatures = ['BackForwardCache', 'MediaRouter', 'OptimizationHints', 'Translate', 'CalculateNativeWinOcclusion'];
+// On Windows, let Electron select the compositor independently of the acceleration setting.
+if (process.platform !== 'win32') {
+  disabledFeatures.push('DirectCompositionVideoOverlays');
+  app.commandLine.appendSwitch('enable-low-end-device-mode');
+  app.commandLine.appendSwitch('disable-direct-composition');
+}
+app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=192');
-app.commandLine.appendSwitch('enable-low-end-device-mode');
 app.commandLine.appendSwitch('force-color-profile', 'srgb');
-app.commandLine.appendSwitch('disable-direct-composition');
 
 app.on('browser-window-created', (_event, win) => {
   if (!win.isDestroyed()) {

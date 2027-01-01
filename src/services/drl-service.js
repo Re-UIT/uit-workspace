@@ -77,7 +77,7 @@ function writeSecureJson(filename, payloadObj) {
     fs.writeFileSync(filePath, JSON.stringify({ enc: true, data: encrypted.toString('base64') }), 'utf8');
     return true;
   } catch (err) {
-    console.error(`[UIT Wrapper] Failed to write ${filename}:`, err);
+    console.error(`[UIT Workspace] Failed to write ${filename}:`, err);
     return false;
   }
 }
@@ -122,7 +122,7 @@ function persistCredentials(creds = memoryCredentials) {
 
   if (!writeSecureJson('uit-drl-creds.dat', payload)) {
     console.warn(
-      '[UIT Wrapper] DRL credentials kept in memory only (encryption unavailable or write failed).'
+      '[UIT Workspace] DRL credentials kept in memory only (encryption unavailable or write failed).'
     );
     return false;
   }
