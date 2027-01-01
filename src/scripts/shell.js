@@ -4002,11 +4002,6 @@
     const dropdown = document.getElementById('cd-language-dropdown');
     if (!btn || !dropdown) return;
 
-    // Hydrate lucide icons in dropdown
-    if (window.__hydrateLucideIcons) {
-      window.__hydrateLucideIcons(dropdown);
-    }
-
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       dropdown.classList.toggle('is-open');
