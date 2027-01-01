@@ -1170,7 +1170,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   background-color: var(--green);
 }
 
-/* Chấm màu trạng thái ở góc trên trái mỗi lớp nghỉ (vàng: chưa có lịch bù, xanh lá: đã có lịch bù) */
+/* Chấm màu trạng thái ở bên phải mỗi lớp nghỉ (chỉ hiện cho lớp có lịch bù) */
 .cd-tkb-cancel-dot-btn {
   --cancel-dot-bg: var(--yellow);
   --cancel-dot-fg: #070c18;
@@ -1183,6 +1183,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   width: 18px;
   height: 18px;
   margin-top: 1px;
+  margin-left: auto;
   padding: 0;
   background: transparent;
   border: none;
@@ -1191,49 +1192,15 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   cursor: pointer;
 }
 
+/* Scheduled items luôn hiện nền xanh với mũi tên */
 .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
   --cancel-dot-bg: var(--green);
   --cancel-dot-fg: #070c18;
   --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
 }
 
-.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]::before {
-  display: none;
-}
-
 .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
   display: none;
-}
-
-[data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="pending"] {
-  --cancel-dot-bg: var(--yellow);
-  --cancel-dot-fg: var(--on-hue);
-  --cancel-dot-ring: color-mix(in srgb, var(--yellow) 24%, transparent);
-}
-
-[data-theme="light"] .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] {
-  --cancel-dot-bg: var(--green);
-  --cancel-dot-fg: var(--on-hue);
-  --cancel-dot-ring: color-mix(in srgb, var(--green) 24%, transparent);
-}
-
-/* Hover toàn item → chấm của lớp có lịch bù mới chuyển thành mũi tên */
-.cd-tkb-cancel-item:hover .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]::before,
-.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]:focus-visible::before {
-  box-shadow: 0 0 0 3px var(--cancel-dot-ring);
-  transform: scale(1);
-}
-
-.cd-tkb-cancel-item:hover .cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] .cd-tkb-cancel-dot-arrow,
-.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"]:focus-visible .cd-tkb-cancel-dot-arrow {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
-}
-
-/* Scheduled items luôn hiện mũi tên */
-.cd-tkb-cancel-dot-btn[data-makeup-state="scheduled"] .cd-tkb-cancel-dot-arrow {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
 }
 
 .cd-tkb-cancel-dot-btn::before {
@@ -1243,7 +1210,7 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   background-color: var(--cancel-dot-bg);
   border-radius: 50%;
   box-shadow: 0 0 0 0 var(--cancel-dot-ring);
-  transform: scale(0.54);
+  transform: scale(1);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.2s ease,
@@ -1264,8 +1231,8 @@ body.with-custom-shell #cd-trang-chu-view #cd-widget-schedule ul.cd-tkb-cancel-l
   width: 11px;
   height: 11px;
   color: var(--cancel-dot-fg);
-  opacity: 0;
-  transform: translate(-2px, 2px) scale(0.68);
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
   transition:
     opacity 0.16s ease,
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
