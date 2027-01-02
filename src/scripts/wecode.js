@@ -40,7 +40,7 @@
   }
 
   function assignmentRow({ id, name, total, remaining, deadline }, now) {
-    const row = element('details', 'cd-wecode-item');
+    const row = element('details', 'cd-wecode-item cd-collapse-item');
     row.dataset.id = id;
     const summary = document.createElement('summary');
     const title = element('span', 'cd-wecode-name', name);

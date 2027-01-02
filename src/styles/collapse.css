@@ -1,0 +1,65 @@
+.cd-collapse-list:not(:empty) {
+  overflow: hidden;
+  margin-top: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--fill-2);
+}
+
+.cd-collapse-item + .cd-collapse-item {
+  border-top: 1px solid var(--line-1);
+}
+
+.cd-collapse-item > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  padding: 15px 16px;
+  list-style: none;
+  font-weight: 600;
+}
+
+.cd-collapse-item[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cd-collapse-item::details-content {
+    interpolate-size: allow-keywords;
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s ease,
+      content-visibility 0.26s allow-discrete;
+  }
+
+  .cd-collapse-item[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  .cd-collapse-item > summary {
+    transition: color 0.26s ease, background-color 0.26s ease;
+  }
+
+  .cd-collapse-item > summary > svg:last-child {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.cd-collapse-item > summary:hover,
+.cd-collapse-item[open] > summary {
+  background: var(--fill-3);
+  color: var(--accent-contrast);
+}
+
+.cd-collapse-item > summary:focus-visible {
+  outline: 2px solid var(--accent-contrast);
+  outline-offset: -2px;
+}

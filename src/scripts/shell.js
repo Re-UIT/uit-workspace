@@ -1471,6 +1471,7 @@
       (/^\d{8}$/.test(id) ? 2000 + Number(id.slice(0, 2)) : null);
     window.__syncSemesterFilter(path, cohort);
     if (path === '/sinh-vien/lich-sinh-hoat') window.__syncClassPanel();
+    if (path === '/sinh-vien/ren-luyen') window.__syncTrainingPage();
   };
 
   const updateFirstYearNavState = () => {

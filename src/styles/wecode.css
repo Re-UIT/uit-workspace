@@ -7,8 +7,7 @@
 }
 
 .cd-wecode-header,
-#cd-wecode .cd-wecode-problem,
-.cd-wecode-item summary {
+#cd-wecode .cd-wecode-problem {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -30,14 +29,6 @@
 .cd-wecode-header p {
   margin: 2px 0 0;
   color: var(--contrast-mid);
-}
-
-#cd-wecode .cd-wecode-problem,
-.cd-wecode-item summary {
-  box-sizing: border-box;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
 }
 
 .cd-wecode-actions {
@@ -145,25 +136,6 @@
   }
 }
 
-.cd-wecode-list:not(:empty) {
-  overflow: hidden;
-  margin-top: 16px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  background: var(--fill-2);
-}
-
-.cd-wecode-item + .cd-wecode-item,
-#cd-wecode .cd-wecode-problem {
-  border-top: 1px solid var(--line-1);
-}
-
-.cd-wecode-item summary {
-  padding: 15px 16px;
-  list-style: none;
-  font-weight: 600;
-}
-
 .cd-wecode-name {
   flex: 1;
   overflow-wrap: anywhere;
@@ -223,39 +195,14 @@
   color: var(--contrast-low);
 }
 
-.cd-wecode-item[open] summary svg {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cd-wecode-item::details-content {
-    interpolate-size: allow-keywords;
-    height: 0;
-    overflow: clip;
-    opacity: 0;
-    transition:
-      height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.18s ease,
-      content-visibility 0.26s allow-discrete;
-  }
-
-  .cd-wecode-item[open]::details-content {
-    height: auto;
-    opacity: 1;
-  }
-
-  .cd-wecode-item summary {
-    transition: color 0.26s ease, background-color 0.26s ease;
-  }
-
-  .cd-wecode-item summary svg {
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
 #cd-wecode .cd-wecode-problem {
+  box-sizing: border-box;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
   width: 100%;
   padding: 11px 17px;
+  border-top: 1px solid var(--line-1);
   border-inline: none;
   border-bottom: none;
   background: transparent;
@@ -278,14 +225,12 @@
 }
 
 #cd-wecode .cd-wecode-refresh:enabled:hover,
-#cd-wecode .cd-wecode-problem:hover,
-.cd-wecode-item summary:hover,
-.cd-wecode-item[open] summary {
+#cd-wecode .cd-wecode-problem:hover {
   background: var(--fill-3);
   color: var(--accent-contrast);
 }
 
-#cd-wecode :is(.cd-wecode-refresh, .cd-wecode-problem, summary):focus-visible {
+#cd-wecode :is(.cd-wecode-refresh, .cd-wecode-problem):focus-visible {
   outline: 2px solid var(--accent-contrast);
   outline-offset: -2px;
 }

@@ -889,18 +889,21 @@ const ASSETS = {
   themeCss: readAssetFromCandidates(['styles/theme.css', 'src/styles/theme.css', 'theme.css']),
   shellCss: readAssetFromCandidates(['styles/shell.css', 'src/styles/shell.css', 'shell.css']),
   choiceDropdownCss: readAsset('styles/choice-dropdown.css'),
+  collapseCss: readAsset('styles/collapse.css'),
   trangChuCss: readAsset('styles/trang-chu.css'),
   wecodeCss: readAsset('styles/wecode.css'),
   hoSoCss: readAsset('styles/ho-so.css'),
   tkbCss: readAsset('styles/tkb.css'),
   semesterFilterCss: readAsset('styles/semester-filter.css'),
   lichSinhHoatCss: readAsset('styles/lich-sinh-hoat.css'),
+  renLuyenCss: readAsset('styles/ren-luyen.css'),
   shellJs: readAssetFromCandidates(['scripts/shell.js', 'src/scripts/shell.js', 'shell.js']),
   trangChuJs: readAsset('scripts/trang-chu.js'),
   wecodeJs: readAsset('scripts/wecode.js'),
   tkbJs: readAsset('scripts/tkb.js'),
   semesterFilterJs: readAsset('scripts/semester-filter.js'),
   lichSinhHoatJs: readAsset('scripts/lich-sinh-hoat.js'),
+  renLuyenJs: readAsset('scripts/ren-luyen.js'),
   subjectColors: readSubjectColorConfig(),
   searchItems: readJsonAsset('config/search-items.json', { items: [], excludeTitles: [] }),
   configModalHtml: readAsset('layouts/config-modal.html'),
@@ -1298,11 +1301,13 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.themeCss,
   ASSETS.shellCss,
   ASSETS.trangChuCss,
+  ASSETS.collapseCss,
   ASSETS.wecodeCss,
   ASSETS.hoSoCss,
   ASSETS.tkbCss,
   ASSETS.semesterFilterCss,
   ASSETS.lichSinhHoatCss,
+  ASSETS.renLuyenCss,
   ASSETS.configModalCss,
   ASSETS.gradeLootboxCss,
   ASSETS.lootboxLensCss
@@ -2353,6 +2358,7 @@ function injectCustomUI(webContents) {
         window.__uitShellInitialized = true;
         ${ASSETS.semesterFilterJs}
         ${ASSETS.lichSinhHoatJs}
+        ${ASSETS.renLuyenJs}
         ${ASSETS.shellJs}
         ${ASSETS.wecodeJs}
         ${ASSETS.trangChuJs}
