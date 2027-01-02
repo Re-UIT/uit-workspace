@@ -497,6 +497,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 #cd-ecosystem-group:has(#cd-ecosystem-pins:not([hidden])) {
+  gap: 4px;
   background: var(--fill-1);
   border-radius: 8px;
   outline: 1px solid var(--line-2);
@@ -505,13 +506,11 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 #cd-ecosystem-pins {
   gap: 2px;
-  margin-right: 2px;
 }
 
 #cd-ecosystem-pins::after {
   content: '';
-  position: absolute;
-  right: -2px;
+  margin-left: 2px;
   width: 1px;
   height: 16px;
   background: var(--line-3);

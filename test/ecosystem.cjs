@@ -51,15 +51,21 @@ async function test() {
   assert.deepEqual(await run('pinned()'), []);
   assert.equal(await run('q("#cd-ecosystem-group").offsetWidth'), await run('trigger.offsetWidth'));
   assert.deepEqual(await run('click(trigger); [...menu.querySelectorAll(".cd-choice-option")].map(el => el.textContent)'), names);
-  await run('pins().forEach(click); document.documentElement.dataset.theme="dark"; true');
-  assert.deepEqual(await run('pinned()'), names);
-  assert.equal(await run(`
+  const checkSpacing = async () => assert.deepEqual(await run(`(() => {
     const group = q('#cd-ecosystem-group').getBoundingClientRect();
     const left = q('#cd-ecosystem-pins');
+    const lastPin = [...left.querySelectorAll('button:not([hidden])')].at(-1).getBoundingClientRect();
+    const dividerWidth = parseFloat(getComputedStyle(left, '::after').width);
+    const dividerRight = left.getBoundingClientRect().right;
     const grid = trigger.getBoundingClientRect();
-    group.left === left.getBoundingClientRect().left && group.right === grid.right &&
-      left.getBoundingClientRect().right < grid.left && getComputedStyle(left, '::after').width === '1px'
-  `), true);
+    return [left.getBoundingClientRect().left - group.left, dividerRight - dividerWidth - lastPin.right,
+      dividerWidth, grid.left - dividerRight, group.right - grid.right];
+  })()`), [0, 4, 1, 4, 0]);
+  await run('click(pins()[0]); document.documentElement.dataset.theme="dark"; true');
+  await checkSpacing();
+  await run('pins().slice(1).forEach(click)');
+  assert.deepEqual(await run('pinned()'), names);
+  await checkSpacing();
   assert.equal(await run('menu.classList.contains("is-open") && !q("webview")'), true);
   // The hidden window cannot receive pointer input. Force the hover state on the link and its row.
   const debug = win.webContents.debugger;
