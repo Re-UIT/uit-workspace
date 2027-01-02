@@ -54,6 +54,18 @@ function createWecodeReader() {
     return page;
   }
 
+  function parseDeadline(value) {
+    // WeCode's Finish column uses UIT local time, e.g. "Tue, 22 Dec 2026 15:00".
+    const parts = /^(?:[A-Za-z]{3}, )?(\d{1,2}) ([A-Za-z]{3}) (\d{4}) ([01]?\d|2[0-3]):([0-5]\d)$/.exec(value);
+    if (!parts) return null;
+    const [, day, month, year, hour, minute] = parts;
+    const monthIndex = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').indexOf(month);
+    if (monthIndex < 0) return null;
+    const local = new Date(Date.UTC(year, monthIndex, day, hour, minute));
+    if (local.getUTCDate() !== Number(day)) return null;
+    return local.getTime() - 7 * 60 * 60 * 1000;
+  }
+
   function assignments(page) {
     const entries = new Map();
     for (const row of page.querySelectorAll('tr[data-id]')) {
@@ -62,12 +74,25 @@ function createWecodeReader() {
       if (!link) continue;
       const name = text(link.querySelector('strong')) || text(link);
       const count = text(row.querySelector('a[href*="/submissions/assignment/"]')).match(/(\d+)\s*prob/i);
-      entries.set(id, { id, name, total: count ? Number(count[1]) : null });
+      const finish = [...row.closest('table').querySelectorAll('th')].find(th => text(th) === 'Finish');
+      const deadline = finish ? parseDeadline(text(row.cells[finish.cellIndex])) : null;
+      entries.set(id, { id, name, deadline, total: count ? Number(count[1]) : null });
     }
     const headers = [...page.querySelectorAll('th')].map(text);
     if (!entries.size && !(headers.includes('Name') && headers.includes('Submit') &&
         !page.querySelector('tr[data-id]'))) throw new Error('format');
     return [...entries.values()];
+  }
+
+  function canSubmit(page) {
+    // The /0 page includes the first problem. WeCode keeps its form for late submissions.
+    const available = control => !control.closest(':disabled, [hidden], .d-none, [aria-disabled="true"]');
+    for (const form of page.querySelectorAll('.problems_widget form')) {
+      const file = form.querySelector('input[type="file"][name="userfile"]');
+      const submit = form.querySelector('input[type="submit"], button[type="submit"], button:not([type])');
+      if (file && submit && available(file) && available(submit)) return true;
+    }
+    return false;
   }
 
   function problems(page, assignment) {
@@ -100,7 +125,9 @@ function createWecodeReader() {
       for (const [index, entry] of queue) {
         if (expired) return;
         try {
-          results[index] = problems(await readPage(entry.id), entry);
+          const page = await readPage(entry.id);
+          const progress = problems(page, entry);
+          if (progress.remaining.length && canSubmit(page)) results[index] = progress;
         } catch (error) {
           if (error.message === 'login') expired = true;
           failed++;
@@ -109,7 +136,7 @@ function createWecodeReader() {
     }
     await Promise.all(Array.from({ length: Math.min(entries.length, 3) }, worker));
     if (expired) throw new Error('login');
-    return { items: results.filter(entry => entry.remaining.length), failed, total: entries.length };
+    return { items: results.filter(Boolean), failed, total: entries.length };
   }
 
   let inFlight;

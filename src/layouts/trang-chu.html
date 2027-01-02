@@ -89,12 +89,18 @@
       <p role="status" aria-live="polite">Đang tải tiến độ…</p>
     </div>
     <div class="cd-wecode-actions">
-      <button type="button" class="cd-wecode-refresh" aria-label="Làm mới tiến độ" title="Làm mới tiến độ">
+      <button type="button" class="cd-wecode-refresh" aria-label="Làm mới tiến độ"
+              interestfor="cd-wecode-refresh-tip" aria-describedby="cd-wecode-refresh-tip">
         <i data-lucide="refresh-cw" width="16" height="16"></i>
       </button>
-      <button type="button" class="cd-wecode-open">
-        <span>Mở WeCode</span>
-        <i data-lucide="arrow-up-right" width="15" height="15"></i>
+      <span id="cd-wecode-refresh-tip" role="tooltip" popover="hint">
+        Tiến độ không cập nhật theo thời gian thực. Nếu vừa nộp bài mà chưa thấy kết quả, hãy nhấn để lấy dữ liệu mới nhất từ WeCode.
+      </span>
+      <button type="button" class="cd-wecode-open cd-tkb-week-btn">
+        <span class="cd-tkb-week-btn-label">Mở WeCode</span>
+        <span class="cd-tkb-week-btn-badge" aria-hidden="true">
+          <i data-lucide="arrow-up-right" class="cd-tkb-week-btn-arrow" width="13" height="13" stroke-width="2.4"></i>
+        </span>
       </button>
     </div>
   </div>

@@ -7,8 +7,7 @@
 }
 
 .cd-wecode-header,
-.cd-wecode-actions,
-#cd-wecode button,
+#cd-wecode .cd-wecode-problem,
 .cd-wecode-item summary {
   display: flex;
   align-items: center;
@@ -33,7 +32,7 @@
   color: var(--contrast-mid);
 }
 
-#cd-wecode button,
+#cd-wecode .cd-wecode-problem,
 .cd-wecode-item summary {
   box-sizing: border-box;
   cursor: pointer;
@@ -41,20 +40,55 @@
   text-align: left;
 }
 
-#cd-wecode .cd-wecode-actions button {
-  height: 34px;
-  padding: 0 10px;
-  gap: 6px;
-  background: var(--fill-2);
-  color: var(--accent-contrast);
-  border: 1px solid var(--line-2);
-  border-radius: 9px;
-  font-weight: 500;
+.cd-wecode-actions {
+  display: flex;
+  --join-radius: 19px;
 }
 
-#cd-wecode .cd-wecode-actions .cd-wecode-refresh {
-  padding: 0 8px;
+.cd-wecode-refresh {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(38px + var(--join-radius));
+  padding: 0 var(--join-radius) 0 0;
   color: var(--contrast-mid);
+  background: var(--fill-2);
+  border: 1px solid var(--accent-border);
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  cursor: pointer;
+  interest-delay: 300ms 100ms;
+}
+
+.cd-wecode-open {
+  margin-left: calc(-1 * var(--join-radius));
+}
+
+/* Giữ hai mép viền liền nhau khi nút mở nhấc lên hoặc được nhấn. */
+.cd-wecode-actions .cd-wecode-open:is(:hover, :active) {
+  transform: none;
+}
+
+#cd-wecode-refresh-tip {
+  inset: auto;
+  position-area: top;
+  position-try-fallbacks: flip-block;
+  margin: 6px 0;
+  box-sizing: border-box;
+  width: min(280px, 90vw);
+  padding: 8px 10px;
+  font: 500 0.76rem/1.5 var(--font-sans);
+  text-wrap: pretty;
+  color: var(--contrast-mid);
+  background: var(--fill-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-dropdown);
+}
+
+[data-theme="light"] #cd-wecode-refresh-tip {
+  color: var(--contrast-high);
+  background: var(--fill-2);
 }
 
 #cd-wecode .cd-wecode-refresh:disabled {
@@ -63,8 +97,52 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .cd-wecode-actions {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cd-wecode-actions:has(.cd-wecode-open:hover) {
+    transform: translateY(-1.5px);
+  }
+
+  .cd-wecode-actions:has(.cd-wecode-open:active) {
+    transform: scale(0.96);
+  }
+
+  .cd-wecode-refresh {
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .cd-wecode-refresh svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cd-wecode-refresh:enabled:is(:hover, :focus-visible) svg {
+    transform: rotate(60deg);
+  }
+
   .cd-wecode-refresh:disabled svg { animation: cd-wecode-spin 1s linear infinite; }
   @keyframes cd-wecode-spin { to { transform: rotate(360deg); } }
+
+  #cd-wecode-refresh-tip {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+    transition:
+      opacity 0.13s ease,
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+  }
+
+  #cd-wecode-refresh-tip:popover-open {
+    opacity: 1;
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px) scale(0.96);
+    }
+  }
 }
 
 .cd-wecode-list:not(:empty) {
@@ -89,6 +167,26 @@
 .cd-wecode-name {
   flex: 1;
   overflow-wrap: anywhere;
+}
+
+.cd-wecode-deadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  color: var(--contrast-mid);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-wecode-late {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--red-bg);
+  color: var(--red-contrast);
+  font-weight: 600;
 }
 
 .cd-wecode-item progress {
@@ -129,6 +227,32 @@
   transform: rotate(180deg);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .cd-wecode-item::details-content {
+    interpolate-size: allow-keywords;
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s ease,
+      content-visibility 0.26s allow-discrete;
+  }
+
+  .cd-wecode-item[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  .cd-wecode-item summary {
+    transition: color 0.26s ease, background-color 0.26s ease;
+  }
+
+  .cd-wecode-item summary svg {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 #cd-wecode .cd-wecode-problem {
   width: 100%;
   padding: 11px 17px;
@@ -143,14 +267,25 @@
   color: var(--contrast-low);
 }
 
-#cd-wecode button:enabled:hover,
+@media (prefers-reduced-motion: reduce) {
+  .cd-wecode-open,
+  .cd-wecode-open::before,
+  .cd-wecode-open .cd-tkb-week-btn-badge,
+  .cd-wecode-open:hover .cd-tkb-week-btn-arrow {
+    animation: none;
+    transition: none;
+  }
+}
+
+#cd-wecode .cd-wecode-refresh:enabled:hover,
+#cd-wecode .cd-wecode-problem:hover,
 .cd-wecode-item summary:hover,
 .cd-wecode-item[open] summary {
   background: var(--fill-3);
   color: var(--accent-contrast);
 }
 
-#cd-wecode :is(button, summary):focus-visible {
+#cd-wecode :is(.cd-wecode-refresh, .cd-wecode-problem, summary):focus-visible {
   outline: 2px solid var(--accent-contrast);
   outline-offset: -2px;
 }
