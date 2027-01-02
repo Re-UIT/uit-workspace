@@ -110,13 +110,39 @@ async function test() {
   await run('__openConfigModal()');
   await run('byId("cd-cfg-fun-boss-key-btn").click()');
   assert.equal(await run('byId("cd-boss-dialog").open && byId("cd-boss-save").disabled'), true);
-  assert.equal(await run('byId("cd-boss-undo").disabled && byId("cd-boss-clear").disabled'), true);
-  assert.equal(await run('byId("cd-boss-draft").offsetHeight'), 48);
+  assert.equal(await run('document.activeElement.id'), 'cd-boss-dialog');
+  const isCentered = () => run(`
+    (() => {
+      const rect = byId('cd-boss-dialog').getBoundingClientRect();
+      return Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 0.5 &&
+        Math.abs(rect.top + rect.height / 2 - innerHeight / 2) < 0.5;
+    })()
+  `);
+  assert.equal(await isCentered(), true);
+  assert.equal(await run('byId("cd-boss-clear").hidden'), true);
+  assert.equal(await run('byId("cd-boss-draft").parentElement.offsetHeight'), 48);
+  assert.equal(await run('getComputedStyle(byId("cd-boss-draft")).fontFamily.split(",")[0]'), '"Be Vietnam Pro"');
+  assert.deepEqual(await run('[...document.querySelectorAll(".cd-boss-actions button")].map(btn => btn.textContent)'), ['Hủy', 'Xác nhận']);
+  assert.deepEqual(await run(`[...document.querySelectorAll('.cd-boss-actions button')].map(btn => {
+    const style = getComputedStyle(btn);
+    return [style.fontFamily.split(',')[0], style.fontWeight];
+  })`), [['"Be Vietnam Pro"', '600'], ['"Be Vietnam Pro"', '700']]);
   await run('press(); press(); key("Escape"); key("Escape", {repeat: true})');
   assert.equal(await run('shortcutText()'), 'F8→F8→Esc');
-  assert.equal(await run('byId("cd-boss-undo").click(); shortcutText()'), 'F8→F8');
-  assert.equal(await run('byId("cd-boss-undo").click(); shortcutText()'), 'F8');
-  assert.equal(await run('byId("cd-boss-undo").click(); byId("cd-boss-save").disabled && byId("cd-boss-undo").disabled'), true);
+  assert.equal(await run(`
+    const clear = byId('cd-boss-clear');
+    const field = byId('cd-boss-draft').parentElement.getBoundingClientRect();
+    const icon = clear.getBoundingClientRect();
+    !!clear.querySelector('[data-lucide="x"]') && icon.width > 0 &&
+      icon.left >= byId('cd-boss-draft').getBoundingClientRect().right &&
+      icon.right < field.right && Math.abs(icon.top + icon.height / 2 - field.top - field.height / 2) < 0.5
+  `), true);
+  win.setContentSize(1100, 720);
+  await run('for (let i = 0; i < 25; i++) press(); new Promise(r => requestAnimationFrame(() => r(true)))');
+  assert.equal(await isCentered(), true);
+  await run('byId("cd-boss-clear").click()');
+  assert.equal(await run('byId("cd-boss-clear").hidden && byId("cd-boss-save").disabled && !shortcutText()'), true);
+  assert.equal(await run('document.activeElement.id'), 'cd-boss-dialog');
   assert.equal(await run('__uitConfig.isFunBossModeActive()'), false);
   await run('byId("cd-boss-cancel").click()');
   assert.equal(await run('shortcutText("cd-boss-current")'), 'F8→F8');
@@ -138,10 +164,6 @@ async function test() {
     [...byId('cd-boss-draft').querySelectorAll('svg')].every(icon =>
       Math.abs(centerY(icon) - centerY(icon.previousElementSibling)) < 0.5)
   `), true);
-  assert.equal(await run('byId("cd-boss-undo").offsetTop === byId("cd-boss-save").offsetTop'), true);
-  await run('key("P", {ctrlKey:true}); byId("cd-boss-undo").click()');
-  assert.equal(await run('shortcutText()'), 'Ctrl+Shift+K→Esc→Ctrl');
-  assert.equal(await run('byId("cd-boss-undo").click(); shortcutText()'), 'Ctrl+Shift+K→Esc');
   assert.equal(await run('byId("cd-boss-dialog").matches(":modal") && !byId("cd-boss-save").disabled'), true);
   assert.equal(await run('localStorage.getItem("uit_cfg_fun_boss_shortcut")'), null);
   await run('byId("cd-boss-save").click(); __closeConfigModal()');

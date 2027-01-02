@@ -3579,7 +3579,7 @@
     };
 
     const markDialog = (el) => {
-      if (!(el instanceof HTMLElement) || el.id === 'cd-user-tooltip-card' || !isVisible(el)) return;
+      if (!(el instanceof HTMLElement) || el.id === 'cd-user-tooltip-card' || el.id === 'cd-boss-dialog' || !isVisible(el)) return;
       const text = normalizeModalText(el.innerText || el.textContent);
       let kind = 'default';
       if (isSupportRoute()) {

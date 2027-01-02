@@ -371,10 +371,14 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 #cd-boss-dialog {
+  outline: none !important;
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
   box-sizing: border-box;
   width: min(420px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
-  margin: auto;
+  margin: 0;
   padding: 20px;
   color: var(--contrast-high);
   background: var(--fill-1);
@@ -418,32 +422,57 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   flex: none;
 }
 
-#cd-boss-draft {
+.cd-boss-field {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
   box-sizing: border-box;
-  justify-content: center;
   min-height: 48px;
-  max-height: 30vh;
-  overflow-y: auto;
   margin: 16px 0;
   padding: 8px;
   background: var(--fill-0);
   border: 1px solid var(--col-accent);
   border-radius: 8px;
-  outline: none;
+}
+
+#cd-boss-draft {
+  grid-column: 2;
+  justify-content: center;
+  font-family: var(--font-sans);
+  max-height: 30vh;
+  overflow-y: auto;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#cd-boss-clear:not([hidden]) {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  color: var(--contrast-mid);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+#cd-boss-clear:is(:hover, :focus-visible) {
+  color: var(--contrast-high);
+  background-color: var(--fill-3);
 }
 
 .cd-boss-actions {
   display: flex;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .cd-boss-actions .cd-config-btn {
   padding: 0 10px !important;
-}
-
-#cd-boss-undo {
-  margin-right: auto;
+  font-family: var(--font-sans) !important;
 }
 
 .cd-config-subpanel-grid {
@@ -597,14 +626,25 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   color: var(--col-head-text) !important;
 }
 
-.cd-config-theme-badge {
+.cd-config-theme-badge,
+.cd-config-release-badge {
   padding: 2px 8px !important;
   font-size: 0.72rem !important;
   font-weight: 600 !important;
+  border-radius: 6px !important;
+}
+
+.cd-config-theme-badge {
   color: var(--col-accent) !important;
   background-color: var(--accent-bg) !important;
   border: 1px solid var(--accent-border) !important;
-  border-radius: 6px !important;
+}
+
+.cd-config-release-badge {
+  font-family: var(--font-sans);
+  color: var(--green-contrast);
+  background-color: var(--green-bg);
+  border: 1px solid var(--green-border);
 }
 
 .cd-config-theme-badge[hidden],

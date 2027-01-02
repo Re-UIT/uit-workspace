@@ -199,8 +199,7 @@
     renderShortcut(output, steps);
     if (!steps.length) output.textContent = 'Đang chờ bạn nhấn phím…';
     output.scrollTop = output.scrollHeight;
-    document.getElementById('cd-boss-clear').disabled = !steps.length;
-    document.getElementById('cd-boss-undo').disabled = !steps.length;
+    document.getElementById('cd-boss-clear').hidden = !steps.length;
     document.getElementById('cd-boss-save').disabled = !shortcutDraft.length || !!pendingModifiers;
   };
 
@@ -978,7 +977,7 @@
     const clearDraft = () => {
       shortcutDraft = [];
       resetShortcutInput();
-      document.getElementById('cd-boss-draft').focus();
+      if (shortcutDialog.open) shortcutDialog.focus();
     };
     bossModeInput.addEventListener('change', () => {
       localStorage.setItem(STORAGE_KEYS.funBossMode, bossModeInput.checked ? '1' : '0');
@@ -989,16 +988,9 @@
     shortcutBtn.addEventListener('click', () => {
       clearDraft();
       shortcutDialog.showModal();
+      shortcutDialog.focus();
     });
     document.getElementById('cd-boss-clear').addEventListener('click', clearDraft);
-    document.getElementById('cd-boss-undo').addEventListener('click', () => {
-      const step = pendingModifiers || shortcutDraft.pop();
-      if (!step) return;
-      const remaining = step.split(' + ').slice(0, -1).join(' + ');
-      if (pendingModifiers) pendingModifiers = remaining;
-      else if (remaining) shortcutDraft.push(remaining);
-      updateShortcutDraft();
-    });
     document.getElementById('cd-boss-cancel').addEventListener('click', closeShortcutDialog);
     document.getElementById('cd-boss-save').addEventListener('click', () => {
       if (!shortcutDraft?.length || pendingModifiers) return;
@@ -1493,7 +1485,6 @@
         const trayInput = document.getElementById('cd-cfg-minimize-tray');
         const hwAccelInput = document.getElementById('cd-cfg-hw-accel');
         const cacheDescEl = document.getElementById('cd-cfg-cache-desc');
-        const verEl = document.getElementById('cd-cfg-about-version');
         const runtimeEl = document.getElementById('cd-cfg-about-runtime');
 
         if (startupInput) startupInput.checked = Boolean(state.openAtLogin);
@@ -1507,7 +1498,6 @@
         if (cacheDescEl && typeof state.cacheSize === 'number') {
           cacheDescEl.textContent = `Dung lượng bộ nhớ đệm hiện tại: ${formatBytes(state.cacheSize)} (không làm đăng xuất tài khoản).`;
         }
-        if (verEl) verEl.textContent = `v${state.appVersion || window.__UIT_APP_VERSION__ || '1.0.0'}`;
         if (runtimeEl && state.versions) {
           runtimeEl.textContent = `Electron ${state.versions.electron} / Chromium ${state.versions.chrome}`;
         }
