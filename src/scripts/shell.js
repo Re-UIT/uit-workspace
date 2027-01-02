@@ -2343,33 +2343,114 @@
   window.__applySavedCustomTheme = () => applyThemeState(currentThemeState);
   window.__setThemeColorScheme = (nextMode) => setThemeColorScheme(nextMode);
 
-  const bindTitlebarLanguageMenu = () => {
-    const wrap = document.getElementById('cd-language-wrap');
-    const button = document.getElementById('cd-translate-btn');
-    const dropdown = document.getElementById('cd-language-dropdown');
-    if (!wrap || !button || !dropdown || button.dataset.bound === '1') return;
-    button.dataset.bound = '1';
+  const wecodeBase = 'https://khmt.uit.edu.vn/wecode25/it00x/';
+  const ecosystemSites = [
+    { id: 'portal', label: 'Cổng thông tin', icon: 'school', url: 'https://portal.uit.edu.vn/' },
+    { id: 'courses', label: 'Quản lý học tập', icon: 'book-open-text', url: 'https://courses.uit.edu.vn/' },
+    { id: 'library', label: 'Thư viện', icon: 'library', url: 'https://thuvien.uit.edu.vn/' },
+    { id: 'wecode', label: 'WeCode', icon: 'code-xml', url: wecodeBase + 'assignments' }
+  ];
 
+  const bindTitlebarChoiceMenu = (wrap, populate) => {
+    if (!wrap || wrap.dataset.bound === '1') return;
+    wrap.dataset.bound = '1';
+    const button = wrap.querySelector('.cd-titlebar-btn');
+    const dropdown = wrap.querySelector('.cd-choice-dropdown');
+
+    const dismissOutside = event => {
+      if (!wrap.contains(event.target)) setOpen(false);
+    };
     const setOpen = (open) => {
       dropdown.classList.toggle('is-open', open);
       button.setAttribute('aria-expanded', String(open));
+      if (open) document.addEventListener('click', dismissOutside, true);
+      else document.removeEventListener('click', dismissOutside, true);
     };
     button.addEventListener('click', () => {
       closeThemeDropdown();
       setOpen(!dropdown.classList.contains('is-open'));
     });
-    dropdown.querySelector('.is-active').addEventListener('click', () => {
-      button.focus();
+    const close = () => {
       setOpen(false);
-    });
+      button.focus();
+    };
+    populate(dropdown, close);
     wrap.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && dropdown.classList.contains('is-open')) {
-        button.focus();
-        setOpen(false);
+        close();
       }
     });
-    wrap.addEventListener('focusout', (event) => {
+    wrap.addEventListener('focusout', event => {
       if (!wrap.contains(event.relatedTarget)) setOpen(false);
+    });
+  };
+
+  const bindEcosystemMenu = (titlebar) => {
+    const wrap = titlebar.querySelector('#cd-ecosystem-wrap');
+    bindTitlebarChoiceMenu(wrap, (dropdown, close) => {
+      const group = titlebar.querySelector('#cd-ecosystem-group');
+      const pins = group.querySelector('#cd-ecosystem-pins');
+      const storageKey = 'uit_ecosystem_pins';
+      const pinned = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved)) {
+          for (const site of ecosystemSites) {
+            if (saved.includes(site.id)) pinned.add(site.id);
+          }
+        }
+      } catch {}
+
+      const syncGroup = () => {
+        pins.hidden = pinned.size === 0;
+        titlebar.style.setProperty('--cd-pin-count', pinned.size);
+      };
+      group.hidden = false;
+      syncGroup();
+      for (const { id, label, icon, url } of ecosystemSites) {
+        const openSite = () => window.__openInWebview(url, label);
+        const shortcut = document.createElement('button');
+        shortcut.type = 'button';
+        shortcut.id = 'cd-ecosystem-' + id;
+        shortcut.className = 'cd-titlebar-btn';
+        shortcut.dataset.tooltip = label;
+        shortcut.setAttribute('aria-label', label);
+        shortcut.append(window.__createLucideIcon(icon, { width: 16, height: 16, 'stroke-width': 1.8 }));
+        shortcut.addEventListener('click', openSite);
+        pins.append(shortcut);
+
+        const row = document.createElement('div');
+        row.className = 'cd-ecosystem-row';
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'cd-choice-option';
+        link.append(window.__createLucideIcon(icon, { width: 17, height: 17 }), label);
+        link.addEventListener('click', () => {
+          close();
+          openSite();
+        });
+
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'cd-ecosystem-pin';
+        const syncPin = () => {
+          const active = pinned.has(id);
+          shortcut.hidden = !active;
+          pin.setAttribute('aria-label', (active ? 'Bỏ ghim ' : 'Ghim ') + label);
+          pin.setAttribute('aria-pressed', String(active));
+          pin.replaceChildren(window.__createLucideIcon(active ? 'pin-off' : 'pin', { width: 15, height: 15 }));
+        };
+        syncPin();
+        pin.addEventListener('click', () => {
+          if (pinned.has(id)) pinned.delete(id);
+          else pinned.add(id);
+          localStorage.setItem(storageKey, JSON.stringify([...pinned]));
+          syncPin();
+          syncGroup();
+        });
+        row.append(link, pin);
+        dropdown.append(row);
+      }
     });
   };
 
@@ -2740,7 +2821,10 @@
     }
 
     bindWebviewNavControls();
-    bindTitlebarLanguageMenu();
+    bindEcosystemMenu(titlebar);
+    bindTitlebarChoiceMenu(titlebar.querySelector('#cd-language-wrap'), (dropdown, close) => {
+      dropdown.querySelector('.is-active').addEventListener('click', close);
+    });
     bindTitlebarThemeMenu();
     bindTitlebarMoreMenu();
     bindTitlebarSearch();
@@ -2801,7 +2885,6 @@
 
   let defaultPortalTitle = '';
 
-  const wecodeBase = 'https://khmt.uit.edu.vn/wecode25/it00x/';
   let openRequest = 0;
   window.__closeExternalWebview = () => {
     openRequest++;

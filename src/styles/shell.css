@@ -188,9 +188,11 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 /* Thanh tìm kiếm thông minh trên thanh tiêu đề */
 #cd-search-wrap {
+  /* Leave room for the window controls, titlebar buttons and their gaps. */
+  --cd-controls-space: calc(138px + (var(--cd-action-count, 5) + var(--cd-pin-count, 0)) * 34px + 12px);
   position: absolute !important;
   top: 0 !important;
-  left: 50% !important;
+  left: min(50%, calc(100% - var(--cd-controls-space) - min(18vw, 240px))) !important;
   z-index: 2 !important;
   display: block !important;
   width: clamp(200px, 36vw, 480px) !important;
@@ -485,6 +487,98 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 /* Menu thả xuống trên thanh tiêu đề */
+#cd-ecosystem-group:not([hidden]),
+#cd-ecosystem-pins:not([hidden]),
+#cd-ecosystem-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  -webkit-app-region: no-drag;
+}
+
+#cd-ecosystem-group:has(#cd-ecosystem-pins:not([hidden])) {
+  background: var(--fill-1);
+  border-radius: 8px;
+  outline: 1px solid var(--line-2);
+  outline-offset: -1px;
+}
+
+#cd-ecosystem-pins {
+  gap: 2px;
+  margin-right: 2px;
+}
+
+#cd-ecosystem-pins::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  width: 1px;
+  height: 16px;
+  background: var(--line-3);
+}
+
+#cd-ecosystem-group:has(#cd-ecosystem-pins:not([hidden])) .cd-titlebar-btn:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: var(--fill-3) !important;
+  border-color: transparent !important;
+  color: var(--contrast-high) !important;
+}
+
+#cd-ecosystem-dropdown {
+  min-width: 222px;
+}
+
+.cd-ecosystem-row {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.cd-ecosystem-row:is(:hover, :has(:focus-visible)) {
+  background-color: color-mix(in srgb, var(--fill-3) 65%, transparent);
+}
+
+.cd-ecosystem-row + .cd-ecosystem-row {
+  border-top: 1px solid var(--line-1);
+}
+
+#cd-ecosystem-dropdown .cd-choice-option {
+  justify-content: flex-start;
+  padding: 12px 14px;
+  gap: 10px;
+  background-color: transparent;
+}
+
+.cd-ecosystem-row .cd-choice-option svg {
+  color: var(--contrast-mid);
+  transition: color 0.15s ease;
+}
+
+.cd-ecosystem-row .cd-choice-option:is(:hover, :focus-visible) svg,
+.cd-ecosystem-pin[aria-pressed="true"] {
+  color: var(--accent-contrast);
+}
+
+.cd-ecosystem-pin {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--contrast-mid);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cd-ecosystem-pin:is(:hover, :focus-visible) {
+  background: var(--accent-bg);
+  color: var(--accent-contrast);
+  outline: none;
+}
+
 #cd-theme-menu-wrap,
 #cd-more-menu-wrap {
   position: relative !important;
@@ -867,6 +961,10 @@ body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):h
 }
 
 @media (max-width: 1080px) {
+  #cd-search-wrap {
+    --cd-action-count: 3;
+  }
+
   #cd-translate-btn,
   #cd-help-btn {
     display: none !important;
