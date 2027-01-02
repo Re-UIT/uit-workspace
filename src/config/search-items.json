@@ -143,9 +143,9 @@
         {
             "title": "Điểm rèn luyện",
             "sub": "Hoạt động sinh hoạt",
-            "href": "/sinh-vien/diem-ren-luyen",
+            "href": "/sinh-vien/ren-luyen",
             "tabMatch": null,
-            "keywords": ["hoat dong sinh hoat", "drl"]
+            "keywords": ["hoat dong sinh hoat", "hoat dong ren luyen", "drl"]
         },
         {
             "title": "Khảo sát nhà trường",

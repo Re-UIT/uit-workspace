@@ -66,7 +66,7 @@
     }
     if (normTitle.includes("diem ren luyen")) {
       return {
-        href: "/sinh-vien/diem-ren-luyen",
+        href: "/sinh-vien/ren-luyen",
         tabMatch: null,
         hint: "Nhấp để mở Điểm rèn luyện",
       };
@@ -3053,7 +3053,7 @@
     {
       id: "uit-drl",
       name: "Điểm rèn luyện",
-      url: "https://drl.uit.edu.vn",
+      url: "https://portal.uit.edu.vn/sinh-vien/ren-luyen",
       icon: "shortcut-drl.png",
       iconSrc: "",
     },

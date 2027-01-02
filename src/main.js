@@ -2,7 +2,6 @@ const { app, BrowserWindow, session, ipcMain, dialog, protocol, Tray, Menu } = r
 const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const { registerDrlService } = require('./services/drl-service');
 const { registerWecodeService } = require('./services/wecode-service');
 
 protocol.registerSchemesAsPrivileged([
@@ -582,7 +581,7 @@ function loadActiveThemeState(forceReload = false) {
 const DEFAULT_WEB_SHORTCUTS = [
   { id: 'uit-official', name: 'Website chính thức', url: 'https://uit.edu.vn', icon: 'shortcut-uit.png' },
   { id: 'uit-portal', name: 'Cổng thông tin', url: 'https://portal.uit.edu.vn', icon: 'shortcut-portal.png' },
-  { id: 'uit-drl', name: 'Điểm rèn luyện', url: 'https://drl.uit.edu.vn', icon: 'shortcut-drl.png' },
+  { id: 'uit-drl', name: 'Điểm rèn luyện', url: 'https://portal.uit.edu.vn/sinh-vien/ren-luyen', icon: 'shortcut-drl.png' },
   { id: 'uit-dkhp', name: 'Đăng ký học phần', url: 'https://dkhp.uit.edu.vn', icon: 'shortcut-dkhp.png' },
   { id: 'uit-moodle', name: 'Moodle', url: 'https://courses.uit.edu.vn', icon: 'shortcut-moodle.png' },
   { id: 'uit-forum', name: 'Forum', url: 'https://forum.uit.edu.vn', icon: 'shortcut-forum.png' }
@@ -902,9 +901,6 @@ const ASSETS = {
   tkbJs: readAsset('scripts/tkb.js'),
   semesterFilterJs: readAsset('scripts/semester-filter.js'),
   lichSinhHoatJs: readAsset('scripts/lich-sinh-hoat.js'),
-  diemRenLuyenHtml: readAsset('layouts/diem-ren-luyen.html'),
-  diemRenLuyenCss: readAsset('styles/diem-ren-luyen.css'),
-  diemRenLuyenJs: readAsset('scripts/diem-ren-luyen.js'),
   subjectColors: readSubjectColorConfig(),
   searchItems: readJsonAsset('config/search-items.json', { items: [], excludeTitles: [] }),
   configModalHtml: readAsset('layouts/config-modal.html'),
@@ -1307,7 +1303,6 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.tkbCss,
   ASSETS.semesterFilterCss,
   ASSETS.lichSinhHoatCss,
-  ASSETS.diemRenLuyenCss,
   ASSETS.configModalCss,
   ASSETS.gradeLootboxCss,
   ASSETS.lootboxLensCss
@@ -2263,9 +2258,6 @@ function allowCustomThemeProtocolInCsp(policy) {
     if (regex.test(updated)) {
       updated = updated.replace(regex, (match) => {
         let next = /\buit-theme:/i.test(match) ? match : `${match} uit-theme:`;
-        if (dir === 'img-src' && !/drl\.uit\.edu\.vn/i.test(next)) {
-          next = `${next} https://drl.uit.edu.vn`;
-        }
         if (dir === 'style-src' && !/fonts\.googleapis\.com/i.test(next)) {
           next = `${next} https://fonts.googleapis.com`;
         }
@@ -2341,7 +2333,6 @@ function injectCustomUI(webContents) {
       if (!window.__UIT_SHELL_HTML__)        { window.__UIT_SHELL_HTML__ = ${JSON.stringify(ASSETS.shellHtml)}; }
       if (!window.__UIT_TRANG_CHU_HTML__)    { window.__UIT_TRANG_CHU_HTML__ = ${JSON.stringify(ASSETS.trangChuHtml)}; }
       if (!window.__UIT_TKB_HTML__)          { window.__UIT_TKB_HTML__ = ${JSON.stringify(ASSETS.tkbHtml)}; }
-      if (!window.__UIT_DIEM_REN_LUYEN_HTML__) { window.__UIT_DIEM_REN_LUYEN_HTML__ = ${JSON.stringify(ASSETS.diemRenLuyenHtml)}; }
       if (!window.__UIT_BRAND__)             { window.__UIT_BRAND__ = ${JSON.stringify(BRAND_WHITE_BASE64)}; }
       if (!window.__UIT_LUCIDE_ICONS__)      { window.__UIT_LUCIDE_ICONS__ = ${JSON.stringify(LUCIDE_ICON_NODES)}; }
       if (!window.__UIT_NAV_ICONS__)         { window.__UIT_NAV_ICONS__ = ${JSON.stringify(ASSETS.navIcons)}; }
@@ -2361,7 +2352,6 @@ function injectCustomUI(webContents) {
         ${ASSETS.wecodeJs}
         ${ASSETS.trangChuJs}
         ${ASSETS.tkbJs}
-        ${ASSETS.diemRenLuyenJs}
       } else if (window.__updateCustomRouteState) {
         window.__updateCustomRouteState();
       }
@@ -2713,7 +2703,10 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(() => {
     registerThemeAssetProtocol();
-    registerDrlService(session.defaultSession, isAuthorizedMainSender);
+    session.defaultSession.webRequest.onBeforeRequest(
+      { urls: ['*://uma.uit.edu.vn/*', '*://*.uma.uit.edu.vn/*'] },
+      (_details, callback) => callback({ cancel: true })
+    );
     createWindow();
     capturePollTimer = setInterval(async () => {
       const capturing = await checkWindowsCaptureActive();

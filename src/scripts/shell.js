@@ -114,9 +114,6 @@
     } else if (normalizePath(pathname) === '/sinh-vien/tkb') {
       const tkbViewEl = document.getElementById('cd-tkb-view');
       if (!window.__tkbPopulated || !tkbViewEl) return false;
-    } else if (normalizePath(pathname) === '/sinh-vien/diem-ren-luyen') {
-      const drlViewEl = document.getElementById('cd-drl-view');
-      if (!window.__drlPopulated || !drlViewEl) return false;
     } else {
       const mainContent = document.querySelector('main#main-content') || document.querySelector('main');
       if (!mainContent || mainContent.textContent.trim().length === 0) return false;
@@ -655,8 +652,7 @@
         key: 'diem-ren-luyen',
         label: 'Điểm rèn luyện',
         icon: 'award',
-        href: '/sinh-vien/diem-ren-luyen',
-        matches: ['/sinh-vien/diem-ren-luyen']
+        href: '/sinh-vien/ren-luyen'
       },
       {
         key: 'khao-sat-nha-truong',
@@ -1061,7 +1057,7 @@
     }
     if (
       p === '/sinh-vien/lich-sinh-hoat' ||
-      p === '/sinh-vien/diem-ren-luyen' ||
+      p === '/sinh-vien/ren-luyen' ||
       p === '/khao-sat'
     ) {
       return 'sinh-hoat';
@@ -1839,7 +1835,7 @@
     { href: '/sinh-vien/de-tai-sinh-vien', groupTitle: 'Học vụ > Nghiên cứu khoa học', pageTitle: 'Đề tài sinh viên' },
     { href: '/sinh-vien/bai-bao-khoa-hoc', groupTitle: 'Học vụ > Nghiên cứu khoa học', pageTitle: 'Bài báo khoa học' },
     { href: '/sinh-vien/lich-sinh-hoat', groupTitle: 'Hoạt động sinh hoạt', pageTitle: 'Lịch sinh hoạt' },
-    { href: '/sinh-vien/diem-ren-luyen', groupTitle: 'Hoạt động sinh hoạt', pageTitle: 'Điểm rèn luyện' },
+    { href: '/sinh-vien/ren-luyen', groupTitle: 'Hoạt động sinh hoạt', pageTitle: 'Điểm rèn luyện' },
     { href: '/khao-sat', groupTitle: 'Hoạt động sinh hoạt', pageTitle: 'Khảo sát nhà trường' },
     { href: '/sinh-vien/hoc-phi', groupTitle: 'Hành chính > Tài chính', pageTitle: 'Học phí' },
     { href: '/sinh-vien/gia-han-hoc-phi', groupTitle: 'Hành chính > Tài chính', pageTitle: 'Gia hạn học phí' },
@@ -3316,7 +3312,6 @@
     const normalizedPath = normalizePath(currentPath);
     const isTrangChu = isPortalHost && normalizedPath === '/trang-chu';
     const isTkb = isPortalHost && normalizedPath === '/sinh-vien/tkb';
-    const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     document.documentElement?.classList.toggle('uit-custom-shell', !excluded);
     window.__syncPageFilters();
@@ -3341,7 +3336,6 @@
         'with-custom-shell',
         'is-trang-chu',
         'is-tkb',
-        'is-drl',
         'cd-sidebar-hidden',
         'cd-subnav-collapsed',
         'cd-sidebar-peek',
@@ -3359,7 +3353,6 @@
       document.body.classList.add('with-custom-shell');
       document.body.classList.toggle('is-trang-chu', isTrangChu);
       document.body.classList.toggle('is-tkb', isTkb);
-      document.body.classList.toggle('is-drl', isDrl);
       syncShellToggles();
       updateSidebarVersionDisplay();
       updateFirstYearNavState();
@@ -3390,10 +3383,6 @@
 
       if (isTkb && window.__renderTkbView) {
         window.__renderTkbView();
-      }
-
-      if (isDrl && window.__renderDrlView) {
-        window.__renderDrlView();
       }
     }
 
@@ -3431,7 +3420,6 @@
     const normalizedPath = normalizePath(currentPath);
     const isTrangChu = isPortalHost && normalizedPath === '/trang-chu';
     const isTkb = isPortalHost && normalizedPath === '/sinh-vien/tkb';
-    const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     if (document.documentElement) {
       document.documentElement.classList.toggle('uit-custom-shell', !excluded);
@@ -3455,9 +3443,6 @@
       if (isTkb && !document.body.classList.contains('is-tkb')) {
         document.body.classList.add('is-tkb');
       }
-      if (isDrl && !document.body.classList.contains('is-drl')) {
-        document.body.classList.add('is-drl');
-      }
       const expectedSlug = currentPath.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'trang-chu';
       const expectedRouteClass = `route-${expectedSlug}`;
       if (!document.body.classList.contains(expectedRouteClass)) {
@@ -3474,9 +3459,6 @@
       }
       if (isTkb && !document.getElementById('cd-tkb-view') && window.__renderTkbView) {
         window.__renderTkbView();
-      }
-      if (isDrl && !document.getElementById('cd-drl-view') && window.__renderDrlView) {
-        window.__renderDrlView();
       }
       updateFirstYearNavState();
       syncShellToggles();

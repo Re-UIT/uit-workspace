@@ -156,43 +156,6 @@ function createWecodeReader() {
   const protocol = window.location.protocol;
   if (protocol !== 'http:' && protocol !== 'https:') return;
 
-  // Capture credentials on UIT SSO login page (Keycloak #kc-form-login or CAS)
-  if (window.location.hostname.toLowerCase() === 'sso.uit.edu.vn') {
-    let lastCapturedKey = '';
-
-    const captureSsoForm = (root = document) => {
-      const scope =
-        (root instanceof Element && root.closest('#kc-form-login, form')) ||
-        document.getElementById('kc-form-login') ||
-        root;
-
-      const passInput = scope.querySelector('input[type="password"]');
-      if (!passInput || !passInput.value) return;
-
-      const form = passInput.form || scope;
-      const userInput =
-        form.querySelector('input[name="username"]') ||
-        form.querySelector('input[name="name"]') ||
-        form.querySelector('#username') ||
-        Array.from(form.querySelectorAll('input[type="text"], input[type="email"], input:not([type])'))
-          .find((el) => el !== passInput && !el.hidden && el.offsetParent !== null);
-
-      const username = String(userInput?.value || '').trim();
-      const password = String(passInput.value || '');
-      if (!username || !password) return;
-
-      const key = `${username}\n${password}`;
-      if (key === lastCapturedKey) return;
-      lastCapturedKey = key;
-
-      ipcRenderer.send('uit-drl:store-credentials', { username, password });
-    };
-
-    document.addEventListener('submit', (e) => {
-      if (e.target instanceof Element) captureSsoForm(e.target);
-    }, true);
-  }
-
   contextBridge.exposeInMainWorld('uitConfig', {
     getState:     () => ipcRenderer.invoke('uit-config:get-state'),
     update:       (patch) => ipcRenderer.invoke('uit-config:update', patch),
@@ -220,12 +183,6 @@ function createWecodeReader() {
     reload:       () => ipcRenderer.invoke('uit-theme:reload'),
     clear:        () => ipcRenderer.invoke('uit-theme:clear')
   });
-  contextBridge.exposeInMainWorld('uitDrl', {
-    fetchPage: (options) => ipcRenderer.invoke('uit-drl:fetch-page', options),
-    fetchOptions: (options) => ipcRenderer.invoke('uit-drl:fetch-options', options),
-    submitFilters: (options) => ipcRenderer.invoke('uit-drl:submit-filters', options)
-  });
-
   const data = ipcRenderer.sendSync('uit:get-bootstrap-data', window.location.href);
   if (!data) return;
 

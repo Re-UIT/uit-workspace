@@ -999,14 +999,12 @@ iframe[src*="uma.uit.edu.vn"],
 
 /* Chuyển đổi giữa các trang tùy chỉnh và trang React gốc của portal */
 body.is-trang-chu main#main-content,
-body.is-tkb main#main-content,
-body.is-drl main#main-content {
+body.is-tkb main#main-content {
   display: none !important;
 }
 
 body:not(.is-trang-chu) #cd-trang-chu-view,
-body:not(.is-tkb) #cd-tkb-view,
-body:not(.is-drl) #cd-drl-view {
+body:not(.is-tkb) #cd-tkb-view {
   display: none !important;
 }
 
@@ -2263,8 +2261,7 @@ body.with-custom-shell.route-sinh-vien-hoc-bong:not(.is-trang-chu) > div:not(#cd
 body.cd-route-loading main#main-content,
 body.cd-route-loading #cd-group-filter-bar,
 body.cd-route-loading #cd-trang-chu-view,
-body.cd-route-loading #cd-tkb-view,
-body.cd-route-loading #cd-drl-view {
+body.cd-route-loading #cd-tkb-view {
   display: none !important;
 }
 
