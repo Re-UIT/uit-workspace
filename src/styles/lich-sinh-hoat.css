@@ -1,0 +1,105 @@
+.route-sinh-vien-lich-sinh-hoat .cd-lsh-empty {
+  display: none;
+}
+
+#cd-lsh-meetings {
+  color: var(--contrast-mid);
+  font: 400 13px/1.5 var(--font-sans);
+}
+
+:not(.cd-lsh-empty) + #cd-lsh-meetings {
+  margin-top: 22px;
+}
+
+#cd-lsh-meetings :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  color: var(--accent-contrast);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#cd-lsh-meetings :is(a, button):hover {
+  text-decoration: underline;
+}
+
+.cd-lsh-records {
+  overflow-x: auto;
+  background: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+}
+
+.cd-lsh-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 14px 16px;
+}
+
+.cd-lsh-stats strong {
+  margin-left: 8px;
+  font-weight: 600;
+  color: var(--contrast-high);
+}
+
+.cd-lsh-records table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-lsh-records :is(th, td) {
+  padding: 11px 14px;
+  border-top: 1px solid var(--line-1);
+  white-space: nowrap;
+}
+
+.cd-lsh-records th {
+  font-weight: 500;
+}
+
+.cd-lsh-records td {
+  color: var(--contrast-high);
+}
+
+.cd-lsh-records td:nth-child(4) {
+  white-space: normal;
+  min-width: 150px;
+}
+
+.cd-lsh-present,
+.cd-lsh-absent {
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.cd-lsh-present {
+  background: var(--green-bg);
+  color: var(--green-contrast);
+}
+
+.cd-lsh-absent {
+  background: var(--red-bg);
+  color: var(--red-contrast);
+}
+
+.cd-lsh-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--red-contrast);
+  font-weight: 500;
+}
+
+.cd-lsh-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

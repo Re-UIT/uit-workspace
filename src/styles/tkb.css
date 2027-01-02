@@ -65,10 +65,9 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 }
 
 .cd-tkb-topbar-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px 16px;
 }
 
@@ -78,13 +77,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
-}
-
-.cd-tkb-topbar-subleft {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
 }
 
 .cd-tkb-topbar-subright {
@@ -176,43 +168,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   gap: 10px;
 }
 
-/* Bộ lọc học kỳ và năm học */
-.cd-tkb-filter-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cd-tkb-select {
-  height: 36px;
-  padding: 0 30px 0 12px;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--col-pri-text);
-  background-color: var(--col-pri-box);
-  background-image: var(--lucide-select-chevron);
-  background-position: calc(100% - 10px) 50%;
-  background-size: 14px 14px;
-  background-repeat: no-repeat;
-  border: 1px solid var(--col-out-box);
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.cd-tkb-select:hover,
-.cd-tkb-select:focus {
-  color: var(--col-head-text);
-  background-color: var(--col-sec-box);
-  background-image: var(--lucide-select-chevron-hover);
-  border-color: var(--col-accent);
-}
-
-/* Thanh chuyển chế độ xem */
 .cd-tkb-view-tabs {
   display: inline-flex;
   align-items: center;
@@ -263,7 +218,6 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
 }
 
 .cd-tkb-action-btn {
@@ -332,21 +286,8 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
     padding: 0;
   }
 
-  .cd-tkb-topbar-subleft,
   .cd-tkb-topbar-subright {
-    flex: 1 1 100%;
-  }
-
-  .cd-tkb-filter-group {
-    flex: 1 1 100%;
-  }
-
-  .cd-tkb-select {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .cd-tkb-topbar-subright {
+    flex: 1;
     flex-direction: column;
     align-items: stretch;
     margin-left: 0;

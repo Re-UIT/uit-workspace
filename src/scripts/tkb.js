@@ -1630,6 +1630,7 @@
       }
       if (currentYr) yrSelect.value = currentYr;
     }
+    if (document.body.classList.contains('is-tkb')) window.__syncPageFilters();
 
     if (tabWeekBtn) {
       tabWeekBtn.classList.toggle('is-active', isWeek);
@@ -2730,16 +2731,8 @@
     });
 
     document.getElementById('cd-tkb-semester-select')?.addEventListener('change', (e) => {
-      activeSemester = { ...activeSemester, hocKy: String(e.target.value) };
-      activeSubjectFilter = '';
-      window.__clearTkbDangKyCache?.();
-      syncNativeSemesterFilter(activeSemester);
-      loadSemesterAndWeek({ jumpSmartOnEmpty: true, forceDangKy: true });
-    });
-
-    document.getElementById('cd-tkb-year-select')?.addEventListener('change', (e) => {
-      const namHoc = String(e.target.value);
-      activeSemester = { ...activeSemester, namHoc, yearId: resolveYearId(namHoc) };
+      const namHoc = document.getElementById('cd-tkb-year-select').value;
+      activeSemester = { hocKy: e.target.value, namHoc, yearId: resolveYearId(namHoc) };
       activeSubjectFilter = '';
       window.__clearTkbDangKyCache?.();
       syncNativeSemesterFilter(activeSemester);

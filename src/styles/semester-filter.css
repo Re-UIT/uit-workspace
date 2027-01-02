@@ -1,0 +1,119 @@
+[data-cd-semester-source] {
+  display: none !important;
+}
+
+#cd-semester-filter {
+  width: fit-content;
+  margin-left: auto;
+  flex-shrink: 0;
+  font: 500 14px/1.4 var(--font-sans);
+}
+
+.cd-semester-trigger {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--contrast-high);
+  white-space: nowrap;
+  background: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cd-semester-trigger span + span {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line-3);
+}
+
+.cd-semester-trigger:hover,
+.cd-semester-trigger:has(+ :popover-open) {
+  background: var(--fill-3);
+  border-color: var(--accent-border);
+}
+
+.cd-semester-trigger svg {
+  margin-left: 12px;
+}
+
+#cd-semester-filter svg {
+  color: var(--accent-contrast);
+  transition: transform 0.2s ease;
+}
+
+.cd-semester-trigger:has(+ :popover-open) svg,
+#cd-semester-menu details[open] svg {
+  transform: rotate(180deg);
+}
+
+#cd-semester-menu {
+  inset: auto;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  justify-self: end;
+  box-sizing: border-box;
+  width: anchor-size(width);
+  margin: 8px 0;
+  padding: 0;
+  color: var(--contrast-high);
+  background: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 13px;
+  box-shadow: var(--shadow-dropdown);
+}
+
+#cd-semester-menu summary {
+  list-style: none;
+}
+
+.cd-semester-years {
+  max-height: 180px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-1);
+}
+
+#cd-semester-menu details:not([hidden]) {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.cd-semester-terms {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--line-1);
+}
+
+.cd-semester-terms .cd-choice-option {
+  justify-content: center;
+  min-height: 40px;
+  border-top: none;
+}
+
+.cd-semester-terms :where(.cd-choice-option:not(.is-active, :hover, :focus-visible)) {
+  background-color: var(--fill-2);
+}
+
+.cd-semester-terms .cd-choice-option.is-wide {
+  grid-column: 1 / -1;
+}
+
+#cd-semester-filter :focus-visible {
+  outline: 2px solid var(--accent-contrast);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #cd-semester-menu:popover-open {
+    animation: cd-semester-open 0.18s ease-out;
+  }
+
+  @keyframes cd-semester-open {
+    from { opacity: 0; transform: translateY(-5px); }
+  }
+}
