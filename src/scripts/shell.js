@@ -1504,6 +1504,17 @@
 
   const isFirstYearStudent = () => getStudentYearStatus().isFirstYear;
 
+  const syncActivityFilter = () => {
+    if (isPortalHost && normalizePath(location.pathname) === '/sinh-vien/lich-sinh-hoat') {
+      const id = cachedProfile?.studentId;
+      const cohort = getStudentYearStatus().enrollmentYear ??
+        (/^\d{8}$/.test(id) ? 2000 + Number(id.slice(0, 2)) : null);
+      window.__syncLichSinhHoatFilter(cohort);
+    } else {
+      document.getElementById('cd-lsh-filter')?.remove();
+    }
+  };
+
   const updateFirstYearNavState = () => {
     const sidebar = document.getElementById('cd-sidebar');
     if (!sidebar) return;
@@ -3197,6 +3208,7 @@
       if (metaEl && typeof effective.meta === 'string') renderProfileMetaPills(metaEl, effective.meta);
       window.__uitConfig?.bindTrangChuAnonEditor?.();
       updateFirstYearNavState();
+      syncActivityFilter();
       syncUserTooltipCardContent();
       syncRailUserAvatar();
     }
@@ -3410,6 +3422,7 @@
     const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     document.documentElement?.classList.toggle('uit-custom-shell', !excluded);
+    syncActivityFilter();
     mountTitlebar();
     syncNavHistoryButtons();
     if (!excluded) mountShell();
@@ -3600,6 +3613,7 @@
       );
       if (mainChanged) {
         syncGroupFilterBar(normalizedPath);
+        if (normalizedPath === '/sinh-vien/lich-sinh-hoat') syncActivityFilter();
         if (normalizedPath === '/sinh-vien/ho-so') {
           customizeHoSoHeader();
           hideHoSoBhytTab();

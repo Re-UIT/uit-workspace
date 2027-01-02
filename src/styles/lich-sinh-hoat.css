@@ -1,0 +1,116 @@
+/* Keep the portal's own controls mounted for its change and apply handlers. */
+#cd-lsh-filter + .bg-card:has(select[aria-label="Chọn học kỳ"]) {
+  display: none;
+}
+
+#cd-lsh-filter {
+  width: fit-content;
+  font: 500 14px/1.4 var(--font-sans);
+}
+
+.cd-lsh-trigger {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--contrast-high);
+  white-space: nowrap;
+  background: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cd-lsh-trigger span + span {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line-3);
+}
+
+.cd-lsh-trigger:hover,
+.cd-lsh-trigger:has(+ :popover-open) {
+  background: var(--fill-3);
+  border-color: var(--accent-border);
+}
+
+.cd-lsh-trigger svg {
+  margin-left: 12px;
+}
+
+#cd-lsh-filter svg {
+  color: var(--accent-contrast);
+  transition: transform 0.2s ease;
+}
+
+.cd-lsh-trigger:has(+ :popover-open) svg,
+#cd-lsh-menu details[open] svg {
+  transform: rotate(180deg);
+}
+
+#cd-lsh-menu {
+  inset: auto;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block;
+  justify-self: start;
+  box-sizing: border-box;
+  width: anchor-size(width);
+  margin: 8px 0;
+  padding: 0;
+  color: var(--contrast-high);
+  background: var(--fill-2);
+  border: 1px solid var(--line-2);
+  border-radius: 13px;
+  box-shadow: var(--shadow-dropdown);
+}
+
+#cd-lsh-menu summary {
+  list-style: none;
+}
+
+.cd-lsh-years {
+  max-height: 180px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-1);
+}
+
+#cd-lsh-menu details:not([hidden]) {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.cd-lsh-semesters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.cd-lsh-semesters .cd-choice-option {
+  justify-content: center;
+  min-height: 40px;
+}
+
+.cd-lsh-semesters .cd-choice-option:nth-child(2) {
+  border-top: none;
+  border-left: 1px solid var(--line-1);
+}
+
+.cd-lsh-semesters .cd-choice-option:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+#cd-lsh-filter :focus-visible {
+  outline: 2px solid var(--accent-contrast);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #cd-lsh-menu:popover-open {
+    animation: cd-lsh-open 0.18s ease-out;
+  }
+
+  @keyframes cd-lsh-open {
+    from { opacity: 0; transform: translateY(-5px); }
+  }
+}
