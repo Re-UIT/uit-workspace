@@ -934,7 +934,7 @@ function getGlobalTitlebarCss() {
       padding: 0 138px 0 10px !important;
       z-index: 2147483647 !important;
       box-sizing: border-box !important;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--font-sans) !important;
       user-select: none !important;
       -webkit-app-region: drag !important;
     }
@@ -1084,7 +1084,7 @@ function getGlobalTitlebarCss() {
       visibility: hidden;
       box-sizing: border-box;
       padding: 5px 10px;
-      font-family: var(--font-sans, 'Segoe UI', system-ui, -apple-system, sans-serif);
+      font-family: var(--font-sans);
       font-size: 0.76rem;
       font-weight: 500;
       line-height: 1.25;
@@ -1308,14 +1308,19 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.lootboxLensCss
 ]);
 
-// External pages only need theme variables on the app's own controls.
+// Share the theme fonts without applying Portal typography to the host page.
 const themeDeclarations = ASSETS.themeCss.replace(/\/\*[\s\S]*?\*\//g, '');
+const themeFontImports = themeDeclarations.match(/^@import\s+url\(["']https:\/\/fonts\.googleapis\.com\/.*$/gm) || [];
 const externalThemeVars = [...themeDeclarations.matchAll(/:root(?:\[data-theme="dark"\])?\s*\{([^{}]*)\}/g)]
   .map(([, declarations]) => declarations)
   .join('\n');
 
 const EXTERNAL_COMBINED_CSS = [
+  ...themeFontImports,
   `#cd-titlebar, #cd-titlebar-floating-tooltip, #cd-config-modal-overlay, #cd-webview-container, #cd-boot-curtain { ${externalThemeVars} }`,
+  `:where(#cd-titlebar, #cd-config-modal-overlay) :is(button, input, select, textarea) { font-family: var(--font-sans); }
+   #cd-config-modal-overlay :is(h2, h3) { font-family: var(--font-heading); }
+   #cd-titlebar kbd { font-family: var(--font-mono); }`,
   getGlobalTitlebarCss(),
   ASSETS.choiceDropdownCss,
   ASSETS.configModalCss

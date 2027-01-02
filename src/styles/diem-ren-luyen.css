@@ -3,7 +3,7 @@
   box-sizing: border-box;
   min-height: 100%;
   padding: 24px 32px;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   color: var(--col-pri-text);
 }
 

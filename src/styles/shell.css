@@ -111,7 +111,7 @@ body.with-custom-shell [data-cd-overlay-scroll="true"]::-webkit-scrollbar {
   box-sizing: border-box !important;
   height: 36px !important;
   padding: 0 138px 0 10px !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   color: var(--contrast-high) !important;
   background-color: var(--fill-0) !important;
   border-bottom: none !important;
@@ -317,7 +317,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   min-width: 21px !important;
   height: 18px !important;
   padding: 0 6px !important;
-  font-family: var(--font-heading) !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.65rem !important;
   font-weight: 500 !important;
   line-height: 1 !important;
@@ -329,7 +329,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 }
 
 .cd-search-hint-plus {
-  font-family: var(--font-heading) !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.68rem !important;
   font-weight: 500 !important;
   line-height: 1 !important;
@@ -589,7 +589,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-theme-pack-name {
   overflow: hidden !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.8rem !important;
   font-weight: 600 !important;
   color: var(--contrast-high) !important;
@@ -599,7 +599,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-theme-pack-version {
   flex-shrink: 0 !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.68rem !important;
   font-weight: 500 !important;
   color: var(--accent-contrast) !important;
@@ -611,7 +611,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-theme-pack-sub {
   overflow: hidden !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.7rem !important;
   color: var(--contrast-mid) !important;
   text-overflow: ellipsis !important;
@@ -624,7 +624,7 @@ html.uit-webview-active #cd-search-toggle-btn {
 
 .cd-theme-pack-warn {
   overflow: hidden !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.68rem !important;
   color: var(--red-contrast) !important;
   text-overflow: ellipsis !important;
@@ -646,7 +646,7 @@ html.uit-webview-active #cd-search-toggle-btn {
   height: 34px !important;
   margin: 0 !important;
   padding: 0 14px !important;
-  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-size: 0.8rem !important;
   font-weight: 500 !important;
   line-height: 34px !important;

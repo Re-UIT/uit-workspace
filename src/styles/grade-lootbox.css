@@ -50,7 +50,7 @@
   padding: 0 5px !important;
   font-size: 0.68rem !important;
   font-variant-numeric: tabular-nums !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   color: var(--col-pri-bg) !important;
   background-color: var(--col-accent) !important;
@@ -85,7 +85,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   overflow: hidden !important;
   box-sizing: border-box !important;
   padding: 24px !important;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-family: var(--font-sans) !important;
   background-color: var(--col-pri-bg) !important;
 }
 
@@ -250,7 +250,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   height: 20px !important;
   padding: 0 !important;
   font-size: 0.75rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   color: var(--col-pri-bg) !important;
   background-color: var(--col-accent) !important;
@@ -481,7 +481,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 .cd-lb-code-pill {
   flex-shrink: 0 !important;
   padding: 3px 8px !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.76rem !important;
   font-weight: 700 !important;
   color: var(--col-accent) !important;
@@ -758,7 +758,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-mystery-label {
   font-size: 0.68rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   letter-spacing: 1px !important;
   text-transform: uppercase !important;
 }
@@ -766,7 +766,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 .cd-lb-tile-score {
   font-size: 2.15rem !important;
   font-variant-numeric: tabular-nums !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   color: var(--contrast-high) !important;
   text-align: center !important;
@@ -845,7 +845,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 .cd-lb-inspect-wear {
   padding: 0 !important;
   font-size: 0.78rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   letter-spacing: 0.7px !important;
   color: inherit !important;
   text-transform: uppercase !important;
@@ -876,7 +876,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   padding: 0 8px !important;
   font-size: 2.05rem !important;
   font-variant-numeric: tabular-nums !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: var(--on-hue) !important;
   background-color: var(--tile-rarity, var(--blue)) !important;
   border-radius: 10px !important;
@@ -928,7 +928,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 }
 
 .cd-lb-float-readout {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-family: var(--font-mono) !important;
   font-weight: 700 !important;
   color: var(--col-head-text) !important;
 }
@@ -983,7 +983,7 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
 
 .cd-lb-float-ticks span {
   position: absolute !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.7rem !important;
   color: var(--col-sec-text) !important;
   transform: translateX(-50%) !important;
@@ -1101,6 +1101,6 @@ body:not(.cd-fun-lootbox-enabled) #cd-grade-lootbox-trigger-btn {
   flex-shrink: 0 !important;
   font-size: 1.35rem !important;
   font-variant-numeric: tabular-nums !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: var(--col-head-text) !important;
 }

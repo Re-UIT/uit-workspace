@@ -285,6 +285,11 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Các trường nhập liệu và nút của Workspace có thể dùng font mặc định của trình duyệt. */
+:where([id^="cd-"]) :is(button, input, select, textarea) {
+  font-family: var(--font-sans);
+}
+
 h1,
 h2,
 h3,
@@ -334,11 +339,9 @@ samp,
   font-variant-numeric: tabular-nums;
 }
 
-/* Số liệu thống kê và MSSV dùng phông mono dạng số đều cột */
-.cd-user-stat-value,
-.cd-gpa-value-row .cd-user-stat-value,
-#cd-user-mssv,
-.cd-mssv-pill {
-  font-family: var(--font-mono) !important;
+/* Điểm và thang điểm trên các thẻ tổng quan trang chủ */
+#cd-user-stats .cd-user-stat-value,
+#cd-user-stats .cd-gpa-scale-hint {
+  font-family: var(--font-heading) !important;
   font-variant-numeric: tabular-nums;
 }

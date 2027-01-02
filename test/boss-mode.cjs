@@ -121,6 +121,13 @@ async function test() {
   assert.equal(await isCentered(), true);
   assert.equal(await run('byId("cd-boss-clear").hidden'), true);
   assert.equal(await run('byId("cd-boss-draft").parentElement.offsetHeight'), 48);
+  assert.deepEqual(await run(`[
+    '.cd-config-about-row span', '.cd-config-release-badge', '.cd-config-tab',
+    '#cd-cfg-anon-name', '#cd-boss-title', '#cd-cfg-about-runtime', '#cd-boss-current kbd'
+  ].map(selector => getComputedStyle(document.querySelector(selector)).fontFamily.split(',')[0])`), [
+    '"Be Vietnam Pro"', '"Be Vietnam Pro"', '"Be Vietnam Pro"', '"Be Vietnam Pro"',
+    '"Space Grotesk"', '"JetBrains Mono"', '"JetBrains Mono"'
+  ]);
   assert.equal(await run('getComputedStyle(byId("cd-boss-draft")).fontFamily.split(",")[0]'), '"Be Vietnam Pro"');
   assert.deepEqual(await run('[...document.querySelectorAll(".cd-boss-actions button")].map(btn => btn.textContent)'), ['Hủy', 'Xác nhận']);
   assert.deepEqual(await run(`[...document.querySelectorAll('.cd-boss-actions button')].map(btn => {

@@ -8,7 +8,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 #cd-tkb-view {
   box-sizing: border-box;
   padding: 24px 32px;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   color: var(--col-pri-text);
   background-color: transparent;
   user-select: none;
@@ -1183,7 +1183,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 .cd-tkb-subject-quick-badge {
   flex-shrink: 0;
   padding: 2px 7px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--col-accent);
@@ -1241,7 +1241,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-dkhp-table .col-idx {
   width: 48px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--col-sec-text);
 }
@@ -1255,7 +1255,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-class-code,
 .cd-tkb-dkhp-class-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--col-head-text);
@@ -1271,7 +1271,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--col-accent);
@@ -1329,7 +1329,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-guide-block code {
   padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--col-head-text);
   background-color: var(--col-sec-box);
@@ -1422,7 +1422,7 @@ body.route-sinh-vien-tkb #main-content [role="tabpanel"][id$="-content-lich-tuan
 
 .cd-tkb-modal-sub {
   margin: -6px 0 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--col-accent);

@@ -31,7 +31,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   overflow: hidden !important;
   box-sizing: border-box !important;
   padding: 24px !important;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-family: var(--font-sans) !important;
   background-color: color-mix(in srgb, var(--fill-0) 72%, transparent) !important;
 }
 
@@ -414,7 +414,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
   border: 1px solid var(--line-2);
   border-bottom-width: 2px;
   border-radius: 6px;
-  font: 600 0.8rem/1.35 var(--font-sans);
+  font: 600 0.8rem/1.35 var(--font-mono);
 }
 
 .cd-boss-keys svg {
@@ -672,7 +672,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 .cd-config-theme-path {
   overflow: hidden !important;
   margin-top: 2px !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.74rem !important;
   color: var(--col-sec-text) !important;
   text-overflow: ellipsis !important;
@@ -872,7 +872,7 @@ html.uit-config-modal-open #cd-more-menu-wrap {
 }
 
 .cd-config-about-row strong {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-family: var(--font-mono) !important;
   font-size: 0.8rem !important;
   color: var(--col-head-text) !important;
 }

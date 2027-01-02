@@ -3921,11 +3921,3 @@
     init();
   }
 })();
-
-(() => {
-  if (document.getElementById("cd-google-fonts-link")) return;
-  const pre1 = document.createElement("link"); pre1.rel = "preconnect"; pre1.href = "https://fonts.googleapis.com";
-  const pre2 = document.createElement("link"); pre2.rel = "preconnect"; pre2.href = "https://fonts.gstatic.com"; pre2.crossOrigin = "anonymous";
-  const link = document.createElement("link"); link.id = "cd-google-fonts-link"; link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
-  (document.head || document.documentElement).append(pre1, pre2, link);
-})();

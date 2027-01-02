@@ -3122,9 +3122,3 @@ body.cd-mask-stats-active .cd-gpa-convert-btn:focus-visible {
   opacity: 1;
   transform: translateY(0%);
 }
-
-/* Phông chữ giá trị điểm trong thẻ tổng quan */
-#cd-user-stats .cd-user-stat-value,
-#cd-user-stats .cd-gpa-scale-hint {
-  font-family: "Space Grotesk", sans-serif !important;
-}
