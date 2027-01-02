@@ -1,6 +1,11 @@
 (() => {
   const base = 'https://khmt.uit.edu.vn/wecode25/it00x/';
   const open = (path) => window.__openInWebview(base + path, 'WeCode');
+  const deadlineFormat = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
+    day: '2-digit', month: '2-digit', year: 'numeric'
+  });
+  let deadlineTimer;
   let cached;
   // Restore a remembered session in parallel with the Portal shell, without delaying the home page.
   let startup = window.uitWecode && location.pathname === '/trang-chu'
@@ -34,16 +39,25 @@
     return el;
   }
 
-  function assignmentRow({ id, name, total, remaining }) {
+  function assignmentRow({ id, name, total, remaining, deadline }, now) {
     const row = element('details', 'cd-wecode-item');
     row.dataset.id = id;
     const summary = document.createElement('summary');
+    const title = element('span', 'cd-wecode-name', name);
+    if (Number.isFinite(deadline)) {
+      const meta = element('span', 'cd-wecode-deadline');
+      const time = element('time', '', 'Hạn nộp ' + deadlineFormat.format(deadline));
+      time.dateTime = new Date(deadline).toISOString();
+      meta.append(time);
+      if (deadline <= now) meta.append(element('span', 'cd-wecode-late', 'Quá hạn'));
+      title.append(meta);
+    }
     const progress = document.createElement('progress');
     progress.max = total;
     progress.value = total - remaining.length;
     progress.setAttribute('aria-label', 'Số bài đã giải');
     summary.append(
-      element('span', 'cd-wecode-name', name),
+      title,
       progress,
       element('span', 'cd-wecode-count', 'Còn ' + remaining.length + '/' + total + ' bài'),
       window.__createLucideIcon('chevron-down', { width: 17, height: 17 })
@@ -73,7 +87,7 @@
     const parts = [];
     if (pending) parts.push(pending + ' bài chưa giải trong ' + items.length + ' assignment');
     if (failed) parts.push('Chưa đọc được ' + failed + ' assignment');
-    return parts.join(' · ') || 'Đã hoàn thành tất cả bài tập.';
+    return parts.join(' · ') || 'Hiện không có bài tập nào cần nộp.';
   }
 
   window.__mountWecode = (root) => {
@@ -85,6 +99,18 @@
     launch.onclick = () => open('assignments');
 
     let refreshPending = false;
+    // Check the submission form again at the deadline before showing a late badge.
+    function scheduleDeadlineCheck(deadline) {
+      clearTimeout(deadlineTimer);
+      if (!Number.isFinite(deadline)) return;
+      const delay = deadline - Date.now();
+      deadlineTimer = setTimeout(() => {
+        if (!root.isConnected) return;
+        if (Date.now() < deadline) return scheduleDeadlineCheck(deadline);
+        return update(true);
+      }, Math.min(delay, 2147483647));
+    }
+
     async function update(force = false) {
       if (force) {
         cached = null;
@@ -111,22 +137,26 @@
         refreshPending = false;
         return update(true);
       }
+      const now = Date.now();
+      const items = result.items || [];
+      const nextDeadline = Math.min(...items.map(item => item.deadline).filter(d => d > now));
+      scheduleDeadlineCheck(nextDeadline);
       if (!result.error && !result.failed && cached?.result !== result) {
-        cached = { result, expires: Date.now() + 60000 };
+        cached = { result, expires: Math.min(now + 60000, nextDeadline) };
       }
       const connect = result.error === 'login';
       launch.querySelector('span').textContent = connect ? 'Kết nối và ghi nhớ' : 'Mở WeCode';
       launch.onclick = () => window.__openInWebview(base + 'assignments', 'WeCode', connect);
       status.textContent = describe(result);
       const expanded = new Set([...list.querySelectorAll('details[open]')].map(row => row.dataset.id));
-      list.replaceChildren(...(result.items || []).map(item => {
-        const row = assignmentRow(item);
+      list.replaceChildren(...items.map(item => {
+        const row = assignmentRow(item, now);
         row.open = expanded.has(row.dataset.id);
         return row;
       }));
     }
 
     refresh.onclick = window.__refreshWecode = () => update(true);
-    update();
+    return update();
   };
 })();
