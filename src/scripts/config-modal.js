@@ -1525,15 +1525,11 @@
     if (titlebar) titlebar.classList.remove('is-compact-search-open');
     document.getElementById('cd-search-toggle-btn')?.setAttribute('aria-expanded', 'false');
 
-    const themeDropdown = document.getElementById('cd-theme-dropdown');
-    if (themeDropdown) themeDropdown.hidden = true;
+    document.getElementById('cd-theme-dropdown')?.classList.remove('is-open');
     document.getElementById('cd-import-theme-btn')?.setAttribute('aria-expanded', 'false');
 
-    const moreDropdown = document.getElementById('cd-more-dropdown');
-    if (moreDropdown) moreDropdown.hidden = true;
-    document.getElementById('cd-more-menu-btn')?.setAttribute('aria-expanded', 'false');
-
     requestAnimationFrame(() => {
+      if (overlay.hidden) return;
       overlay.__recomputeSectionOffsets?.();
       overlay.__syncActiveTabFromScroll?.();
       overlay.__updateConfigScrollbar?.();
@@ -1654,9 +1650,10 @@
     lockHoverReveal(1500);
   });
 
+  // Listen on the window only. Moving focus between controls must not change the capture lock.
   window.addEventListener('blur', () => {
     lockHoverReveal(2000);
-  }, true);
+  });
 
   window.addEventListener('focus', () => {
     captureLocked = false;
@@ -1670,7 +1667,7 @@
         .catch(() => {});
     }
     syncBodyPrivacyClasses();
-  }, true);
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
