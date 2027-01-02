@@ -3088,48 +3088,6 @@
 
   window.__syncRailUserAvatar = syncRailUserAvatar;
 
-  // Boss Key listener — nhấn nhanh N lần để tắt toàn bộ chế độ giải trí
-  (() => {
-    let pressCount = 0;
-    let pressTimer = null;
-    const PRESS_WINDOW_MS = 600;
-
-    const triggerBossMode = () => {
-      window.__uitConfig?.setFunBossModeActive?.(true);
-      window.__uitConfig?.syncBodyPrivacyClasses?.();
-      window.__syncGradeLootboxButton?.();
-      window.__syncNoClassConfettiSetting?.(false);
-      window.__uitConfig?.syncBossModeRestoreBtn?.();
-    };
-
-    const handleBossKey = (e) => {
-      if (!window.__uitConfig?.isFunBossModeEnabled?.()) return;
-      if (window.__uitConfig?.isFunBossModeActive?.()) return;
-      const targetKey = window.__uitConfig?.getFunBossKey?.() ?? 'Escape';
-      if (e.key !== targetKey) { pressCount = 0; clearTimeout(pressTimer); return; }
-      // Bỏ qua khi đang ghi phím trong settings
-      if (document.querySelector('#cd-cfg-fun-boss-key-btn[data-recording]')) return;
-      pressCount += 1;
-      clearTimeout(pressTimer);
-      const needed = window.__uitConfig?.getFunBossKeyCount?.() ?? 2;
-      if (pressCount >= needed) {
-        pressCount = 0;
-        triggerBossMode();
-      } else {
-        pressTimer = setTimeout(() => { pressCount = 0; }, PRESS_WINDOW_MS);
-      }
-    };
-
-    window.__syncBossKeyListener = () => {
-      // Listener luôn gắn 1 lần — handleBossKey tự kiểm tra enabled/active
-    };
-
-    if (!window.__cdBossKeyBound) {
-      window.__cdBossKeyBound = true;
-      document.addEventListener('keydown', handleBossKey, true);
-    }
-  })();
-
   const applyProfile = (profile) => {    if (!profile) return;
     cachedProfile = profile;
     profileFetchSettled = true;

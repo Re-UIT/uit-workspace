@@ -2,7 +2,6 @@
   if (window.__uitGradeLootboxInitialized) return;
   window.__uitGradeLootboxInitialized = true;
 
-  const STORAGE_KEY_ENABLED = 'uit_cfg_fun_lootbox';
   const STORAGE_KEY_LENS_MODE = 'uit_cfg_fun_lootbox_lens';
   const STORAGE_KEY_SOUND = 'uit_cfg_fun_lootbox_sound';
   const STORAGE_KEY_SAVED_DATA = 'uit_grade_lootbox_saved_data_v1';
@@ -41,12 +40,7 @@
   let activeLensController = null;
   let activeReelTiles = [];
 
-  const isFeatureEnabled = () => {
-    const stored = localStorage.getItem(STORAGE_KEY_ENABLED);
-    if (stored === '1') return true;
-    if (stored === '0') return false;
-    return Boolean(window.__UIT_DEFAULT_SETTINGS__?.experimental?.funLootbox);
-  };
+  const isFeatureEnabled = () => window.__uitConfig.isFunLootboxActive();
 
   const isSoundEnabled = () => localStorage.getItem(STORAGE_KEY_SOUND) !== '0';
 
@@ -557,6 +551,14 @@
 
   const syncTriggerButtonVisibility = () => {
     const enabled = isFeatureEnabled();
+    if (!enabled) {
+      closeLootboxModal();
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        cachedNoiseBuffer = null;
+      }
+    }
     document.body?.classList.toggle('cd-fun-lootbox-enabled', enabled);
     const btn = document.getElementById('cd-grade-lootbox-trigger-btn');
     if (btn) {
@@ -1277,6 +1279,7 @@
   };
 
   const openLootboxModal = async () => {
+    if (!isFeatureEnabled()) return;
     const overlay = ensureLootboxModalMounted();
     if (!overlay) return;
     stopActiveAnimation();

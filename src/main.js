@@ -126,7 +126,9 @@ function readDefaultSettings() {
     experimental: {
       funLootbox: false,
       funLootboxLens: 'shader',
-      funNoClassConfetti: false
+      funNoClassConfetti: false,
+      funBossMode: false,
+      funBossShortcut: ['Esc', 'Esc']
     }
   };
 
@@ -170,7 +172,9 @@ function readDefaultSettings() {
       experimental: {
         funLootbox: Boolean(parsed.experimental?.funLootbox),
         funLootboxLens,
-        funNoClassConfetti: Boolean(parsed.experimental?.funNoClassConfetti)
+        funNoClassConfetti: Boolean(parsed.experimental?.funNoClassConfetti),
+        funBossMode: Boolean(parsed.experimental?.funBossMode),
+        funBossShortcut: parsed.experimental?.funBossShortcut ?? fallback.experimental.funBossShortcut
       }
     };
   } catch (err) {
@@ -808,6 +812,7 @@ const LUCIDE_ICON_MAP = {
   'exclamation-mark': lucide.ExclamationMark,
   'arrow-up-right': lucide.ArrowUpRight,
   'arrow-right': lucide.ArrowRight,
+  plus: lucide.Plus,
   'arrow-left-right': lucide.ArrowLeftRight,
   'mail-send': lucide.MailSend,
   'volume-2': lucide.Volume2,

@@ -25,7 +25,6 @@
     "funLootboxLens": "shader",
     "funNoClassConfetti": false,
     "funBossMode": false,
-    "funBossKey": "Escape",
-    "funBossKeyCount": 2
+    "funBossShortcut": ["Esc", "Esc"]
   }
 }

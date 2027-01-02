@@ -341,7 +341,7 @@
               <div class="cd-config-item-info">
                 <label class="cd-config-item-label" for="cd-cfg-fun-boss-mode">Phím tắt "thoát hiểm"</label>
                 <p class="cd-config-item-desc">
-                  Nhấn nhanh một phím nhiều lần để tắt toàn bộ chế độ giải trí tức thì. Có thể khôi phục lại bất cứ lúc nào.
+                  Dùng phím tắt để tắt ngay toàn bộ hiệu ứng giải trí. Bạn có thể khôi phục bất cứ lúc nào.
                 </p>
               </div>
               <label class="cd-switch">
@@ -352,32 +352,31 @@
 
             <div id="cd-cfg-fun-boss-key-box" class="cd-config-subpanel" hidden>
               <div class="cd-config-subrow">
-                <div class="cd-config-subinfo">
-                  <label class="cd-config-subtitle" for="cd-cfg-fun-boss-key-count">Số lần nhấn</label>
-                  <span class="cd-config-subdesc">Nhấn bao nhiêu lần liên tiếp để kích hoạt.</span>
-                </div>
-                <select id="cd-cfg-fun-boss-key-count" class="cd-config-select">
-                  <option value="2">2 lần</option>
-                  <option value="3">3 lần</option>
-                  <option value="4">4 lần</option>
-                </select>
-              </div>
-              <div class="cd-config-subrow">
-                <div class="cd-config-subinfo">
-                  <label class="cd-config-subtitle">Phím kích hoạt</label>
-                  <span class="cd-config-subdesc">Nhấn nút để ghi lại phím mới.</span>
-                </div>
-                <button type="button" id="cd-cfg-fun-boss-key-btn" class="cd-config-btn">ESC</button>
-              </div>
-              <div class="cd-config-subpanel-actions">
-                <button type="button" id="cd-cfg-fun-boss-restore-btn" class="cd-config-btn" disabled>
-                  Chưa kích hoạt lần nào
+                <div id="cd-boss-current" class="cd-boss-keys" role="group" aria-label="Phím tắt hiện tại"></div>
+                <button type="button" id="cd-cfg-fun-boss-key-btn" class="cd-config-btn" aria-haspopup="dialog">
+                  Thay đổi phím tắt
                 </button>
               </div>
             </div>
+            <button type="button" id="cd-cfg-fun-boss-restore-btn" class="cd-config-btn" hidden>
+              Khôi phục chế độ giải trí
+            </button>
           </section>
         </div>
       </div>
     </div>
+    <dialog id="cd-boss-dialog" aria-labelledby="cd-boss-title" aria-describedby="cd-boss-hint">
+      <h3 id="cd-boss-title">Thay đổi phím tắt thoát hiểm</h3>
+      <p id="cd-boss-hint" class="cd-config-item-desc">
+        Nhấn tổ hợp hoặc chuỗi phím bạn muốn dùng.
+      </p>
+      <div id="cd-boss-draft" class="cd-boss-keys" aria-live="polite" tabindex="-1" autofocus></div>
+      <div class="cd-boss-actions">
+        <button type="button" id="cd-boss-clear" class="cd-config-btn" disabled>Ghi lại từ đầu</button>
+        <button type="button" id="cd-boss-undo" class="cd-config-btn" disabled>Hoàn tác</button>
+        <button type="button" id="cd-boss-cancel" class="cd-config-btn">Hủy</button>
+        <button type="button" id="cd-boss-save" class="cd-config-btn cd-config-btn-primary" disabled>Xác nhận</button>
+      </div>
+    </dialog>
   </div>
 </div>

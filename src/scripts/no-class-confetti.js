@@ -2,7 +2,6 @@
   if (window.__uitNoClassConfettiInitialized) return;
   window.__uitNoClassConfettiInitialized = true;
 
-  const STORAGE_KEY = 'uit_cfg_fun_no_class_confetti';
   const TITLEBAR_HEIGHT = 36;
   const SIDEBAR_WIDTH = 82;
   const MAX_PARTICLES = 260;
@@ -36,12 +35,7 @@
   let modalCloseBurstTimer = null;
   let pendingBurstAfterModal = false;
 
-  const isEnabled = () => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === '1') return true;
-    if (stored === '0') return false;
-    return Boolean(window.__UIT_DEFAULT_SETTINGS__?.experimental?.funNoClassConfetti);
-  };
+  const isEnabled = () => window.__uitConfig.isFunNoClassConfettiActive();
 
   const getNormalizedPath = () => {
     const cleaned = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
@@ -551,9 +545,9 @@
     fireCelebration({ originX, originY });
   };
 
-  window.__syncNoClassConfettiSetting = (enabled, options = {}) => {
+  window.__syncNoClassConfettiSetting = (options = {}) => {
     syncEmptyDayInteractiveHint();
-    if (!enabled) {
+    if (!isEnabled()) {
       pendingBurstAfterModal = false;
       clearPendingTimers();
       destroyCanvas();

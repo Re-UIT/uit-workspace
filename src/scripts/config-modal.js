@@ -13,6 +13,7 @@
     funLootboxLens: 'uit_cfg_fun_lootbox_lens',
     funNoClassConfetti: 'uit_cfg_fun_no_class_confetti',
     funBossMode: 'uit_cfg_fun_boss_mode',
+    funBossShortcut: 'uit_cfg_fun_boss_shortcut',
     funBossKey: 'uit_cfg_fun_boss_key',
     funBossKeyCount: 'uit_cfg_fun_boss_key_count'
   };
@@ -43,10 +44,7 @@
           : 'shader',
         funNoClassConfetti: Boolean(raw?.experimental?.funNoClassConfetti),
         funBossMode: Boolean(raw?.experimental?.funBossMode),
-        funBossKey: raw?.experimental?.funBossKey || 'Escape',
-        funBossKeyCount: Number.isInteger(raw?.experimental?.funBossKeyCount) && raw.experimental.funBossKeyCount >= 2
-          ? raw.experimental.funBossKeyCount
-          : 2
+        funBossShortcut: raw?.experimental?.funBossShortcut ?? ['Esc', 'Esc']
       }
     };
   };
@@ -143,36 +141,131 @@
 
   const setFunBossModeActive = (active) => {
     localStorage.setItem('uit_cfg_fun_boss_active', active ? '1' : '0');
+    syncBodyPrivacyClasses();
+    window.__syncNoClassConfettiSetting?.();
+    window.__syncGradeLootboxButton?.();
+    syncBossModeRestoreBtn();
   };
 
-  const getFunBossKey = () => {
-    const stored = localStorage.getItem(STORAGE_KEYS.funBossKey);
-    return stored || getDefaultSettings().experimental.funBossKey;
-  };
-
-  const getFunBossKeyCount = () => {
-    const stored = parseInt(localStorage.getItem(STORAGE_KEYS.funBossKeyCount), 10);
-    return (Number.isInteger(stored) && stored >= 2) ? stored : getDefaultSettings().experimental.funBossKeyCount;
-  };
-
-  // Tính năng giải trí chỉ active khi được bật VÀ boss mode không đang kích hoạt
   const isFunLootboxActive = () => isFunLootboxEnabled() && !isFunBossModeActive();
   const isFunNoClassConfettiActive = () => isFunNoClassConfettiEnabled() && !isFunBossModeActive();
 
-  const BOSS_KEY_LABELS = {
-    Escape: 'ESC', ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', Delete: 'Del',
-    F1:'F1',F2:'F2',F3:'F3',F4:'F4',F5:'F5',F6:'F6',F7:'F7',F8:'F8',F9:'F9',F10:'F10',F11:'F11',F12:'F12'
-  };
-  const formatBossKeyLabel = (key) => BOSS_KEY_LABELS[key] || (key.length === 1 ? key.toUpperCase() : key);
-
   const syncBossModeRestoreBtn = () => {
     const btn = document.getElementById('cd-cfg-fun-boss-restore-btn');
-    if (!btn) return;
-    const active = isFunBossModeActive();
-    btn.disabled = !active;
-    btn.textContent = active ? 'Khôi phục chế độ giải trí' : 'Chưa kích hoạt lần nào';
+    if (btn) btn.hidden = !isFunBossModeActive();
   };
+
+  const modifiers = { Control: 'ctrlKey', Alt: 'altKey', Shift: 'shiftKey', Meta: 'metaKey' };
+  const keyLabels = {
+    Control: 'Ctrl', Escape: 'Esc', ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓',
+    ArrowLeft: '←', ArrowRight: '→', Backspace: '⌫', Delete: 'Del'
+  };
+  const keyLabel = key => keyLabels[key] || (key.length === 1 ? key.toUpperCase() : key);
+
+  const readBossShortcut = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.funBossShortcut));
+      if (Array.isArray(saved) && saved.length && saved.every(key => typeof key === 'string' && key)) return saved;
+    } catch {}
+    // Keep shortcuts from versions that stored one key and a repeat count.
+    const key = localStorage.getItem(STORAGE_KEYS.funBossKey);
+    const count = Number(localStorage.getItem(STORAGE_KEYS.funBossKeyCount));
+    if (key || count) return Array([2, 3, 4].includes(count) ? count : 2).fill(keyLabel(key || 'Escape'));
+    return getDefaultSettings().experimental.funBossShortcut;
+  };
+
+  let bossShortcut = readBossShortcut();
+  let shortcutDraft = null;
+  let pendingModifiers = '';
+  let matchedSteps = 0;
+  let lastStepAt = 0;
+
+  const renderShortcut = (target, steps) => {
+    target.replaceChildren();
+    steps.forEach((step, index) => {
+      if (index) target.append(window.__createLucideIcon('arrow-right', { width: 18, height: 18 }));
+      step.split(' + ').forEach((key, i) => {
+        if (i) target.append(window.__createLucideIcon('plus', { width: 16, height: 16 }));
+        const cap = document.createElement('kbd');
+        cap.textContent = key;
+        target.append(cap);
+      });
+    });
+  };
+
+  const updateShortcutDraft = () => {
+    const output = document.getElementById('cd-boss-draft');
+    const steps = pendingModifiers ? [...shortcutDraft, pendingModifiers] : shortcutDraft;
+    renderShortcut(output, steps);
+    if (!steps.length) output.textContent = 'Đang chờ bạn nhấn phím…';
+    output.scrollTop = output.scrollHeight;
+    document.getElementById('cd-boss-clear').disabled = !steps.length;
+    document.getElementById('cd-boss-undo').disabled = !steps.length;
+    document.getElementById('cd-boss-save').disabled = !shortcutDraft.length || !!pendingModifiers;
+  };
+
+  const resetShortcutInput = () => {
+    pendingModifiers = '';
+    matchedSteps = 0;
+    if (shortcutDraft) updateShortcutDraft();
+  };
+
+  const closeShortcutDialog = () => {
+    shortcutDraft = null;
+    resetShortcutInput();
+    document.getElementById('cd-boss-dialog')?.close();
+    document.getElementById('cd-boss-draft')?.replaceChildren();
+  };
+
+  // Record and match the same normalized steps, e.g. ["Ctrl + Shift + K", "Esc"].
+  const handleShortcutKey = (event) => {
+    if (shortcutDraft && !document.getElementById('cd-boss-dialog')?.open) closeShortcutDialog();
+    if (shortcutDraft) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    } else if (!window.__uitShellInitialized || !isFunBossModeEnabled() || isFunBossModeActive()) {
+      return;
+    }
+    if (event.repeat || event.isComposing || event.key === 'Unidentified') return;
+    const isModifier = Object.hasOwn(modifiers, event.key);
+    let step;
+    if (event.type === 'keyup') {
+      // A modifier pressed and released on its own is also a valid shortcut.
+      if (!isModifier || !pendingModifiers) return;
+      step = pendingModifiers;
+    } else {
+      const keys = Object.keys(modifiers).filter(key => event[modifiers[key]] || key === event.key);
+      if (isModifier) {
+        pendingModifiers = keys.map(keyLabel).join(' + ');
+        if (shortcutDraft) updateShortcutDraft();
+        return;
+      }
+      step = [...keys, event.key].map(keyLabel).join(' + ');
+    }
+    pendingModifiers = '';
+    if (shortcutDraft) {
+      shortcutDraft.push(step);
+      updateShortcutDraft();
+      return;
+    }
+
+    const now = performance.now();
+    if (now - lastStepAt > 1000 || step !== bossShortcut[matchedSteps]) matchedSteps = 0;
+    lastStepAt = now;
+    if (step !== bossShortcut[matchedSteps]) return;
+    matchedSteps++;
+    if (matchedSteps === bossShortcut.length) {
+      matchedSteps = 0;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setFunBossModeActive(true);
+    }
+  };
+  window.addEventListener('keydown', handleShortcutKey, true);
+  window.addEventListener('keyup', handleShortcutKey, true);
+  window.addEventListener('blur', resetShortcutInput);
+
+
   const isContentProtectionEnabled = () => {
     const stored = localStorage.getItem(STORAGE_KEYS.contentProtection);
     if (stored === null) {
@@ -876,56 +969,50 @@
             preview: true
           }
         : { preview: true };
-      window.__syncNoClassConfettiSetting?.(enabled, origin);
+      window.__syncNoClassConfettiSetting?.(origin);
     });
 
-    // Boss Key bindings
     const bossModeInput = document.getElementById('cd-cfg-fun-boss-mode');
-    const bossKeyBtn = document.getElementById('cd-cfg-fun-boss-key-btn');
-    const bossKeyCountSelect = document.getElementById('cd-cfg-fun-boss-key-count');
-    const bossRestoreBtn = document.getElementById('cd-cfg-fun-boss-restore-btn');
-
-    bossModeInput?.addEventListener('change', () => {
+    const shortcutDialog = document.getElementById('cd-boss-dialog');
+    const shortcutBtn = document.getElementById('cd-cfg-fun-boss-key-btn');
+    const clearDraft = () => {
+      shortcutDraft = [];
+      resetShortcutInput();
+      document.getElementById('cd-boss-draft').focus();
+    };
+    bossModeInput.addEventListener('change', () => {
       localStorage.setItem(STORAGE_KEYS.funBossMode, bossModeInput.checked ? '1' : '0');
-      const bossKeyBox = document.getElementById('cd-cfg-fun-boss-key-box');
-      if (bossKeyBox) bossKeyBox.hidden = !bossModeInput.checked;
-      syncBodyPrivacyClasses();
-      window.__syncBossKeyListener?.();
+      document.getElementById('cd-cfg-fun-boss-key-box').hidden = !bossModeInput.checked;
+      resetShortcutInput();
       recomputeSectionOffsets();
     });
-
-    bossKeyBtn?.addEventListener('click', () => {
-      bossKeyBtn.textContent = 'Nhấn phím bất kỳ...';
-      bossKeyBtn.classList.add('is-recording');
-      bossKeyBtn.dataset.recording = '1';
-      const onKey = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const key = e.key;
-        // Bỏ qua modifier đơn thuần
-        if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) return;
-        localStorage.setItem(STORAGE_KEYS.funBossKey, key);
-        bossKeyBtn.textContent = formatBossKeyLabel(key);
-        bossKeyBtn.classList.remove('is-recording');
-        delete bossKeyBtn.dataset.recording;
-        window.removeEventListener('keydown', onKey, true);
-        window.__syncBossKeyListener?.();
-      };
-      window.addEventListener('keydown', onKey, true);
+    shortcutBtn.addEventListener('click', () => {
+      clearDraft();
+      shortcutDialog.showModal();
     });
-
-    bossKeyCountSelect?.addEventListener('change', () => {
-      const count = parseInt(bossKeyCountSelect.value, 10);
-      if (count >= 2) localStorage.setItem(STORAGE_KEYS.funBossKeyCount, String(count));
+    document.getElementById('cd-boss-clear').addEventListener('click', clearDraft);
+    document.getElementById('cd-boss-undo').addEventListener('click', () => {
+      const step = pendingModifiers || shortcutDraft.pop();
+      if (!step) return;
+      const remaining = step.split(' + ').slice(0, -1).join(' + ');
+      if (pendingModifiers) pendingModifiers = remaining;
+      else if (remaining) shortcutDraft.push(remaining);
+      updateShortcutDraft();
     });
-
-    bossRestoreBtn?.addEventListener('click', () => {
-      setFunBossModeActive(false);
-      syncBodyPrivacyClasses();
-      window.__syncGradeLootboxButton?.();
-      window.__syncNoClassConfettiSetting?.(isFunNoClassConfettiEnabled());
-      syncBossModeRestoreBtn();
+    document.getElementById('cd-boss-cancel').addEventListener('click', closeShortcutDialog);
+    document.getElementById('cd-boss-save').addEventListener('click', () => {
+      if (!shortcutDraft?.length || pendingModifiers) return;
+      localStorage.setItem(STORAGE_KEYS.funBossShortcut, JSON.stringify(shortcutDraft));
+      localStorage.removeItem(STORAGE_KEYS.funBossKey);
+      localStorage.removeItem(STORAGE_KEYS.funBossKeyCount);
+      bossShortcut = shortcutDraft;
+      renderShortcut(document.getElementById('cd-boss-current'), bossShortcut);
+      closeShortcutDialog();
+      recomputeSectionOffsets();
     });
+    shortcutDialog.addEventListener('cancel', event => event.preventDefault());
+    document.getElementById('cd-cfg-fun-boss-restore-btn').addEventListener('click', () => setFunBossModeActive(false));
+
 
     let programmaticTargetId = '';
     let programmaticTimer = null;
@@ -1327,7 +1414,7 @@
         syncNativeContentProtection(isContentProtectionEnabled());
         refreshProfileView();
         window.__syncGradeLootboxButton?.();
-        window.__syncNoClassConfettiSetting?.(isFunNoClassConfettiEnabled());
+        window.__syncNoClassConfettiSetting?.();
         await syncModalValues();
 
         if (restartBanner && initialHardwareAccel !== null && res?.appConfig) {
@@ -1380,13 +1467,11 @@
 
     const bossModeInput = document.getElementById('cd-cfg-fun-boss-mode');
     const bossKeyBox = document.getElementById('cd-cfg-fun-boss-key-box');
-    const bossKeyBtn = document.getElementById('cd-cfg-fun-boss-key-btn');
-    const bossKeyCountSelect = document.getElementById('cd-cfg-fun-boss-key-count');
     const bossModeEnabled = isFunBossModeEnabled();
     if (bossModeInput) bossModeInput.checked = bossModeEnabled;
     if (bossKeyBox) bossKeyBox.hidden = !bossModeEnabled;
-    if (bossKeyBtn) bossKeyBtn.textContent = formatBossKeyLabel(getFunBossKey());
-    if (bossKeyCountSelect) bossKeyCountSelect.value = String(getFunBossKeyCount());
+    bossShortcut = readBossShortcut();
+    renderShortcut(document.getElementById('cd-boss-current'), bossShortcut);
     syncBossModeRestoreBtn();
     syncAnonLockState();
 
@@ -1471,6 +1556,7 @@
   };
 
   const closeConfigModal = () => {
+    if (shortcutDraft) closeShortcutDialog();
     const overlay = document.getElementById('cd-config-modal-overlay');
     if (overlay) {
       overlay.__hideConfigScrollbar?.();
@@ -1498,9 +1584,6 @@
     isFunBossModeEnabled,
     isFunBossModeActive,
     setFunBossModeActive,
-    getFunBossKey,
-    getFunBossKeyCount,
-    syncBossModeRestoreBtn,
     setCaptureDetected: (capturing) => {
       hasNativeCaptureBridge = true;
       externalCaptureDetected = Boolean(capturing);
