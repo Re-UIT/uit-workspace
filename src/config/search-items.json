@@ -87,9 +87,16 @@
         {
             "title": "Lịch sinh hoạt lớp",
             "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
-            "href": "/sinh-vien/tkb",
+            "href": "/sinh-vien/lich-sinh-hoat",
             "tabMatch": "Sinh hoạt lớp",
             "keywords": ["hoat dong sinh hoat", "lich sinh hoat"]
+        },
+        {
+            "title": "Sinh hoạt lớp",
+            "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
+            "href": "/sinh-vien/lich-sinh-hoat",
+            "tabMatch": "Sinh hoạt lớp",
+            "keywords": ["hop lop", "diem danh lop"]
         },
         {
             "title": "Lịch sinh hoạt đoàn",
@@ -99,10 +106,10 @@
             "keywords": ["hoat dong sinh hoat", "lich sinh hoat"]
         },
         {
-            "title": "Lịch gặp CVHT",
+            "title": "Lịch gặp cố vấn học tập",
             "sub": "Hoạt động sinh hoạt > Lịch sinh hoạt",
-            "href": "/sinh-vien/tkb",
-            "tabMatch": "CVHT",
+            "href": "/sinh-vien/lich-sinh-hoat",
+            "tabMatch": "Cố vấn học tập",
             "keywords": ["hoat dong sinh hoat", "lich gap mat cvht", "lich sinh hoat", "co van hoc tap"]
         },
         {

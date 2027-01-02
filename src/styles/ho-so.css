@@ -22,7 +22,7 @@ body.with-custom-shell.route-sinh-vien-ho-so #main-content > div > div:first-chi
   display: none !important;
 }
 
-body.with-custom-shell.route-sinh-vien-ho-so #main-content [data-cd-hoso-header="1"] > :not(#cd-hoso-breadcrumb):not(#cd-hoso-header-row),
+body.with-custom-shell.route-sinh-vien-ho-so #main-content [data-cd-hoso-header="1"] > :not(#cd-hoso-header-row),
 body.with-custom-shell.route-sinh-vien-ho-so #main-content [data-cd-hoso-header="1"] [data-cd-hoso-hidden="1"] {
   display: none !important;
 }

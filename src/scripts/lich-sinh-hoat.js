@@ -1,114 +1,183 @@
 (() => {
-  const semesterName = option => option.value === '3' ? 'Học kỳ hè' : option.label;
-  const yearName = option => option.label.replace(/\s*[–-]\s*/, ' - ');
-  const options = select => [...select.options].filter(option => option.value && !option.disabled);
-  const chevron = () => window.__createLucideIcon('chevron-down', { width: 17, height: 17 });
-
-  function choice(label, selected, onClick) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'cd-choice-option';
-    button.textContent = label;
-    button.classList.toggle('is-active', selected);
-    button.setAttribute('aria-pressed', String(selected));
-    button.onclick = onClick;
-    return button;
-  }
-
-  function setSelection(select, value) {
-    if (select.value === value) return;
-    select.value = value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function mount(card, semester, year, apply) {
-    const root = document.createElement('div');
-    root.id = 'cd-lsh-filter';
-    root.innerHTML = `
-      <button type="button" class="cd-lsh-trigger" popovertarget="cd-lsh-menu">
-        <span></span><span></span>
-      </button>
-      <div id="cd-lsh-menu" popover="auto" role="group" aria-label="Lọc lịch sinh hoạt">
-        <details>
-          <summary class="cd-choice-option"><span></span></summary>
-          <div class="cd-lsh-years"></div>
-        </details>
-        <div class="cd-lsh-semesters"></div>
-      </div>`;
-    const trigger = root.querySelector('.cd-lsh-trigger');
-    const menu = root.querySelector('#cd-lsh-menu');
-    const yearPicker = menu.querySelector('details');
-    const yearTitle = yearPicker.querySelector('summary');
-    const years = menu.querySelector('.cd-lsh-years');
-    const terms = menu.querySelector('.cd-lsh-semesters');
-    trigger.append(chevron());
-    yearTitle.append(chevron());
-
-    // Keep the year provisional until a semester is chosen. Dismissing cancels it.
-    menu.addEventListener('beforetoggle', event => {
-      if (event.newState !== 'open') return;
-      yearPicker.open = false;
-      let pendingYear = year.selectedOptions[0];
-      const showYears = () => {
-        yearTitle.firstElementChild.textContent = 'Năm học ' + yearName(pendingYear);
-        years.replaceChildren(...options(year).map(option =>
-          choice(yearName(option), option === pendingYear, () => {
-            pendingYear = option;
-            showYears();
-            yearPicker.open = false;
-            yearTitle.focus();
-          })
-        ));
-      };
-      if (!yearPicker.hidden) showYears();
-      terms.replaceChildren(...options(semester).map(option =>
-        choice(semesterName(option), option.selected, () => {
-          menu.hidePopover();
-          trigger.focus();
-          if (year.value === pendingYear.value && semester.value === option.value) return;
-          setSelection(year, pendingYear.value);
-          setSelection(semester, option.value);
-          // Allow the portal's change handlers to commit both values before applying.
-          requestAnimationFrame(() => {
-            if (!root.isConnected || !apply.isConnected) return;
-            apply.click();
-            syncLabel();
-          });
-        })
-      ));
-    });
-
-    function syncLabel() {
-      const labels = [semesterName(semester.selectedOptions[0]), yearName(year.selectedOptions[0])];
-      labels.forEach((label, index) => {
-        if (trigger.children[index].textContent !== label) trigger.children[index].textContent = label;
-      });
-      trigger.disabled = semester.disabled || apply.disabled;
+  function expandAdvisorLabels() {
+    const labels = document.querySelectorAll(
+      'main header p, main [role="tab"][id$="-trigger-advisor"], main [role="tabpanel"][id$="-content-advisor"] :is(h2, h3, p, th)'
+    );
+    for (const label of labels) {
+      const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.data.includes('CVHT')) continue;
+        node.data = node.data.replace(/\bCVHT\b/g, (_, offset, text) =>
+          text.slice(0, offset).trim() ? 'cố vấn học tập' : 'Cố vấn học tập'
+        );
+      }
     }
-
-    card.before(root);
-    return { root, semester, year, apply, yearPicker, syncLabel };
   }
 
-  let mounted;
-  window.__syncLichSinhHoatFilter = (cohort) => {
-    const semester = document.querySelector('main#main-content select[aria-label="Chọn học kỳ"]');
-    const card = semester?.closest('.bg-card');
-    const year = card?.querySelector('select[aria-label="Chọn năm học"]');
-    const apply = card && [...card.querySelectorAll('button')].find(btn => btn.textContent.trim() === 'Áp dụng');
-    if (!apply || !semester.value || !year?.value) {
-      mounted?.root.remove();
-      mounted = null;
+  function meetingLink(label) {
+    const link = document.createElement('a');
+    link.href = '/sinh-vien/hop-lop';
+    link.textContent = label;
+    link.append(window.__createLucideIcon('arrow-up-right', { width: 14, height: 14 }));
+    return link;
+  }
+
+  function attendance(meeting) {
+    const badge = document.createElement('span');
+    if (meeting.toiVang != null) {
+      badge.className = 'cd-lsh-absent';
+      badge.textContent = meeting.toiVang === 'P' ? 'Vắng có phép' :
+        meeting.toiVang === 'K' ? 'Vắng không phép' : 'Vắng';
+    } else if (meeting.daChot || meeting.daDiemDanh) {
+      badge.className = 'cd-lsh-present';
+      badge.textContent = 'Có mặt';
+    } else {
+      badge.textContent = 'Chưa điểm danh';
+    }
+    return badge;
+  }
+
+  function meetingTimes({ ngay, gio }) {
+    // Portal uses dd/mm/yyyy and local time in Vietnam, regardless of the device time zone.
+    const date = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(ngay?.trim());
+    if (!date) return null;
+    const [, day, month, year] = date;
+    const midnight = Date.UTC(year, month - 1, day);
+    const check = new Date(midnight);
+    if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== Number(day)) return null;
+    const base = midnight - 7 * 3600000;
+    const range = /^([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)$/.exec(gio?.trim());
+    if (!range) return { start: base, end: base + 86400000, dateOnly: true };
+    const [, h1, m1, h2, m2] = range.map(Number);
+    const start = base + (h1 * 60 + m1) * 60000;
+    let end = base + (h2 * 60 + m2) * 60000;
+    if (end < start) end += 86400000;
+    return { start, end };
+  }
+
+  let statusTimer;
+  function updateStatuses(section, rows) {
+    clearTimeout(statusTimer);
+    if (!section.isConnected) return;
+    const now = Date.now();
+    let next = Infinity;
+    for (const { cell, times } of rows) {
+      let label = '—';
+      if (times && now < times.start) {
+        label = 'Sắp tới';
+        next = Math.min(next, times.start);
+      } else if (times && now < times.end) {
+        if (!times.dateOnly) label = 'Đang diễn ra';
+        next = Math.min(next, times.end);
+      } else if (times) {
+        label = 'Đã qua';
+      }
+      if (cell.textContent !== label) cell.textContent = label;
+    }
+    if (Number.isFinite(next)) {
+      statusTimer = setTimeout(() => updateStatuses(section, rows), Math.min(next - now, 2147483647));
+    }
+  }
+
+  function renderMeetings(section, { meetings, tongVangP, tongVang }) {
+    if (!meetings.length) {
+      section.hidden = true;
       return;
     }
-    if (!mounted?.root.isConnected || mounted.semester !== semester || mounted.year !== year || mounted.apply !== apply) {
-      mounted?.root.remove();
-      mounted = mount(card, semester, year, apply);
+    section.innerHTML = `
+      <div class="cd-lsh-records">
+        <div class="cd-lsh-stats"></div>
+        <table aria-label="Các buổi sinh hoạt lớp">
+          <thead><tr>
+            <th>Ngày</th><th>Giờ</th><th>Phòng</th>
+            <th>Ghi chú</th><th>Trạng thái</th><th>Điểm danh</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="cd-lsh-note">Số buổi vắng sinh hoạt lớp có thể được xem xét khi xét điểm rèn luyện.</p>`;
+    section.querySelector('.cd-lsh-note').prepend(
+      window.__createLucideIcon('circle-alert', { width: 16, height: 16 })
+    );
+    const stats = section.querySelector('.cd-lsh-stats');
+    for (const [label, value] of [
+      ['Số buổi sinh hoạt lớp', meetings.length], ['Vắng có phép', tongVangP], ['Vắng không phép', tongVang]
+    ]) {
+      const stat = document.createElement('span');
+      const count = document.createElement('strong');
+      count.textContent = value ?? '—';
+      stat.append(label, count);
+      stats.append(stat);
     }
-    // The portal offers past and future years even to first-year students.
-    const today = new Date();
-    const academicYear = today.getFullYear() - (today.getMonth() < 8 ? 1 : 0);
-    mounted.yearPicker.hidden = year.disabled || options(year).length < 2 || cohort >= academicYear;
-    mounted.syncLabel();
+    const body = section.querySelector('tbody');
+    const statuses = [];
+    for (const meeting of meetings) {
+      const row = body.insertRow();
+      const note = meeting.loai?.replace(/họp lớp/gi, match => match.startsWith('h') ? 'sinh hoạt lớp' : 'Sinh hoạt lớp');
+      for (const value of [meeting.ngay, meeting.gio, meeting.phong, note]) {
+        row.insertCell().textContent = value || '—';
+      }
+      statuses.push({ cell: row.insertCell(), times: meetingTimes(meeting) });
+      const attendanceCell = row.insertCell();
+      attendanceCell.append(attendance(meeting));
+      if (meeting.coTheDiemDanh || meeting.coTheChot) {
+        attendanceCell.append(meetingLink('Quản lý điểm danh'));
+      }
+    }
+    updateStatuses(section, statuses);
+  }
+
+  // The meetings endpoint returns the entire class record, independent of the schedule filter.
+  async function fetchMeetings() {
+    const response = await fetch('/api/sinh-vien/hop-lop', {
+      cache: 'no-store', signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error('meetings');
+    const { data } = await response.json();
+    if (!Array.isArray(data?.meetings)) throw new Error('meetings');
+    return data;
+  }
+
+  let pendingMeetings;
+  async function loadMeetings(section) {
+    section.textContent = 'Đang tải lịch sinh hoạt lớp…';
+    try {
+      // Hydration can replace the tab panel while the first request is in flight.
+      pendingMeetings ??= fetchMeetings().finally(() => { pendingMeetings = null; });
+      const data = await pendingMeetings;
+      if (section.isConnected) renderMeetings(section, data);
+    } catch {
+      if (!section.isConnected) return;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Thử lại';
+      retry.onclick = () => loadMeetings(section);
+      section.replaceChildren('Không tải được lịch sinh hoạt lớp. ', retry, meetingLink('Xem trên Portal'));
+    }
+  }
+
+  window.__syncClassPanel = () => {
+    expandAdvisorLabels();
+    const panel = document.querySelector('main [role="tabpanel"][id$="-content-class"][data-state="active"]');
+    const previous = document.getElementById('cd-lsh-meetings');
+    if (previous && previous.parentElement !== panel) {
+      clearTimeout(statusTimer);
+      previous.remove();
+    }
+    if (!panel) return;
+
+    const empty = panel.querySelector('.border-dashed');
+    if (empty) {
+      empty.classList.toggle('cd-lsh-empty', empty.querySelector('h3')?.textContent.trim() === 'Không có lịch sinh hoạt lớp');
+    }
+
+    if (previous?.isConnected) {
+      if (panel.lastElementChild !== previous) panel.append(previous);
+      return;
+    }
+    const section = document.createElement('section');
+    section.id = 'cd-lsh-meetings';
+    panel.append(section);
+    loadMeetings(section);
   };
 })();

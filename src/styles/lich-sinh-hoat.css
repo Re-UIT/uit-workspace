@@ -1,116 +1,105 @@
-/* Keep the portal's own controls mounted for its change and apply handlers. */
-#cd-lsh-filter + .bg-card:has(select[aria-label="Chọn học kỳ"]) {
+.route-sinh-vien-lich-sinh-hoat .cd-lsh-empty {
   display: none;
 }
 
-#cd-lsh-filter {
-  width: fit-content;
-  font: 500 14px/1.4 var(--font-sans);
+#cd-lsh-meetings {
+  color: var(--contrast-mid);
+  font: 400 13px/1.5 var(--font-sans);
 }
 
-.cd-lsh-trigger {
-  display: flex;
+:not(.cd-lsh-empty) + #cd-lsh-meetings {
+  margin-top: 22px;
+}
+
+#cd-lsh-meetings :is(a, button) {
+  display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 42px;
-  padding: 0 14px;
-  font: inherit;
-  color: var(--contrast-high);
-  white-space: nowrap;
+  gap: 4px;
+  margin-left: 12px;
+  color: var(--accent-contrast);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#cd-lsh-meetings :is(a, button):hover {
+  text-decoration: underline;
+}
+
+.cd-lsh-records {
+  overflow-x: auto;
   background: var(--fill-2);
   border: 1px solid var(--line-2);
   border-radius: 12px;
-  cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.cd-lsh-trigger span + span {
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line-3);
+.cd-lsh-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 14px 16px;
 }
 
-.cd-lsh-trigger:hover,
-.cd-lsh-trigger:has(+ :popover-open) {
-  background: var(--fill-3);
-  border-color: var(--accent-border);
-}
-
-.cd-lsh-trigger svg {
-  margin-left: 12px;
-}
-
-#cd-lsh-filter svg {
-  color: var(--accent-contrast);
-  transition: transform 0.2s ease;
-}
-
-.cd-lsh-trigger:has(+ :popover-open) svg,
-#cd-lsh-menu details[open] svg {
-  transform: rotate(180deg);
-}
-
-#cd-lsh-menu {
-  inset: auto;
-  position-area: bottom span-right;
-  position-try-fallbacks: flip-block;
-  justify-self: start;
-  box-sizing: border-box;
-  width: anchor-size(width);
-  margin: 8px 0;
-  padding: 0;
+.cd-lsh-stats strong {
+  margin-left: 8px;
+  font-weight: 600;
   color: var(--contrast-high);
-  background: var(--fill-2);
-  border: 1px solid var(--line-2);
-  border-radius: 13px;
-  box-shadow: var(--shadow-dropdown);
 }
 
-#cd-lsh-menu summary {
-  list-style: none;
+.cd-lsh-records table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
-.cd-lsh-years {
-  max-height: 180px;
-  overflow-y: auto;
+.cd-lsh-records :is(th, td) {
+  padding: 11px 14px;
   border-top: 1px solid var(--line-1);
+  white-space: nowrap;
 }
 
-#cd-lsh-menu details:not([hidden]) {
-  border-bottom: 1px solid var(--line-1);
+.cd-lsh-records th {
+  font-weight: 500;
 }
 
-.cd-lsh-semesters {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+.cd-lsh-records td {
+  color: var(--contrast-high);
 }
 
-.cd-lsh-semesters .cd-choice-option {
-  justify-content: center;
-  min-height: 40px;
+.cd-lsh-records td:nth-child(4) {
+  white-space: normal;
+  min-width: 150px;
 }
 
-.cd-lsh-semesters .cd-choice-option:nth-child(2) {
-  border-top: none;
-  border-left: 1px solid var(--line-1);
+.cd-lsh-present,
+.cd-lsh-absent {
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
 }
 
-.cd-lsh-semesters .cd-choice-option:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.cd-lsh-present {
+  background: var(--green-bg);
+  color: var(--green-contrast);
 }
 
-#cd-lsh-filter :focus-visible {
-  outline: 2px solid var(--accent-contrast);
-  outline-offset: -2px;
+.cd-lsh-absent {
+  background: var(--red-bg);
+  color: var(--red-contrast);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #cd-lsh-menu:popover-open {
-    animation: cd-lsh-open 0.18s ease-out;
-  }
+.cd-lsh-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--red-contrast);
+  font-weight: 500;
+}
 
-  @keyframes cd-lsh-open {
-    from { opacity: 0; transform: translateY(-5px); }
-  }
+.cd-lsh-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }

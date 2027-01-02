@@ -889,11 +889,13 @@ const ASSETS = {
   wecodeCss: readAsset('styles/wecode.css'),
   hoSoCss: readAsset('styles/ho-so.css'),
   tkbCss: readAsset('styles/tkb.css'),
+  semesterFilterCss: readAsset('styles/semester-filter.css'),
   lichSinhHoatCss: readAsset('styles/lich-sinh-hoat.css'),
   shellJs: readAssetFromCandidates(['scripts/shell.js', 'src/scripts/shell.js', 'shell.js']),
   trangChuJs: readAsset('scripts/trang-chu.js'),
   wecodeJs: readAsset('scripts/wecode.js'),
   tkbJs: readAsset('scripts/tkb.js'),
+  semesterFilterJs: readAsset('scripts/semester-filter.js'),
   lichSinhHoatJs: readAsset('scripts/lich-sinh-hoat.js'),
   diemRenLuyenHtml: readAsset('layouts/diem-ren-luyen.html'),
   diemRenLuyenCss: readAsset('styles/diem-ren-luyen.css'),
@@ -1298,6 +1300,7 @@ const PORTAL_COMBINED_CSS = hoistCssImports([
   ASSETS.wecodeCss,
   ASSETS.hoSoCss,
   ASSETS.tkbCss,
+  ASSETS.semesterFilterCss,
   ASSETS.lichSinhHoatCss,
   ASSETS.diemRenLuyenCss,
   ASSETS.configModalCss,
@@ -2347,6 +2350,7 @@ function injectCustomUI(webContents) {
       ${getEarlyBootstrapScript(true, themeState)}
       if (!window.__uitShellInitialized) {
         window.__uitShellInitialized = true;
+        ${ASSETS.semesterFilterJs}
         ${ASSETS.lichSinhHoatJs}
         ${ASSETS.shellJs}
         ${ASSETS.wecodeJs}

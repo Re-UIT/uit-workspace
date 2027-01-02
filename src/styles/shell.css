@@ -1686,38 +1686,6 @@ body.with-custom-shell.cd-sidebar-hidden .cd-subnav {
   display: none !important;
 }
 
-.cd-group-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.76rem;
-  line-height: 1.3;
-  color: var(--contrast-mid);
-}
-
-.cd-group-breadcrumb-link {
-  color: var(--contrast-mid);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.cd-group-breadcrumb-link:hover {
-  color: var(--contrast-high);
-}
-
-.cd-group-breadcrumb-sep {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--contrast-low);
-}
-
-.cd-group-breadcrumb-cur {
-  font-weight: 500;
-  color: var(--contrast-high);
-}
-
 .cd-group-header {
   display: flex;
   flex-direction: column;
@@ -1820,7 +1788,7 @@ body.with-custom-shell.has-cd-group-tabs:not(.is-trang-chu) main#main-content {
   padding-top: 14px !important;
 }
 
-body.with-custom-shell.has-cd-group-tabs main#main-content nav[aria-label="Breadcrumb"] {
+body.with-custom-shell main#main-content nav[aria-label="Breadcrumb" i] {
   display: none !important;
 }
 

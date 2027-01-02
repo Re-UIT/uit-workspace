@@ -506,7 +506,6 @@
     'thi-cu': {
       key: 'thi-cu',
       sectionKey: 'hoc-vu',
-      sectionTitle: 'Học vụ',
       title: 'Thi cử',
       subtitle: 'Tra cứu lịch thi, đăng ký hoãn thi, phúc khảo điểm và lịch coi thi.',
       tabs: [
@@ -519,7 +518,6 @@
     'tot-nghiep': {
       key: 'tot-nghiep',
       sectionKey: 'hoc-vu',
-      sectionTitle: 'Học vụ',
       title: 'Tốt nghiệp',
       subtitle: 'Theo dõi khóa luận tốt nghiệp và đăng ký xét tốt nghiệp.',
       firstYearDisabled: true,
@@ -531,7 +529,6 @@
     'nckh': {
       key: 'nckh',
       sectionKey: 'hoc-vu',
-      sectionTitle: 'Học vụ',
       title: 'Nghiên cứu khoa học',
       subtitle: 'Quản lý đề tài nghiên cứu khoa học sinh viên và bài báo khoa học.',
       tabs: [
@@ -542,7 +539,6 @@
     'giay-to-thu-tuc': {
       key: 'giay-to-thu-tuc',
       sectionKey: 'hanh-chinh',
-      sectionTitle: 'Hành chính',
       title: 'Giấy tờ và thủ tục',
       subtitle: 'Đăng ký giấy xác nhận, chứng chỉ, bảng điểm và các thủ tục hành chính sinh viên.',
       tabs: [
@@ -558,7 +554,6 @@
     'tai-chinh': {
       key: 'tai-chinh',
       sectionKey: 'hanh-chinh',
-      sectionTitle: 'Hành chính',
       title: 'Tài chính',
       subtitle: 'Tra cứu học phí, đăng ký gia hạn học phí và thông tin học bổng.',
       tabs: [
@@ -570,7 +565,6 @@
     'y-te-bao-hiem': {
       key: 'y-te-bao-hiem',
       sectionKey: 'hanh-chinh',
-      sectionTitle: 'Hành chính',
       title: 'Y tế và bảo hiểm',
       subtitle: 'Quản lý bảo hiểm y tế, bảo hiểm tai nạn và hồ sơ khám sức khỏe.',
       tabs: [
@@ -1133,23 +1127,6 @@
     if (renderedGroupFilterKey !== group.key || bar.children.length === 0) {
       bar.replaceChildren();
 
-      const breadcrumb = document.createElement('nav');
-      breadcrumb.className = 'cd-group-breadcrumb';
-      breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-      breadcrumb.innerHTML = `
-        <a href="/trang-chu" class="cd-group-breadcrumb-link">Cổng Sinh viên</a>
-        <span class="cd-group-breadcrumb-sep" data-group-icon="chevron-right"></span>
-        <span class="cd-group-breadcrumb-sec">${group.sectionTitle}</span>
-        <span class="cd-group-breadcrumb-sep" data-group-icon="chevron-right"></span>
-        <span class="cd-group-breadcrumb-cur" aria-current="page">${group.title}</span>
-      `;
-
-      breadcrumb.querySelector('.cd-group-breadcrumb-link')?.addEventListener('click', (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        navigateAndSelectTab('/trang-chu', null);
-      });
-
       const header = document.createElement('div');
       header.className = 'cd-group-header';
       const titleEl = document.createElement('h1');
@@ -1200,20 +1177,7 @@
         tablist.appendChild(btn);
       });
 
-      bar.append(breadcrumb, header, tablist);
-
-      bar.querySelectorAll('[data-group-icon]').forEach((slot) => {
-        const iconName = slot.getAttribute('data-group-icon');
-        const isSep = slot.classList.contains('cd-group-breadcrumb-sep');
-        const size = isSep ? 12 : 14;
-        const svg = window.__createLucideIcon?.(iconName, {
-          width: size,
-          height: size,
-          'stroke-width': isSep ? 2 : 1.9
-        });
-        if (svg) slot.appendChild(svg);
-      });
-
+      bar.append(header, tablist);
       renderedGroupFilterKey = group.key;
     }
 
@@ -1504,15 +1468,13 @@
 
   const isFirstYearStudent = () => getStudentYearStatus().isFirstYear;
 
-  const syncActivityFilter = () => {
-    if (isPortalHost && normalizePath(location.pathname) === '/sinh-vien/lich-sinh-hoat') {
-      const id = cachedProfile?.studentId;
-      const cohort = getStudentYearStatus().enrollmentYear ??
-        (/^\d{8}$/.test(id) ? 2000 + Number(id.slice(0, 2)) : null);
-      window.__syncLichSinhHoatFilter(cohort);
-    } else {
-      document.getElementById('cd-lsh-filter')?.remove();
-    }
+  window.__syncPageFilters = () => {
+    const path = isPortalHost ? normalizePath(location.pathname) : '';
+    const id = cachedProfile?.studentId;
+    const cohort = getStudentYearStatus().enrollmentYear ??
+      (/^\d{8}$/.test(id) ? 2000 + Number(id.slice(0, 2)) : null);
+    window.__syncSemesterFilter(path, cohort);
+    if (path === '/sinh-vien/lich-sinh-hoat') window.__syncClassPanel();
   };
 
   const updateFirstYearNavState = () => {
@@ -1677,24 +1639,6 @@
         normalizeText(btn.textContent).includes('ly lich sv')
       ) || headerEl.querySelector('button');
 
-    let breadcrumbNav = headerEl.querySelector('#cd-hoso-breadcrumb');
-    if (!breadcrumbNav) {
-      breadcrumbNav = document.createElement('nav');
-      breadcrumbNav.id = 'cd-hoso-breadcrumb';
-      breadcrumbNav.setAttribute('aria-label', 'Breadcrumb');
-      breadcrumbNav.className = 'flex items-center text-xs text-muted-foreground';
-      breadcrumbNav.innerHTML = `
-        <span class="flex items-center">
-          <a class="hover:text-foreground transition-colors" href="/sinh-vien">Cổng Sinh viên</a>
-        </span>
-        <span class="flex items-center">
-          <i data-lucide="chevron-right" class="mx-1 h-3 w-3"></i>
-          <span aria-current="page" class="text-foreground">Hồ sơ cá nhân</span>
-        </span>
-      `;
-      window.__hydrateLucideIcons?.(breadcrumbNav);
-    }
-
     let headerRow = headerEl.querySelector('#cd-hoso-header-row');
     if (!headerRow) {
       headerRow = document.createElement('div');
@@ -1709,12 +1653,7 @@
       `;
     }
 
-    if (headerEl.firstElementChild !== breadcrumbNav) {
-      headerEl.prepend(breadcrumbNav);
-    }
-    if (breadcrumbNav.nextElementSibling !== headerRow) {
-      breadcrumbNav.after(headerRow);
-    }
+    if (headerEl.firstElementChild !== headerRow) headerEl.prepend(headerRow);
 
     const actionsWrap = headerRow.querySelector('#cd-hoso-actions');
     if (exportBtn && actionsWrap) {
@@ -1735,7 +1674,7 @@
 
     Array.from(headerEl.children).forEach((child) => {
       if (!(child instanceof HTMLElement)) return;
-      if (child === breadcrumbNav || child === headerRow) return;
+      if (child === headerRow) return;
       child.setAttribute('data-cd-hoso-hidden', '1');
       child.hidden = true;
       child.setAttribute('aria-hidden', 'true');
@@ -1819,7 +1758,7 @@
     const observer = new MutationObserver(() => {
       if (tryClickTab()) observer.disconnect();
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     setTimeout(() => observer.disconnect(), 10000);
   };
 
@@ -3208,7 +3147,7 @@
       if (metaEl && typeof effective.meta === 'string') renderProfileMetaPills(metaEl, effective.meta);
       window.__uitConfig?.bindTrangChuAnonEditor?.();
       updateFirstYearNavState();
-      syncActivityFilter();
+      window.__syncPageFilters();
       syncUserTooltipCardContent();
       syncRailUserAvatar();
     }
@@ -3422,7 +3361,7 @@
     const isDrl = isPortalHost && normalizedPath === '/sinh-vien/diem-ren-luyen';
 
     document.documentElement?.classList.toggle('uit-custom-shell', !excluded);
-    syncActivityFilter();
+    window.__syncPageFilters();
     mountTitlebar();
     syncNavHistoryButtons();
     if (!excluded) mountShell();
@@ -3613,7 +3552,7 @@
       );
       if (mainChanged) {
         syncGroupFilterBar(normalizedPath);
-        if (normalizedPath === '/sinh-vien/lich-sinh-hoat') syncActivityFilter();
+        window.__syncPageFilters();
         if (normalizedPath === '/sinh-vien/ho-so') {
           customizeHoSoHeader();
           hideHoSoBhytTab();

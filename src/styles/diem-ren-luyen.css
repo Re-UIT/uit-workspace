@@ -27,24 +27,6 @@
   box-shadow: none !important;
 }
 
-.cd-drl-breadcrumb {
-  color: var(--col-sec-text);
-}
-
-.cd-drl-breadcrumb a {
-  color: var(--col-sec-text);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.cd-drl-breadcrumb a:hover {
-  color: var(--col-head-text);
-}
-
-.cd-drl-breadcrumb span[aria-current="page"] {
-  color: var(--col-head-text);
-}
-
 .cd-drl-header h1 {
   color: var(--col-head-text);
 }
@@ -154,7 +136,6 @@
 }
 
 .cd-drl-btn:focus-visible,
-.cd-drl-breadcrumb a:focus-visible,
 .cd-drl-body select:focus-visible,
 .cd-drl-body input[type="submit"]:focus-visible,
 .cd-drl-body button:focus-visible,
@@ -503,7 +484,6 @@
   }
 
   .cd-drl-btn,
-  .cd-drl-breadcrumb a,
   .cd-drl-accordion-summary,
   .cd-drl-chevron {
     transition: none;
