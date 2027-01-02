@@ -942,6 +942,7 @@ body.cd-sidebar-hidden #cd-toggle-sidebar-btn:not(:disabled):not(.is-disabled):h
     visibility 0s linear 0.15s;
   pointer-events: none;
   user-select: none;
+  -moz-user-select: none;
 }
 
 [data-theme="light"] #cd-titlebar-floating-tooltip {
@@ -1543,6 +1544,8 @@ body.with-custom-shell.cd-sidebar-hidden .cd-subnav {
     transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0.15s;
   pointer-events: none;
+  user-select: none;
+  -moz-user-select: none;
 }
 
 #cd-rail-floating-tooltip.is-visible {
@@ -1583,6 +1586,9 @@ body.with-custom-shell.cd-sidebar-hidden .cd-subnav {
   transition:
     opacity 0.16s ease,
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  user-select: none;
+  -moz-user-select: none;
 }
 
 #cd-user-tooltip-card[hidden] {

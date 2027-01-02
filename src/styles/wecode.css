@@ -114,15 +114,12 @@
   }
 
   .cd-wecode-refresh svg {
+    transform: scale(1, 1);
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .cd-wecode-refresh:enabled:is(:hover, :focus-visible) svg {
-    transform: rotate(60deg);
-  }
-
   .cd-wecode-refresh:disabled svg { animation: cd-wecode-spin 1s linear infinite; }
-  @keyframes cd-wecode-spin { to { transform: rotate(360deg); } }
+  @keyframes cd-wecode-spin { from { transform: scale(0.8, 0.8) rotate(0deg); } to { transform: scale(0.8, 0.8) rotate(720deg); } }
 
   #cd-wecode-refresh-tip {
     opacity: 0;
